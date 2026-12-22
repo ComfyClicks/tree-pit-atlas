@@ -1,4 +1,23 @@
-# Tree Pit Atlas v5 · Heatmap and 3D columns
+# Tree Pit Atlas v5.1 · Node 26 LTS
+
+The root `.node-version` pins 26.15.1 for local tooling and future [Cloudflare Pages builds](https://developers.cloudflare.com/pages/configuration/build-image/). The [official index](https://nodejs.org/dist/index.json) listed [26.15.1](https://nodejs.org/en/blog/release/v26.15.1) as the latest LTS release on 2026-12-22. The project-local Linux x64 archive matched the [official SHA-256](https://nodejs.org/dist/v26.15.1/SHASUMS256.txt) before extraction.
+
+`382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae  node-v26.15.1-linux-x64.tar.xz`
+
+Node runs during development, building and testing. All 287 static files matched the v5 ZIP byte for byte on both versions, including the browser bundle and data. The site has no production Node process. This update makes no claim of faster browsing. No package or lockfile changes were needed. The one runtime and five development dependencies are unchanged.
+
+### Local build comparison in seconds
+
+| Node.js | Run 1 | Run 2 | Run 3 | Median |
+|---|---:|---:|---:|---:|
+| 24.24.0 | 6.152 | 7.191 | 6.436 | 6.436 |
+| 26.15.1 | 6.092 | 5.547 | 5.962 | 5.962 |
+
+Both clean checkouts used npm 11.21.3 with `npm ci --offline --engine-strict --no-audit --no-fund` from a populated cache. We timed `npm run build` including type checks, Vite and Python validation on the same Linux host, excluding installation and one warmup per version. The three runs per version were interleaved. Short timings vary with host load. The browser timings below are from the prior v5 feature release.
+
+On Node 26, the full browser suite ran with external tiles blocked at five viewport sizes. The tests covered keyboard navigation, filters, records, CSV, charts, both new maps and fallback behavior. All 23 automated axe scans reported zero violations. Seven Python tests, TypeScript tests, strict application type checks and packaged data validation passed.
+
+## v5 · Heatmap and 3D columns
 
 Switch between five views using the header. Heatmap blends neighboring cell counts. In 3D, twice the records means twice the column height before perspective. Rotate with the arrows, cycle Tilt or reset to north. Switching away returns to 2D. The ranked list gives exact cell counts, coordinates of cell centers and how many records use approximate locations. Select a cell to zoom down to individual records.
 
@@ -10,9 +29,9 @@ Unchanged v4 snapshot, with Planting Spaces updated 2026-10-22. All NYC starts w
 
 ## Stack
 
-HTML, CSS and plain TypeScript 7.1.2 with the DOM, Canvas 2D and native MapLibre WebGL layers. MapLibre GL JS 6.23.1 is the sole direct runtime package. Five direct development packages comprise TypeScript, Vite 8.4.5, @types/node 26.6.12, Playwright Core 1.66.1 and axe-core 4.14.1. No dependency or lockfile changes. Node 24.24.0 and npm 11.21.3 build and test the site. Offline ingestion uses Python 3.12.16 with Shapely 2.1.2 and NumPy 2.5.5. Five compressed borough indexes and 268 on-demand history partitions ship with the static site. OpenFreeMap Positron provides optional tiles. No database, server-side application or additional service is required.
+HTML, CSS and plain TypeScript 7.1.2 with the DOM, Canvas 2D and native MapLibre WebGL layers. MapLibre GL JS 6.23.1 is the sole direct runtime package. Five direct development packages comprise TypeScript, Vite 8.4.5, @types/node 26.6.12, Playwright Core 1.66.1 and axe-core 4.14.1. No dependency or lockfile changes. Node 26.15.1 and npm 11.21.3 build and test the site. Offline ingestion uses Python 3.12.16 with Shapely 2.1.2 and NumPy 2.5.5. Five compressed borough indexes and 268 on-demand history partitions ship with the static site. OpenFreeMap Positron provides optional tiles. No database, server-side application or additional service is required.
 
-## Performance and verification
+## Browser performance and verification from v5
 
 Median milliseconds in ten runs across two rounds, reversing build order for round two, on the same cloud computer, headless Chromium with software WebGL and a local server. External tiles were blocked for timing. The two new views and their filters wait for map idle plus two frames. Older actions use two frames after the event or populated count. Device widths simulate layouts. These are synthetic samples and include run-to-run variation.
 
@@ -35,4 +54,4 @@ Checked all packaged records and geometry input totals, automated browser intera
 
 ## Run locally
 
-Extract the static ZIP, run `python3 -m http.server 4173 --bind 127.0.0.1` in the directory containing index.html and open http://127.0.0.1:4173/. The source ZIP includes README.md, TESTING.md and raw timing samples in measurements.json. The separate private Git bundle preserves all four restored snapshots plus the new v5 commit.
+Extract the static ZIP, run `python3 -m http.server 4173 --bind 127.0.0.1` in the directory containing index.html and open http://127.0.0.1:4173/. The source ZIP includes README.md, TESTING.md and raw timing samples in measurements.json. The separate private Git bundle preserves all four restored snapshots plus the v5 feature and v5.1 toolchain commits.

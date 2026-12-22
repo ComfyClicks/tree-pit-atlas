@@ -1,6 +1,10 @@
-# Verification · v5
+# Verification · v5.1
 
-Run the [build and browser tests](README.md#build-from-the-source-zip) with Node 24. The build checks strict TypeScript app source, then test code including JavaScript with checkJs and looser inference. Vite warns that the MapLibre bundle exceeds its default 500 kB advisory. The asset remains well inside the 25 MiB host limit.
+Run the [build and browser tests](README.md#build-from-the-source-zip) with Node 26.15.1 from `.node-version`. The build checks strict TypeScript app source, then test code including JavaScript with checkJs and looser inference. Vite warns that the MapLibre bundle exceeds its default 500 kB advisory. The asset remains well inside the 25 MiB host limit.
+
+## Build toolchain
+
+For v5.1, use Node 26.15.1 and run `npm ci --engine-strict`, `npm run build` and `npm test`. The [release notes](RELEASE.md) include the Linux binary checksum, build timings and output comparison. The npm manifests, dependencies, browser code, tests and data match v5. On each future LTS update, check the official release index and checksum, change the root `.node-version` file, rerun these commands in a fresh checkout and compare all files in dist with the previous build. Review any differences before releasing.
 
 ## Source and spatial checks
 
@@ -18,6 +22,6 @@ Axe-core checks selected WCAG A and AA rules. These checks do not certify access
 
 The geometry tests generate both layer inputs at all four resolutions. They verify count conservation, normalized weights, linear heights, closed column rings, cell centers and empty inputs. The browser checks the leading citywide 1 km cell against 557 default records.
 
-## Timings
+## Browser timings from v5
 
 Use `npm run bench -- /path/to/v4-static` and repeat with the v5 build. The baseline is restored snapshot ac985273191e25f369750d820865485ac075fe43. Both use the same Linux host, loopback HTTP, headless Chromium with SwiftShader, fresh contexts and blocked remote tiles. Each viewport discards one warmup and retains five runs per round. Round one measured v4 then v5. Round two measured the extracted v5 ZIP then v4. Medians pool ten runs per build and viewport. Load waits for the record count and two animation frames. Ordinary actions wait for two frames, detail also waits for its history. New layers and their evidence-filter timings include the map idle signal and two frames. This is a stricter render check than the older actions. The tests exclude menus and optional tile or outline delivery. Viewport dimensions simulate mobile layout only. See [measurements](measurements.json) for individual samples and [release notes](RELEASE.md) for medians.

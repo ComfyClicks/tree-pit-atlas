@@ -1,0 +1,10 @@
+node_modules/
+raw/
+dist/
+*.zip
+.venv/
+.browsers/
+__pycache__/
+evidence/
+*.log
+

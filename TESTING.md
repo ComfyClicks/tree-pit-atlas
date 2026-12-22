@@ -1,0 +1,9 @@
+# Verification · 2026-12-22
+
+The local production build passed TypeScript checking and all data checks in scripts/validate.py. The build contained 282 files totaling 25,657,465 bytes. The largest file was the Queens index at 1,102,043 bytes. The size limit applies per file. Vite flagged the main JavaScript bundle as larger than its 500 kB advisory threshold.
+
+The validator read every index and detail file. It found one record per space ID and GlobalID across 164,051 parents, matched every index entry to its spatial shard, checked coordinates, computed all five borough totals, and counted 109,629 tree points, 239,744 inspections and 202,384 work orders. Every indirect work order joined an inspection on its own parent. Unit tests covered day normalization, missing dates, canceled versus completed removals, closure without a finish date, simultaneous evidence, conflict status and street-key normalization.
+
+The browser suite loaded the actual static root over local HTTP with Chromium and software WebGL. It exercised a cluster click, the Upper West Side shortcut, a linked planting order and inspection, each borough, approximate-only and open planting filters, no open planting order, ZIP search, CSV download, zero results, keyboard dismissal of data notes, mobile detail navigation and a simulated unavailable street style. Live OpenFreeMap tile responses were observed before the deliberate network interruption. The final negative test intentionally logs a failed style fetch. On the two main views, axe-core returned no violations in the WCAG A/AA rulesets selected in tests/ui.mjs. These checks are not an accessibility certification.
+
+Remaining verification requires a physical field visit for site accuracy. No device-lab, screen-reader, Safari or Firefox test, production-host test, official City review, paid service or public deployment took place. There is no automated refresh enabled.

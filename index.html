@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tree Pit Atlas · New York City</title>
+    <link rel="icon" href="./tree.svg" />
+  </head>
+  <body>
+    <header>
+      <img src="./tree.svg" alt="" width="38" height="38" />
+      <h1>Tree Pit Atlas</h1>
+      <b class="ny">NYC</b>
+      <button id="notes" class="light">
+        <span aria-hidden="true">ⓘ</span> Data notes
+      </button>
+    </header>
+    <main>
+      <aside id="side" aria-label="Filter and inspect records">
+        <div id="browser">
+          <section id="filters">
+            <div class="row">
+              <h2>Explore records</h2>
+              <button id="reset" class="link">Reset</button>
+            </div>
+            <form id="search">
+              <svg
+                aria-hidden="true"
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" /></svg
+              ><input
+                type="search"
+                id="q"
+                placeholder="Street, address, ZIP or space ID"
+                aria-label="Search street, address, ZIP or space ID"
+              /><button title="Search records" aria-label="Search records">
+                →
+              </button>
+            </form>
+            <div class="grid">
+              <label
+                >Borough<select id="boro">
+                  <option value="0">All boroughs</option>
+                  <option value="1">Manhattan</option>
+                  <option value="2">Bronx</option>
+                  <option value="3">Brooklyn</option>
+                  <option value="4">Queens</option>
+                  <option value="5">Staten Island</option>
+                </select></label
+              >
+              <label
+                >Site type<select id="site">
+                  <option value="0">Street</option>
+                  <option value="1">Park</option>
+                  <option value="2">Unknown</option>
+                  <option value="-1">All types</option>
+                </select></label
+              >
+              <label
+                >Space status<select id="status">
+                  <option value="0">Empty</option>
+                  <option value="1">Empty - DNP</option>
+                  <option value="2">Retired</option>
+                  <option value="3">Retired - DNP</option>
+                  <option value="-1">All mapped</option>
+                </select></label
+              >
+              <label
+                >Linked evidence<select id="evidence">
+                  <option value="0">All records</option>
+                  <option value="1">Open work</option>
+                  <option value="256">Open planting order</option>
+                  <option value="-1">No open planting order</option>
+                  <option value="2">Planting date</option>
+                  <option value="4">Removal</option>
+                  <option value="8">Closed order</option>
+                  <option value="16">Conflict</option>
+                  <option value="32">No links</option>
+                  <option value="64">Canceled order</option>
+                  <option value="128">Inspection</option>
+                </select></label
+              >
+            </div>
+            <label id="loc"
+              >Location<select id="precision">
+                <option value="-1">All locations</option>
+                <option value="0">Source geometry</option>
+                <option value="1">Approximate only</option>
+              </select></label
+            >
+          </section>
+          <div id="count" aria-live="polite">Reading city records…</div>
+          <div class="row listhead">
+            <h3 id="listTitle">In this view</h3>
+            <button class="link" id="export">Export CSV ↓</button>
+          </div>
+          <div id="list"></div>
+        </div>
+        <article id="detail" hidden></article>
+      </aside>
+      <section id="canvas" aria-label="Map of planting space records">
+        <div id="map"></div>
+        <div class="switch">
+          <button id="home" aria-label="Show all New York City">All NYC</button
+          ><button id="west">Upper West Side</button>
+        </div>
+        <div id="legend">
+          <strong>Record key</strong><span><i class="d0"></i>Other history</span
+          ><span><i class="d1"></i>Open work</span
+          ><span><i class="d2"></i>Conflict</span
+          ><span><i class="d3"></i>No links</span>
+        </div>
+        <div id="notice" role="status" hidden></div>
+      </section>
+    </main>
+    <footer>
+      <span><strong>Independent project</strong> · NYC Open Data</span
+      ><span
+        >Records can be outdated. Verify the site and suitability before
+        acting.</span
+      ><button class="link" id="coverage">Sources &amp; coverage</button>
+    </footer>
+    <dialog id="about" aria-labelledby="aboutTitle">
+      <div class="row">
+        <h2 id="aboutTitle">Reading the atlas</h2>
+        <button class="light" id="close">Close</button>
+      </div>
+      <p>
+        Each dot represents a Parks planting space record. Numbers group nearby
+        matches. Select a group to zoom or choose a row to inspect its history.
+      </p>
+      <p>
+        <strong>Empty is a database status.</strong> A bed may have changed or
+        disappeared. Vacancy does not imply suitability. DNP is a separate
+        source flag. Retired spaces are historical. Populated records are
+        excluded.
+      </p>
+      <p>
+        Open work includes Open, Pending and In Process orders of any kind. Open
+        planting orders are the subset with a Tree Plant type. No open planting
+        order means none is visible in these files. A conflict means an Empty or
+        Empty - DNP record has a tree point marked Full, Shaft or a type of
+        Stump. No links means no tree, inspection or order matched. Other
+        history covers the remaining records. Colors prioritize conflicts over
+        open orders.
+      </p>
+      <p>
+        Evidence filters overlap. Planting requires a planted date or a
+        non-canceled tree planting order with an actual finish date. Removal
+        requires an actual finish on a non-canceled tree or stump removal.
+        Closed and canceled are order statuses. Events can predate the space
+        update. A closed order alone proves no planting.
+      </p>
+      <p>
+        Missing public evidence cannot rule out a plan.
+        <a href="https://portal.311.nyc.gov/article/?kanumber=KA-01895"
+          >NYC311</a
+        >
+        describes block surveys and says Parks does not take new street tree
+        requests. This independent tool makes no planting recommendations.
+      </p>
+      <h3>Source coverage</h3>
+      <div id="sources">Loading…</div>
+      <p>
+        Geographic boroughs come from NYC land boundaries. Segment names and
+        dated block history require unambiguous borough and PhysicalID matches.
+        A street segment is not a bed. Old survey and planting seasons do not
+        indicate current plans.
+      </p>
+      <p>
+        Map by MapLibre with <a href="https://openfreemap.org/">OpenFreeMap</a>,
+        OpenMapTiles and
+        <a href="https://www.openstreetmap.org/copyright"
+          >© OpenStreetMap contributors</a
+        >. Data from NYC Open Data. No affiliation with the City of New York.
+      </p>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

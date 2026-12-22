@@ -104,3 +104,59 @@ assert.equal(choices(geo, "ues", 3).length, 0);
 console.log(
   "Neighborhoods PASS · official codes, aliases, groups, counts and approximate locations",
 );
+import {
+  benchmarks,
+  totals,
+  percent,
+  delta,
+  type Partition,
+} from "../src/benchmarks.ts";
+const demo: Partition[] = [
+  { 1: [[1, 1, 2, 0, 0]], 2: [[2, 1, 8, 0, 0]] },
+  {
+    3: [
+      [1, 1, 1, 0, 0],
+      [2, 1, 3, 0, 0],
+    ],
+  },
+];
+const example = benchmarks(demo, 12, 0, [3, 4]);
+assert.equal(example.city.rate, 20);
+assert.equal(example.rows[0].rate, 50);
+assert.equal(example.rows[0].reference, 21.875);
+assert.equal(example.rows[1].rate, null);
+assert.equal(benchmarks(demo, 12, 2, [3]).rows[0].reference, 12.5);
+assert.equal(delta(null, 5), "—");
+assert.equal(delta(5, 8), "−3.00");
+assert.equal(totals([]).rate, null);
+for (let level = 11; level <= 16; level++) {
+  const table: Partition = meta.benchmarks[level - 11];
+  const ids = Object.keys(table).map(Number);
+  const full = benchmarks(meta.benchmarks, level, 0, ids);
+  assert.equal(full.city.total, 908339);
+  assert.equal(percent(full.city.rate), "14.97%");
+  assert.equal(sum(full.rows.map((r) => r.empty)), a.total);
+  assert.equal(sum(full.rows.map((r) => r.total)), full.city.total);
+  assert.equal(sum(full.rows.map((r) => r.emptyApprox)), a.approximate);
+  if (level === 11) continue;
+  const portions = [1, 2, 3, 4, 5].map((b) =>
+    benchmarks(meta.benchmarks, level, b, ids),
+  );
+  full.rows.forEach((row, i) => {
+    for (const key of ["empty", "total", "approx", "emptyApprox"] as const)
+      assert.equal(sum(portions.map((p) => p.rows[i][key])), row[key]);
+    for (const p of portions) assert.deepEqual(p.city, full.city);
+  });
+}
+const council = benchmarks(meta.benchmarks, 13, 0, [6, 50]);
+assert.equal(percent(council.rows[0].rate), "9.81%");
+assert.deepEqual(
+  council.rows.map((r) => [r.empty, r.total]),
+  [
+    [806, 8216],
+    [5440, 44007],
+  ],
+);
+console.log(
+  "Fixed reference PASS · all borough portions, weighting, precision, empty and total counts",
+);

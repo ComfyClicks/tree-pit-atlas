@@ -1,4 +1,4 @@
-// The last two fields are geographic borough and NTA index. Zero is unassigned.
+// 11–16 are borough, NTA, Council, Assembly, Senate and House. Zero is unassigned.
 export type Row = [
   number,
   number,
@@ -11,6 +11,10 @@ export type Row = [
   string,
   number,
   string,
+  number,
+  number,
+  number,
+  number,
   number,
   number,
 ];
@@ -118,7 +122,7 @@ export function paintHexes(
   }
   return radius;
 }
-export function summary(rows: Row[], areas = 0) {
+export function summary(rows: Row[], areas = 0, column = areas ? 12 : 11) {
   const counts = Array.from({ length: areas || 6 }, (_, id) => ({
     id,
     total: 0,
@@ -128,7 +132,7 @@ export function summary(rows: Row[], areas = 0) {
   }));
   const years = new Map<string, number>();
   for (const r of rows) {
-    const b = counts[r[areas ? 12 : 11]];
+    const b = counts[Number(r[column])];
     b.total++;
     b.plant += Number(!!(r[5] & 256));
     b.conflict += Number(!!(r[5] & 16));

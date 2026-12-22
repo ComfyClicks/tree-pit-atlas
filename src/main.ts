@@ -40,7 +40,17 @@ type Detail = {
   orders: string[][];
   inspections: string[][];
 };
+import {
+  benchmarks,
+  percent,
+  delta,
+  type Partition,
+  type DistrictLayer,
+} from "./benchmarks";
 type Manifest = {
+  layers: DistrictLayer[];
+  benchmarks: Partition[];
+  inventory: Record<string, number>;
   neighborhoods: Geography;
   sources: Record<string, { name: string; updated: string; rows: number }>;
   mapped: number;
@@ -162,35 +172,88 @@ function areaBoroughs(i: number) {
       .join(" + ") ?? ""
   );
 }
+const districtSelect = el("districtKind") as HTMLSelectElement;
+const levelSelect = el("level") as HTMLSelectElement;
+const districtName = (d: DistrictLayer, i: number) =>
+  d.label + " " + (i || "unassigned");
+const districtInfo = (d: DistrictLayer, i: number) =>
+  (d.areas[i] ?? []).map((b) => meta.boros[b]).join(" + ") || "Unassigned";
+const layerFor = (col: number) => meta.layers.find((l) => l.column === col);
+const districtChoice = (d: DistrictLayer, id: number): Choice => ({
+  name: districtName(d, id),
+  members: [id],
+  borough: 0,
+  column: d.column,
+});
 function searchPlaces() {
   const b = +val("boro");
-  options = choices(meta.neighborhoods, find.value, b);
+  const layer = districtSelect.hidden
+    ? undefined
+    : layerFor(+districtSelect.value);
+  const q = find.value
+    .trim()
+    .toLowerCase()
+    .replace(/^(district|#)\s*/, "")
+    .replace(/^0+(?=\d)/, "");
+  options = layer
+    ? Object.keys(layer.areas)
+        .map(Number)
+        .filter(
+          (id) =>
+            (!b || layer.areas[id].includes(b)) && String(id).startsWith(q),
+        )
+        .map((id) => districtChoice(layer, id))
+    : choices(meta.neighborhoods, find.value, b);
+  if (
+    layer &&
+    (layer.mapped.ambiguous || layer.mapped.outside) &&
+    "unassigned".startsWith(q)
+  )
+    options.push(districtChoice(layer, 0));
   el("pickInfo").textContent =
     (b ? meta.boros[b] : "NYC") +
     " · " +
     (options.length ? fmt(options.length) + " choices" : "No matches") +
-    " · 2020 statistical areas";
+    (layer ? " · NYC portions only" : " · 2020 statistical areas");
   el("options").innerHTML = options
     .map((o, i) => {
       const group = o.members.length > 1;
-      const info = group
-        ? groupNames(o)
-        : o.members[0]
-          ? areaBoroughs(o.members[0]) +
-            " · " +
-            meta.neighborhoods.areas[o.members[0]].code
-          : "No unique area match";
+      const info = layer
+        ? districtInfo(layer, o.members[0])
+        : group
+          ? groupNames(o)
+          : o.members[0]
+            ? areaBoroughs(o.members[0]) +
+              " · " +
+              meta.neighborhoods.areas[o.members[0]].code
+            : "No unique area match";
       return `<button data-option="${i}" ${o.name === place?.name ? 'aria-current="true"' : ""}><span>${esc(o.name)}${group ? " <b>Group · " + o.members.length + " NTAs</b>" : ""}</span><small>${esc(info)}</small></button>`;
     })
     .join("");
   el("options").scrollTop = 0;
 }
-el("neighborhood").onclick = () => {
+function openPicker(district: boolean) {
+  districtSelect.hidden = !district;
+  el("pickTitle").textContent = district ? "Districts" : "Neighborhoods";
+  find.placeholder = district ? "District number" : "Name, UWS, LES…";
+  find.setAttribute(
+    "aria-label",
+    district ? "Search district number" : "Search neighborhoods",
+  );
+  find.inputMode = district ? "numeric" : "search";
   find.value = "";
   searchPlaces();
   picker.showModal();
   find.focus();
+}
+districtSelect.onchange = () => {
+  find.value = "";
+  searchPlaces();
+  find.focus();
 };
+el("district").onclick = () => openPicker(true);
+el("neighborhood").onclick = () => openPicker(false);
+
 el("dismiss").onclick = () => picker.close();
 find.oninput = searchPlaces;
 picker.onkeydown = (e) => {
@@ -221,7 +284,15 @@ el("clearPlace").onclick = () => choose();
 function setPlace(c?: Choice) {
   place = c;
   const group = c && c.members.length > 1;
-  const label = c ? c.name + (group ? " · Group" : "") : "All neighborhoods";
+  const label =
+    c && !c.column ? c.name + (group ? " · Group" : "") : "Neighborhoods";
+  const district = el("district");
+  district.textContent = c?.column ? c.name : "Districts ⌄";
+  district.classList.toggle("chosen", !!c?.column);
+  if (c?.column) {
+    districtSelect.value = String(c.column);
+    levelSelect.value = districtSelect.value;
+  } else if (c) levelSelect.value = "12";
   const button = el("neighborhood");
   button.querySelector("span")!.textContent = label;
   button.setAttribute("aria-label", "Neighborhood · " + label);
@@ -232,10 +303,11 @@ function setPlace(c?: Choice) {
   details.innerHTML = group
     ? `<summary>Included areas (${c.members.length})</summary>${esc(groupNames(c))}`
     : "";
-  if (c?.members[0] && !outlines && map)
-    get("outlines.bin")
+  const col = c?.column ?? 12;
+  if (c?.members[0] && !outlines.has(col) && map)
+    get((layerFor(col)?.source ?? "outlines") + ".bin")
       .then((data) => {
-        outlines = data;
+        outlines.set(col, data);
         draw();
       })
       .catch(() =>
@@ -251,18 +323,20 @@ function choose(c?: Choice) {
   filter(true);
   el("comparison").scrollTop = 0;
   el("side").scrollTop = 0;
-  el("neighborhood").focus({ preventScroll: true });
+  el(c?.column ? "district" : "neighborhood").focus({ preventScroll: true });
 }
-let outlines: ([number, number][][][] | null)[] | undefined;
+const outlines = new Map<number, Record<number, [number, number][][][]>>();
 function outline() {
-  if (!place || !outlines) return;
+  if (!place) return;
+  const shapes = outlines.get(place.column ?? 12);
+  if (!shapes) return;
   ctx.save();
   ctx.strokeStyle = "#0b5d51";
   ctx.fillStyle = "#0c746013";
   ctx.lineWidth = 2;
   ctx.setLineDash([6, 3]);
   for (const id of place.members) {
-    for (const polygon of outlines[id] ?? []) {
+    for (const polygon of shapes[id] ?? []) {
       ctx.beginPath();
       for (const ring of polygon) {
         for (const [i, coord] of ring.entries()) {
@@ -491,26 +565,160 @@ function legend() {
         "</div>",
     );
 }
-let byArea = false;
-for (const key of ["byArea", "byBoro"])
+let fixed = false,
+  chart = true;
+function refreshReport() {
+  el("comparison").scrollTop = 0;
+  if (ready) compare();
+}
+levelSelect.onchange = refreshReport;
+for (const key of ["live", "fixed"])
   el(key).onclick = () => {
-    byArea = key === "byArea";
-    el("byArea").setAttribute("aria-pressed", String(byArea));
-    el("byBoro").setAttribute("aria-pressed", String(!byArea));
-    if (ready) compare();
+    fixed = key === "fixed";
+    el("live").setAttribute("aria-pressed", String(!fixed));
+    el("fixed").setAttribute("aria-pressed", String(fixed));
+    refreshReport();
   };
 el("reportBody").onclick = (e) => {
   const target = (e.target as HTMLElement).closest("button");
   if (!target) return;
+  if (target.id === "chartMode") {
+    chart = !chart;
+    compare();
+    el("chartMode").focus({ preventScroll: true });
+    return;
+  }
   const id = Number(target.dataset.nta);
   if (!Number.isInteger(id)) return;
-  const { name, borough } = meta.neighborhoods.areas[id];
-  choose({ name, borough, members: [id] });
+  const layer = layerFor(+levelSelect.value);
+  if (layer) choose(districtChoice(layer, id));
+  else if (+levelSelect.value === 11) {
+    (el("boro") as HTMLSelectElement).value = String(id);
+    choose();
+  } else {
+    const { name, borough } = meta.neighborhoods.areas[id];
+    choose({ name, borough, members: [id] });
+  }
   setMode("spaces");
 };
-function compare() {
+function fixedReport(level: number, heading: string, layer?: DistrictLayer) {
+  const borough = +val("boro"),
+    isBoro = level === 11;
   const { areas } = meta.neighborhoods;
-  const { counts, years } = summary(visible, byArea ? areas.length : 0);
+  const ids = isBoro
+    ? [1, 2, 3, 4, 5]
+    : layer
+      ? Object.keys(layer.areas).map(Number)
+      : areas.map((_, i) => i).slice(1);
+  if (meta.benchmarks[level - 11][0]) ids.push(0);
+  const { city, rows } = benchmarks(meta.benchmarks, level, borough, ids);
+  const selected = (i: number) =>
+    isBoro
+      ? borough === i
+      : (place?.column ?? 12) === level && !!place?.members.includes(i);
+  const name = (i: number) =>
+    !i
+      ? "Unassigned"
+      : isBoro
+        ? meta.boros[i]
+        : layer
+          ? districtName(layer, i)
+          : areas[i].name;
+  const activeRows = rows.filter(
+    (r) => !borough || isBoro || r.total > 0 || selected(r.id),
+  );
+  activeRows.sort(
+    (a, b) =>
+      Number(selected(b.id)) - Number(selected(a.id)) ||
+      Number(!a.id) - Number(!b.id) ||
+      b.empty - a.empty ||
+      a.id - b.id,
+  );
+  const max = Math.max(
+    1,
+    ...activeRows.map((r) => r.rate ?? 0),
+    city.rate ?? 0,
+  );
+  el("rankTotal").textContent =
+    "Fixed street inventory · " +
+    meta.sources["82zj-84is"].updated +
+    " · " +
+    (borough && !isBoro ? meta.boros[borough] + " portions" : "NYC only");
+  el("reportBody").innerHTML = `
+ <div class="reference"><div><small>NYC · recorded Empty</small><div><strong>${percent(city.rate)}</strong> ${fmt(city.empty)} of ${fmt(city.total)}</div></div>
+ <div class="row"><button class="link" id="shareCsv" aria-label="Export fixed shares as CSV">CSV</button><button class="light" id="chartMode">${chart ? "Table" : "Chart"}</button></div></div>
+ <p class="scopeNote">Empty ÷ (Empty + Populated). Gaps in percentage points. ${isBoro ? "All boroughs." : "Only the borough filter clips areas."}</p>
+ <table class="bench areas ${chart ? "chart" : "numbers"}" aria-label="${heading} recorded empty shares">
+ <thead><tr><th>${heading}</th><th>Empty share</th><th>vs NYC</th>${isBoro ? "" : "<th>vs borough</th>"}</tr></thead>
+ <tbody>${activeRows
+   .map((r) => {
+     const n = name(r.id),
+       note = r.boroughs.map((b) => meta.boros[b]).join(" + ");
+     const base = r.reference;
+     const vs = (value: number | null) =>
+       `<td class="delta ${r.rate !== null && value !== null && r.rate > value ? "above" : ""}">${delta(r.rate, value)}</td>`;
+     return `<tr data-id="${r.id}" class="${selected(r.id) ? "selected" : ""}">
+ <th scope="row">${r.id ? `<button data-nta="${r.id}">${esc(n)}<small>${fmt(r.empty)} of ${fmt(r.total)}</small></button>` : `Unassigned <small>${fmt(r.empty)} of ${fmt(r.total)}</small>`}
+ ${chart ? "" : `<small>${!isBoro && note ? note + " · " : ""}${fmt(r.approx)} approx. · ${fmt(r.emptyApprox)} Empty approx.</small>`}</th>
+ <td>${percent(r.rate)}${chart && r.rate !== null ? `<div class="shareTrack" aria-hidden="true"><i style="width:${(100 * r.rate) / max}%"></i><b style="left:${(100 * (city.rate ?? 0)) / max}%"></b></div>` : ""}</td>
+ ${vs(city.rate)}${isBoro ? "" : vs(base).replace("</td>", `<small>${percent(base)}${r.boroughs.length > 1 ? " blend" : note ? " " + note : ""}</small></td>`)}
+ </tr>`;
+   })
+   .join("")}</tbody></table>
+ <p>Sorted by Empty count, selected first. ${chart ? "The vertical tick marks NYC. " : ""}A blend weights borough shares by each portion’s inventory. A dash means no denominator. ${layer ? "Districts cover NYC only." : ""}</p>`;
+  el("shareCsv").onclick = () => {
+    const data = [
+      "geography,id,area,scope,empty,empty_plus_populated,approximate,approx_empty,empty_pct,city_pct,borough_reference_pct,gap_city_pp,gap_borough_pp,space_snapshot,boundary_snapshot",
+    ];
+    const gap = (x: number | null, y: number | null) =>
+      x === null || y === null ? "" : x - y;
+    for (const r of activeRows) {
+      const boundary = layer?.source ?? (isBoro ? "gthc-hcne" : "9nt8-h7nd");
+      data.push(
+        [
+          heading,
+          level === 12 ? areas[r.id].code : r.id || "",
+          name(r.id),
+          borough && !isBoro ? meta.boros[borough] : "NYC",
+          r.empty,
+          r.total,
+          r.approx,
+          r.emptyApprox,
+          r.rate ?? "",
+          city.rate ?? "",
+          r.reference ?? "",
+          gap(r.rate, city.rate),
+          gap(r.rate, r.reference),
+          meta.sources["82zj-84is"].updated,
+          meta.sources[boundary].updated,
+        ]
+          .map(quote)
+          .join(","),
+      );
+    }
+    download(data, "tree-pit-shares.csv");
+  };
+}
+function compare() {
+  const level = +levelSelect.value,
+    byArea = level !== 11;
+  const layer = layerFor(level);
+  const heading = levelSelect.selectedOptions[0].textContent!;
+  if (fixed) {
+    fixedReport(level, heading, layer);
+    return;
+  }
+  const { areas } = meta.neighborhoods;
+  const { counts, years } = summary(
+    visible,
+    layer
+      ? Math.max(...Object.keys(layer.areas).map(Number)) + 1
+      : byArea
+        ? areas.length
+        : 0,
+    level,
+  );
+
   const ranked = byArea
     ? counts
         .filter((c) => c.total)
@@ -519,14 +727,17 @@ function compare() {
   const top = Math.max(1, ...ranked.map((b) => b.total));
   const known = [...years.keys()].filter((y) => y !== "Unknown").sort();
   const max = Math.max(1, ...known.map((y) => years.get(y)!));
-  el("rankTotal").textContent = fmt(visible.length) + " in view";
+  el("rankTotal").textContent =
+    fmt(visible.length) +
+    " records in view" +
+    (layer ? " · NYC portions only" : "");
   el("reportBody").innerHTML = `
- <table class="${byArea ? "areas" : ""}" aria-label="${byArea ? "Neighborhood" : "Borough"} counts in view"><thead><tr><th>${byArea ? "Neighborhood" : "Borough"}</th><th>Records</th><th aria-label="Records with open planting orders">Open planting¹</th><th>Conflicts</th></tr></thead>
+ <table class="${byArea ? "areas" : ""}" aria-label="${heading} counts in view"><thead><tr><th>${heading}</th><th>Records</th><th aria-label="Records with open planting orders">Open planting¹</th><th>Conflicts</th></tr></thead>
  <tbody>${ranked
    .map((c) => {
      const a = areas[c.id];
      const label = byArea
-       ? `<button data-nta="${c.id}">${esc(a.name)}<small>${a.borough ? areaBoroughs(c.id) + " · " : ""}${fmt(c.approx)} approx.</small></button>`
+       ? `<button data-nta="${c.id}">${esc(layer ? districtName(layer, c.id) : a.name)}<small>${layer ? districtInfo(layer, c.id) + " · " : a.borough ? areaBoroughs(c.id) + " · " : ""}${fmt(c.approx)} approx.</small></button>`
        : meta.boros[c.id];
      return `<tr><th scope="row">${label}</th>
  <td><div class="bar"><span style="width:${(100 * c.total) / top}%"></span></div>${fmt(c.total)}</td>
@@ -648,11 +859,19 @@ function filter(move = false) {
     )
   )
     setPlace();
+  if (
+    b &&
+    place?.column &&
+    place.members[0] &&
+    !layerFor(place.column)?.areas[place.members[0]].includes(b)
+  )
+    setPlace();
   const members = place?.members;
+  const col = place?.column ?? 12;
   results = rows.filter(
     (r) =>
       (!b || r[11] === b) &&
-      (!members || members.includes(r[12])) &&
+      (!members || members.includes(Number(r[col]))) &&
       (s < 0 || r[4] === s) &&
       (t < 0 || r[3] === t) &&
       (!f || (f === -1 ? !(r[5] & 256) : r[5] & f)) &&
@@ -939,12 +1158,12 @@ function sources() {
     d = a.beds,
     w = a["bdjm-n7q4"];
   el("sources").innerHTML =
-    `<p>${fmt(meta.mapped)} mapped empty, DNP and retired records. ${fmt(d.approximate)} use separate address coordinates because the source point falls outside NYC land. ${fmt(d.outsideLand || 0)} could not be located and ${d.ambiguousInScope} had an ambiguous ID.</p>
+    `<p>Street inventory · ${fmt(meta.inventory.streetEmpty + meta.inventory.streetPopulated)} Empty or Populated. Excluded ${fmt(meta.inventory.ambiguousEmpty + meta.inventory.ambiguousPopulated)} ambiguous IDs and ${fmt(meta.inventory.outsideEmpty + meta.inventory.outsidePopulated)} outside land. ${fmt(meta.inventory.approxEmpty + meta.inventory.approxPopulated)} mapped from address coordinates. ${meta.layers.map((l) => l.label + " " + (l.benchmark.ambiguous + l.benchmark.outside)).join(", ")} unassigned in the benchmark.</p><p>${fmt(meta.mapped)} mapped empty, DNP and retired records. ${fmt(d.approximate)} use separate address coordinates because the source point falls outside NYC land. ${fmt(d.outsideLand || 0)} could not be located and ${d.ambiguousInScope} had an ambiguous ID.</p>
  <p>${fmt(meta.neighborhoods.totals[0][0])} unassigned records. ${fmt(meta.neighborhoods.coverage.crossBorough || 0)} records fall in an area listed under a different borough. The borough filter always uses the point’s geographic borough.</p><p>Of ${fmt(w.mappedChildRows)} linked orders, ${fmt(w.mappedViaInspection)} use the inspection ID because the space ID was blank. Conflicting links are excluded. Tree, inspection and order histories are separate. Files have different update dates.</p>` +
     Object.entries(meta.sources)
       .map(
         ([k, s]) =>
-          `<div class="history"><a href="https://data.cityofnewyork.us/d/${k}">${esc(s.name)}</a><small>${fmt(s.rows)} rows · Updated ${s.updated}</small></div>`,
+          `<div class="history"><a href="https://data.cityofnewyork.us/d/${k}">${esc(s.name)}</a><small>${fmt(s.rows)} rows · Updated ${s.updated}${"version" in s ? " · " + esc(s.version) : ""}</small></div>`,
       )
       .join("");
 }
@@ -954,13 +1173,17 @@ async function init() {
   );
   try {
     meta = await get("manifest.json");
+    for (const l of meta.layers) {
+      districtSelect.add(new Option(l.label, String(l.column)));
+      levelSelect.add(new Option(l.label, String(l.column)));
+    }
     sources();
     el("stamp").textContent = "Spaces · " + meta.sources["82zj-84is"].updated;
     const parts: Row[][] = await Promise.all(
       [1, 2, 3, 4, 5].map((b) => get(b + ".bin")),
     );
     if (
-      parts.some((part, i) => part[0]?.[11] !== i + 1 || part[0]?.length !== 13)
+      parts.some((part, i) => part[0]?.[11] !== i + 1 || part[0]?.length !== 17)
     )
       throw Error("Wrong index version");
     rows = parts.flat();
@@ -973,6 +1196,7 @@ async function init() {
     area.inert = mode === "compare";
     ready = true;
     el("neighborhood").removeAttribute("disabled");
+    el("district").removeAttribute("disabled");
     filter();
     active("home");
   } catch (err) {
@@ -996,6 +1220,7 @@ async function inspect(r: Row) {
   detail.innerHTML = `<button class="link" id="back">← Back to results</button>
  <h2>${esc(address(r))}</h2><span class="meta">${meta.boros[r[11]]} ${esc(r[8])} · Space #${r[0]}</span>
  <div class="meta">${esc(meta.neighborhoods.areas[r[12]].name)} · NTA ${meta.neighborhoods.areas[r[12]].code || "unknown"}${r[12] && meta.neighborhoods.areas[r[12]].borough !== r[11] ? " · Listed under " + meta.boros[meta.neighborhoods.areas[r[12]].borough] : ""}${r[9] ? " (approx.)" : ""}</div>
+ <div class="meta districtInfo">${meta.layers.map((l) => districtName(l, r[l.column])).join(" · ")}${r[9] ? " · Approx." : ""}</div>
  <div class="tag"><i class="d${category(r)}"></i>${statuses[r[3]]} · ${sites[r[4]]} · ${keys[category(r)]}</div>
  <p class="caution">${r[9] ? "Approximate address point. " : ""}Site conditions and planting suitability are unverified.</p>
  <div id="history">Reading history…</div>`;
@@ -1062,15 +1287,24 @@ async function inspect(r: Row) {
         "History unavailable. Return to the list and retry.";
   }
 }
+const quote = (v: string | number) =>
+  '"' +
+  (typeof v === "number"
+    ? String(v)
+    : v.replace(/^(\s*[=+@-])/, "'$1").replaceAll('"', '""')) +
+  '"';
+function download(data: string[], filename: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([data.join("\r\n")], { type: "text/csv;charset=utf-8" }),
+  );
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 el("export").onclick = () => {
-  const quote = (v: string | number) =>
-    '"' +
-    (typeof v === "number"
-      ? String(v)
-      : v.replace(/^(\s*[=+@-])/, "'$1").replaceAll('"', '""')) +
-    '"';
   const data = [
-    "space_id,address,borough,site,status,space_updated,longitude,latitude,location_source,evidence,space_snapshot,nta2020,nta_name,nta_snapshot,nta_listed_borough",
+    "space_id,address,borough,site,status,space_updated,longitude,latitude,location_source,evidence,space_snapshot,nta2020,nta_name,nta_snapshot,nta_listed_borough,city_council,ny_assembly,ny_senate,us_house",
   ];
   for (const r of visible)
     data.push(
@@ -1090,16 +1324,11 @@ el("export").onclick = () => {
         meta.neighborhoods.areas[r[12]].name,
         meta.sources["9nt8-h7nd"].updated,
         r[12] ? meta.boros[meta.neighborhoods.areas[r[12]].borough] : "",
+        ...meta.layers.map((l) => r[l.column] || "Unassigned"),
       ]
         .map(quote)
         .join(","),
     );
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([data.join("\r\n")], { type: "text/csv;charset=utf-8" }),
-  );
-  a.download = "tree-pit-records.csv";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  download(data, "tree-pit-records.csv");
 };
 init();

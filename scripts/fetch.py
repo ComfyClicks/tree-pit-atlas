@@ -5,6 +5,12 @@ from concurrent.futures import ThreadPoolExecutor
 import subprocess
 import json
 
+DISTRICTS = {
+    "872g-cjhh": ("City Council", "coundist"),
+    "5yfv-9hkp": ("State Assembly", "assembly_district"),
+    "afns-vxeu": ("State Senate", "st_sen_dist"),
+    "j3u5-usz2": ("U.S. House", "cong_dist"),
+}
 NTA = "9nt8-h7nd"
 RAW = Path("raw")
 IDS = [
@@ -43,8 +49,8 @@ def get(path, dest):
 
 def fetch(i):
     get("api/views/" + i, i + ".json")
-    if i == NTA:
-        get("resource/" + i + ".geojson?$limit=5000", "nta.geojson")
+    if i == NTA or i in DISTRICTS:
+        get("resource/" + i + ".geojson?$limit=5000", "nta.geojson" if i == NTA else i + ".geojson")
         get("resource/" + i + ".json?%24select=count%28%2A%29", i + ".count")
     elif i == IDS[-1]:
         get("resource/" + i + ".geojson", "boroughs.json")
@@ -63,4 +69,4 @@ def fetch(i):
 if __name__ == "__main__":
     RAW.mkdir(exist_ok=True)
     with ThreadPoolExecutor(3) as pool:
-        list(pool.map(fetch, [*IDS, NTA]))
+        list(pool.map(fetch, [*IDS, NTA, *DISTRICTS]))

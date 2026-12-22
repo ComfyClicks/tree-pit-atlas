@@ -144,7 +144,7 @@
               >
                 <path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17" />
               </svg>
-              <span>All neighborhoods</span
+              <span>Neighborhoods</span
               ><svg
                 aria-hidden="true"
                 width="16"
@@ -157,7 +157,19 @@
                 <path d="m5 8 5 5 5-5" />
               </svg>
             </button>
-            <button id="clearPlace" hidden aria-label="Clear neighborhood">
+            <button
+              id="district"
+              aria-haspopup="dialog"
+              aria-controls="picker"
+              disabled
+            >
+              Districts <span aria-hidden="true">⌄</span>
+            </button>
+            <button
+              id="clearPlace"
+              hidden
+              aria-label="Clear geographic selection"
+            >
               ×
             </button>
           </div>
@@ -281,12 +293,16 @@
         >
           <div class="report">
             <div class="row rankHead">
-              <div class="modes" role="group" aria-label="Compare by">
-                <button id="byBoro" aria-pressed="true">Borough</button
-                ><button id="byArea" aria-pressed="false">Neighborhood</button>
+              <select aria-label="Compare by geography" id="level">
+                <option value="11">Borough</option>
+                <option value="12">Neighborhood</option>
+              </select>
+              <div class="modes" role="group" aria-label="Comparison measure">
+                <button id="live" aria-pressed="true">In view</button
+                ><button id="fixed" aria-pressed="false">Empty share</button>
               </div>
-              <span id="rankTotal"></span>
             </div>
+            <div id="rankTotal"></div>
             <div id="reportBody"></div>
           </div>
         </section>
@@ -297,6 +313,7 @@
         <h2 id="pickTitle">Neighborhoods</h2>
         <button id="dismiss" class="light">Close</button>
       </div>
+      <select id="districtKind" aria-label="District type" hidden></select>
       <input
         id="find"
         type="search"
@@ -316,8 +333,8 @@
       <p>
         <strong>Empty is a record status.</strong> A bed may have changed or
         disappeared. Vacancy does not imply suitability. DNP is a separate
-        source flag. Retired spaces are historical. Populated spaces are
-        excluded.
+        source flag. Retired spaces are historical. Populated spaces appear only
+        in the fixed benchmark denominator.
       </p>
       <p>
         <strong>Spaces</strong> groups nearby matches. Select a cluster to zoom.
@@ -362,6 +379,25 @@
         record once in its own area. Approximate points can fall on the wrong
         side of a boundary. Unassigned means no unique area match. Outlines are
         simplified.
+      </p>
+      <h3>Empty share</h3>
+      <p>
+        The numerator is Street records marked Empty. The denominator includes
+        those and Populated street records from the same snapshot. DNP, retired,
+        duplicate IDs, other site types and unresolved locations are excluded.
+        Conflicting tree records keep their planting-space status. Approximate
+        points are included and may cross boundaries.
+      </p>
+      <p>
+        Only the borough filter clips smaller areas. The NYC reference always
+        uses all five boroughs. A cross-borough area's reference weights borough
+        shares by the number of comparable records in each portion. Differences
+        use percentage points. Small denominators can give extreme shares.
+      </p>
+      <p>
+        Districts use NYC Planning boundaries within NYC. They provide
+        geographic context. Counts cannot establish a representative’s
+        responsibility or explain differences.
       </p>
       <h3>Source coverage</h3>
       <div id="sources">Loading…</div>

@@ -1,4 +1,9 @@
-export type Choice = { name: string; borough: number; members: number[] };
+export type Choice = {
+  column?: number;
+  name: string;
+  borough: number;
+  members: number[];
+};
 export type Geography = {
   areas: {
     name: string;

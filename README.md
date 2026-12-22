@@ -1,10 +1,12 @@
-# Tree Pit Atlas · NYC · v3
+# Tree Pit Atlas · NYC · v4
 
-Compare public NYC planting-space, tree, inspection and work-order records. Choose **All neighborhoods → UWS** and use **Filters** to look for open planting orders or conflicting records. All three views, the main count, the approximate-location count and CSV export use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
+Compare public NYC planting-space, tree, inspection and work-order records. Choose **Neighborhoods → UWS** and use **Filters** to look for open planting orders or conflicting records. Spaces, Density, In view, the sidebar count and the sidebar CSV use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
 
 * **Spaces** clusters nearby records. Click a cluster to zoom or use the keyboard-accessible list to distinguish records at one address. Shapes and labels distinguish conflicts, other open work, other history and no links. The four legend categories partition the records. A conflict takes priority even if the space also has open work. The evidence filter evaluates each flag independently.
-* **Density** counts records by approximate hexagon width. Zoom changes width from 1 km to 250 m, 100 m and 50 m at zooms 12, 14 and 16. Colors have a fixed scale per width. The local projection uses 84,500 m per longitude degree and 111,000 m per latitude degree around 74° W and 40.7° N. Zooming or panning can change counts at clipped edges. The grid is anchored geographically. A hexagon lists the borough of its matching records or “Multiple boroughs”, its center and the number of approximate coordinates. Hover for a count or select a cell in the ranked list to zoom. The finest cells open Spaces. Adjacent addresses and multiple approximate points can share a cell. There is no validated denominator for a vacancy rate.
-* **Compare** keeps the same window and shows counts by borough or neighborhood alongside counts of spaces with open planting orders and conflicts. These two subsets overlap. The chart below groups by the year of the space record's UpdatedDate. Undated rows have their own count. No creation, inspection or work-order date is substituted. The current year may be partial. Select a space to see its history on the map.
+* **Density** counts records by approximate hexagon width. Zoom changes width from 1 km to 250 m, 100 m and 50 m at zooms 12, 14 and 16. Colors have a fixed scale per width. The local projection uses 84,500 m per longitude degree and 111,000 m per latitude degree around 74° W and 40.7° N. Zooming or panning can change counts at clipped edges. The grid is anchored geographically. A hexagon lists the borough of its matching records or “Multiple boroughs”, its center and the number of approximate coordinates. Hover for a count or select a cell in the ranked list to zoom. The finest cells open Spaces. Adjacent addresses and multiple approximate points can share a cell. These counts cannot measure physical vacancy.
+* **Compare → In view** keeps the same window and shows counts by borough, neighborhood or district alongside counts of spaces with open planting orders and conflicts. These two subsets overlap. The chart below groups by the year of the space record's UpdatedDate. Undated rows have their own count. No creation, inspection or work-order date is substituted. The current year may be partial. Select a space to see its history on the map.
+
+**Compare → Empty share** compares fixed street inventories with city and borough references. Choose a geography, switch between Chart and Table, or export shares. See [method and examples](#fixed-benchmarks-and-districts).
 
 Use Tab and Enter or Space for controls, arrow keys within select menus, and Escape to close details or filters. MapLibre supports keyboard zoom and pan. No hover is required for the numeric results. This is an independent record viewer. It cannot establish present vacancy, suitability or the absence of a planting plan.
 
@@ -57,10 +59,47 @@ Snapshot retrieved 2026-12-22. Dates below use the source metadata rowsUpdatedAt
 | [Block Planting](https://data.cityofnewyork.us/d/h426-x5gi) | 114,943 | 2026-12-09 | As needed |
 | [Borough Boundaries](https://data.cityofnewyork.us/d/gthc-hcne) | 5 | 2026-11-02 | Quarterly |
 | [2020 Neighborhood Tabulation Areas](https://data.cityofnewyork.us/d/9nt8-h7nd) | 262 | 2026-11-02 | Quarterly |
+| [City Council](https://data.cityofnewyork.us/d/872g-cjhh) | 51 | 2026-11-02 | Quarterly |
+| [State Assembly](https://data.cityofnewyork.us/d/5yfv-9hkp) | 65 | 2026-11-04 | Quarterly |
+| [State Senate](https://data.cityofnewyork.us/d/afns-vxeu) | 28 | 2026-11-02 | Quarterly |
+| [U.S. House](https://data.cityofnewyork.us/d/j3u5-usz2) | 13 | 2026-11-02 | Quarterly |
+
+### Fixed benchmarks and districts
+
+**Districts** opens a searchable picker for Council, Assembly, Senate or House. A district or neighborhood selection replaces the previous area selection, fits matching points and loads simplified outlines for that layer. Borough filtering remains independent. Open a record to see all four district numbers. The sidebar CSV includes those numbers and the coordinate source for each visible record.
+
+**Compare → Empty share** uses a fixed inventory. Select any of six geographies. The chart shows each share, the NYC reference tick, counts and signed differences in percentage points. Table mode adds approximate counts. The adjacent CSV exports the fixed comparison with dates and unrounded percentages. Selecting a geography brings it to the top. Other rows sort by Empty count. Area names open the matching map. Only the borough filter clips neighborhoods and districts. The city and borough reference percentages stay fixed through zoom, status, site, evidence, precision, place and text changes. **In view** and the sidebar continue to use those filters.
+
+The numerator counts unique, mapped records with PSSite = Street and PSStatus = Empty. The denominator adds identically scoped Populated records. [NYC's FY2027 climate budget, p. 46](https://www.nyc.gov/assets/omb/downloads/pdf/exec26/exec26-nyccbta.pdf#page=46) also uses literal Empty, excluding retirement and both DNP variants. The Atlas defines its denominator separately. This is a record-status share. It cannot establish physical vacancy, soil suitability, unmet demand or representative responsibility. A closed order alone cannot establish a changed space status. Keep conflicts in the recorded status, including 27,215 Empty street records with a conflicting tree point.
+
+| Street status | Raw | Ambiguous parent ID | Off land after fallback | Included | Approximate |
+|---|---:|---:|---:|---:|---:|
+| Empty | 136,027 | 1 | 33 | 135,993 | 52,489 |
+| Populated | 773,072 | 11 | 715 | 772,346 | 320,452 |
+| Total | 909,099 | 12 | 748 | 908,339 | 372,941 |
+
+Every source row was counted and checked against the snapshot hash. Exclude an ambiguous normalized GlobalID across the full file. Require a unique object ID and parseable geometry, then apply the same NYC land test and address fallback to both statuses. Both had zero malformed geometries. Exclude all other sites, missing site types, retired records and both DNP statuses. The UI keeps DNP and retired records separately available outside the benchmark. Populated locations are used for offline totals only. The map index of 164,051 spaces is a separate inventory.
+
+NYC is 135,993 / 908,339 = 14.97%. Compute shares from summed counts. For an area spanning boroughs, weight each borough's citywide inventory share of Empty by that area's comparable count within the borough. A clipped portion uses the single full borough as reference. Percentages and percentage-point differences are rounded independently. Small areas can have extreme values. Zero denominators display a dash.
+
+| Example | Empty | Comparable | Share |
+|---|---:|---:|---:|
+| Council 6 | 806 | 8,216 | 9.81% |
+| Council 50 | 5,440 | 44,007 | 12.36% |
+| Council 50 within Brooklyn | 214 | 1,640 | 13.05% |
+| Council 50 within Staten Island | 5,226 | 42,367 | 12.34% |
+| Upper West Side (Central) | 428 | 4,968 | 8.62% |
+| Lower East Side | 371 | 2,102 | 17.65% |
+| Williamsburg | 858 | 5,069 | 16.93% |
+
+The four 26c DCP layers use coundist, assembly_district, st_sen_dist and cong_dist in that order. Their CRS84 GeoJSON is longitude then latitude. Offline tests against full polygons use the same six-decimal coordinates as the published index. All 164,051 mapped records have unique assignments for all four layers. Across 908,339 comparable records, each district layer and the NTA layer have one unassigned Populated record and no ambiguous hits. It stays in city, borough and Unassigned totals. The official district boundaries cover only NYC portions. Three Council, two Assembly, nine Senate and five House districts have records in multiple boroughs. Approximate locations may cross boundaries, especially in small areas.
+
+The last four fields in each index row are Council, Assembly, Senate and House numbers, with zero reserved for unassigned. The manifest stores benchmark partitions for borough, NTA and those four layers. Each entry contains borough, Empty, comparable, approximate and approximate Empty. Only display shapes are simplified. See scripts/districts.py for the aggregation and scripts/check_geography.py for the independent spatial check.
+
 
 ### Neighborhoods
 
-Use **All neighborhoods** to search by name, shorthand or code. The borough filter narrows the choices. Arrow Down moves into the list. Enter selects a result and Escape closes the picker. The × clears just the neighborhood filter. A different borough clears an incompatible area. **W 82nd St** is a map shortcut. **All NYC** changes the map extent while keeping filters.
+Use **Neighborhoods** to search by name, shorthand or code. The borough filter narrows the choices. Arrow Down moves into the list. Enter selects a result and Escape closes the picker. The × clears just the neighborhood filter. A different borough clears an incompatible area. **W 82nd St** is a map shortcut. **All NYC** changes the map extent while keeping filters.
 
 In **Compare → Neighborhood**, rows rank areas with matches in the current map window. Select a row to open Spaces and fit the matching records in that area. When zoomed in, the table only counts visible points. A group contributes its individual rows once. The record export adds official code, name, boundary update date and DCP-listed borough alongside geographic borough and location source.
 
@@ -79,7 +118,7 @@ The build joins published six-decimal map coordinates against unsimplified CRS84
 
 All 29 differences between geographic and area-listed borough are in BX0802 Kingsbridge-Marble Hill. DCP lists this area under the Bronx. The geographic filter finds 27 default matches in Manhattan and 108 in the Bronx, totaling 135. The picker lists the area for both. The other two Manhattan records fall outside the default selection.
 
-The enrichment step runs in scripts/ingest.py before the staged data replaces the previous snapshot. It validates the CRS, coordinate bounds, polygon validity, official area codes and counts. The final two index fields are geographic borough and area ordinal. The manifest maps ordinal to official code and records totals in the order all, approximate, default, approximate default. The separate 98,554-byte outlines file loads on demand. Simplification at 0.00009 degrees and rounding to six decimals affect display only. The browser never performs a point-in-polygon join.
+The enrichment step runs in scripts/ingest.py before the staged data replaces the previous snapshot. It validates the CRS, coordinate bounds, polygon validity, official area codes and counts. Index fields 11 and 12 (zero-based) are geographic borough and area ordinal. The manifest maps ordinal to official code and records totals in the order all, approximate, default, approximate default. The separate 98,554-byte outlines file loads on demand. Simplification at 0.00009 degrees and rounding to six decimals affect display only. The browser never performs a point-in-polygon join.
 
 
 ### Coverage of the supplied snapshot
@@ -111,17 +150,17 @@ The conflict flag marks Empty or Empty - DNP with a linked Full, Stump, Stump - 
 
 ## Refresh and hosting
 
-1. In the activated Python environment with curl available, run `python3 scripts/fetch.py` from the repository root. This downloads full public v3 CSV exports, independent row counts, metadata, land and NTA GeoJSON to ignored raw/. Allow several GB of disk and memory. The job checks update stamps around each future download. NYC can update between datasets.
+1. In the activated Python environment with curl available, run `python3 scripts/fetch.py` from the repository root. This downloads full public v3 CSV exports, independent row counts, metadata, land, NTA and district GeoJSON to ignored raw/. Allow several GB of disk and memory. The job checks update stamps around each future download. NYC can update between datasets.
 2. Run `python3 scripts/ingest.py`. Header-based parsing, strict day parsing, source row-count checks, parent uniqueness rules and a staging directory guard the rebuild. Keep the last good snapshot in version control. Resolve source changes before accepting a failed or anomalous refresh.
-3. Run `npm run build` and `npm test`. Compare source dates, borough counts, fallback rates and join distributions to the previous manifest. Review the Upper West Side examples, especially after City revisions. Update the snapshot table before distribution.
-4. For later automation, use a private repository and a manually approved or fortnightly GitHub Actions job with read-only contents permission. Run those same commands on a sufficiently sized runner, check available free minutes, and keep candidate builds as short-lived artifacts for review. No workflow, credential, remote or deployment is configured.
-5. If authorized later, create a Cloudflare Pages project from the separate private repo, set the build command to `npm run build` and output directory to `dist`. Pin Node 24 and use Python 3.12 for validation. Alternatively upload the tested dist folder with Pages Direct Upload. Check visibility before any upload and verify MIME types for .mjs, .bin downloads, root navigation, map tiles and attribution on the actual host. Only dist belongs on the host. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/) are 20,000 files on Free and 25 MiB per asset. A private source repository does not restrict access to the resulting site.
+3. Run `python3 scripts/check_geography.py`, `npm run build` and `npm test`. Compare source dates, borough counts, fallback rates and join distributions to the previous manifest. Review the Upper West Side examples, especially after City revisions. Update the snapshot table before distribution.
+4. For later automation, use a manually approved or fortnightly GitHub Actions job with read-only contents permission. Run those same commands on a sufficiently sized runner, check available free minutes, and keep candidate builds as short-lived artifacts for review. The project includes no workflow, credentials or deployment.
+5. If authorized later, create a Cloudflare Pages project from the source repository, set the build command to `npm run build` and output directory to `dist`. Pin Node 24 and use Python 3.12 for validation. Alternatively upload the tested dist folder with Pages Direct Upload. Check visibility before any upload and verify MIME types for .mjs, .bin downloads, root navigation, map tiles and attribution on the actual host. Only dist belongs on the host. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/) are 20,000 files on Free and 25 MiB per asset. A private source repository does not restrict access to the resulting site.
 
 ### Architecture
 
-Vite compiles plain TypeScript with one runtime dependency, MapLibre GL JS. Native controls, a list, and a lightweight canvas layer over the map handle filtering, clustering and inspection. The index is five borough-partitioned gzip JSON arrays (3,205,843 bytes combined), loaded once. Details use 268 gzip JSON files partitioned by 0.02-degree cells, fetched on demand. The .bin extension prevents accidental gzip content-encoding assumptions. The browser decompresses these bytes itself. Normal static hosting is sufficient, with no backend, server-side worker, paid API or object store. The MapLibre browser worker is bundled separately. The large JS bundle triggers a Vite advisory and is within the hosting limit.
+Vite compiles plain TypeScript with one runtime dependency, MapLibre GL JS. Native controls, a list, and a lightweight canvas layer over the map handle filtering, clustering and inspection. The index is five borough-partitioned gzip JSON arrays (3,322,957 bytes combined), loaded once. Details use 268 gzip JSON files partitioned by 0.02-degree cells, fetched on demand. The .bin extension prevents accidental gzip content-encoding assumptions. The browser decompresses these bytes itself. Normal static hosting is sufficient, with no backend, server-side worker, paid API or object store. The MapLibre browser worker is bundled separately. The large JS bundle triggers a Vite advisory and is within the hosting limit.
 
 ### Attribution and reuse
 
-NYC Open Data provides the data. Its [FAQ](https://www.nyc.gov/opendata/get-started/FAQs) states that use is unrestricted. The dataset metadata did not supply a separate named license. Preserve agency credit and dates, and do not imply City endorsement. [MapLibre GL JS](https://maplibre.org/) is BSD-3-Clause, with the license included in public/. The [OpenFreeMap](https://openfreemap.org/quick_start/) Positron style uses OpenMapTiles and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Keep the map attribution control and credits. No street tiles are redistributed. The original app source is supplied for private review without a public release license.
+NYC Open Data provides the data. Its [FAQ](https://www.nyc.gov/opendata/get-started/FAQs) states that use is unrestricted. The dataset metadata did not supply a separate named license. Preserve agency credit and dates, and do not imply City endorsement. [MapLibre GL JS](https://maplibre.org/) is BSD-3-Clause, with the license included in public/. The [OpenFreeMap](https://openfreemap.org/quick_start/) Positron style uses OpenMapTiles and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Keep the map attribution control and credits. No street tiles are redistributed. No open-source license is granted for the original application code. Third-party notices and data terms remain applicable.
 

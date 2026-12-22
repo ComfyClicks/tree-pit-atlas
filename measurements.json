@@ -1,128 +1,4 @@
 {
-  "v2": {
-    "static": {
-      "files": 282,
-      "total": 25671892,
-      "largest": 1102043,
-      "js": 1520747
-    },
-    "1440": {
-      "samples": [
-        {
-          "load": 472,
-          "filter": 89,
-          "reset": 158,
-          "west": 62,
-          "detail": 207,
-          "density": 139,
-          "compare": 44
-        },
-        {
-          "load": 678,
-          "filter": 189,
-          "reset": 116,
-          "west": 69,
-          "detail": 238,
-          "density": 107,
-          "compare": 44
-        },
-        {
-          "load": 581,
-          "filter": 58,
-          "reset": 80,
-          "west": 45,
-          "detail": 168,
-          "density": 87,
-          "compare": 62
-        },
-        {
-          "load": 457,
-          "filter": 150,
-          "reset": 84,
-          "west": 53,
-          "detail": 165,
-          "density": 90,
-          "compare": 50
-        },
-        {
-          "load": 468,
-          "filter": 184,
-          "reset": 190,
-          "west": 53,
-          "detail": 241,
-          "density": 103,
-          "compare": 65
-        }
-      ],
-      "medians": {
-        "load": 472,
-        "filter": 150,
-        "reset": 116,
-        "west": 53,
-        "detail": 207,
-        "density": 103,
-        "compare": 50
-      }
-    },
-    "390": {
-      "samples": [
-        {
-          "load": 742,
-          "filter": 155,
-          "reset": 61,
-          "west": 35,
-          "detail": 167,
-          "density": 83,
-          "compare": 68
-        },
-        {
-          "load": 624,
-          "filter": 136,
-          "reset": 63,
-          "west": 35,
-          "detail": 66,
-          "density": 67,
-          "compare": 50
-        },
-        {
-          "load": 475,
-          "filter": 141,
-          "reset": 80,
-          "west": 34,
-          "detail": 73,
-          "density": 67,
-          "compare": 44
-        },
-        {
-          "load": 497,
-          "filter": 121,
-          "reset": 71,
-          "west": 28,
-          "detail": 99,
-          "density": 54,
-          "compare": 47
-        },
-        {
-          "load": 446,
-          "filter": 104,
-          "reset": 76,
-          "west": 34,
-          "detail": 66,
-          "density": 66,
-          "compare": 50
-        }
-      ],
-      "medians": {
-        "load": 497,
-        "filter": 136,
-        "reset": 71,
-        "west": 34,
-        "detail": 73,
-        "density": 67,
-        "compare": 50
-      }
-    }
-  },
   "v3": {
     "static": {
       "files": 283,
@@ -133,153 +9,337 @@
     "1440": {
       "samples": [
         {
-          "load": 558,
-          "filter": 153,
-          "reset": 74,
-          "west": 44,
-          "detail": 198,
-          "density": 99,
-          "compare": 64,
-          "ranking": 129,
-          "picker": 55,
-          "uws": 46
+          "load": 657,
+          "filter": 176,
+          "reset": 84,
+          "west": 52,
+          "detail": 219,
+          "density": 90,
+          "compare": 46,
+          "ranking": 78,
+          "picker": 42,
+          "uws": 45
         },
         {
-          "load": 473,
-          "filter": 98,
-          "reset": 195,
-          "west": 67,
-          "detail": 276,
-          "density": 94,
-          "compare": 63,
-          "ranking": 94,
-          "picker": 34,
-          "uws": 93
-        },
-        {
-          "load": 515,
-          "filter": 162,
-          "reset": 87,
-          "west": 46,
-          "detail": 179,
-          "density": 104,
-          "compare": 42,
-          "ranking": 100,
-          "picker": 50,
-          "uws": 101
-        },
-        {
-          "load": 506,
-          "filter": 72,
-          "reset": 123,
-          "west": 49,
-          "detail": 192,
-          "density": 83,
-          "compare": 39,
-          "ranking": 82,
-          "picker": 84,
-          "uws": 56
-        },
-        {
-          "load": 504,
-          "filter": 140,
-          "reset": 71,
-          "west": 44,
-          "detail": 173,
-          "density": 95,
+          "load": 696,
+          "filter": 109,
+          "reset": 137,
+          "west": 51,
+          "detail": 239,
+          "density": 109,
           "compare": 53,
-          "ranking": 116,
-          "picker": 53,
-          "uws": 50
+          "ranking": 96,
+          "picker": 48,
+          "uws": 52
+        },
+        {
+          "load": 964,
+          "filter": 63,
+          "reset": 87,
+          "west": 61,
+          "detail": 220,
+          "density": 123,
+          "compare": 64,
+          "ranking": 110,
+          "picker": 65,
+          "uws": 63
+        },
+        {
+          "load": 566,
+          "filter": 156,
+          "reset": 73,
+          "west": 49,
+          "detail": 228,
+          "density": 126,
+          "compare": 56,
+          "ranking": 131,
+          "picker": 68,
+          "uws": 65
+        },
+        {
+          "load": 732,
+          "filter": 107,
+          "reset": 209,
+          "west": 69,
+          "detail": 226,
+          "density": 112,
+          "compare": 46,
+          "ranking": 78,
+          "picker": 51,
+          "uws": 62
         }
       ],
       "medians": {
-        "load": 506,
-        "filter": 140,
+        "load": 696,
+        "filter": 109,
         "reset": 87,
-        "west": 46,
-        "detail": 192,
-        "density": 95,
+        "west": 52,
+        "detail": 226,
+        "density": 112,
         "compare": 53,
-        "ranking": 100,
-        "picker": 53,
-        "uws": 56
+        "ranking": 96,
+        "picker": 51,
+        "uws": 62
       }
     },
     "390": {
       "samples": [
         {
-          "load": 443,
-          "filter": 57,
-          "reset": 124,
+          "load": 738,
+          "filter": 50,
+          "reset": 58,
           "west": 28,
-          "detail": 99,
-          "density": 52,
-          "compare": 48,
-          "ranking": 83,
-          "picker": 50,
-          "uws": 34
-        },
-        {
-          "load": 480,
-          "filter": 103,
-          "reset": 61,
-          "west": 33,
-          "detail": 69,
-          "density": 66,
-          "compare": 34,
-          "ranking": 66,
-          "picker": 35,
-          "uws": 86
-        },
-        {
-          "load": 524,
-          "filter": 52,
-          "reset": 48,
-          "west": 36,
-          "detail": 66,
+          "detail": 80,
           "density": 67,
           "compare": 50,
-          "ranking": 66,
-          "picker": 33,
-          "uws": 33
+          "ranking": 86,
+          "picker": 31,
+          "uws": 59
         },
         {
-          "load": 402,
-          "filter": 56,
-          "reset": 136,
-          "west": 47,
-          "detail": 96,
-          "density": 66,
-          "compare": 44,
-          "ranking": 69,
+          "load": 443,
+          "filter": 115,
+          "reset": 77,
+          "west": 24,
+          "detail": 101,
+          "density": 104,
+          "compare": 72,
+          "ranking": 83,
           "picker": 32,
-          "uws": 36
+          "uws": 55
         },
         {
-          "load": 544,
-          "filter": 52,
-          "reset": 120,
-          "west": 30,
-          "detail": 99,
-          "density": 62,
+          "load": 585,
+          "filter": 161,
+          "reset": 87,
+          "west": 32,
+          "detail": 117,
+          "density": 116,
           "compare": 49,
-          "ranking": 67,
-          "picker": 33,
-          "uws": 43
+          "ranking": 101,
+          "picker": 49,
+          "uws": 57
+        },
+        {
+          "load": 745,
+          "filter": 172,
+          "reset": 225,
+          "west": 73,
+          "detail": 94,
+          "density": 168,
+          "compare": 58,
+          "ranking": 170,
+          "picker": 46,
+          "uws": 39
+        },
+        {
+          "load": 415,
+          "filter": 107,
+          "reset": 88,
+          "west": 34,
+          "detail": 101,
+          "density": 93,
+          "compare": 56,
+          "ranking": 115,
+          "picker": 46,
+          "uws": 34
         }
       ],
       "medians": {
-        "load": 480,
-        "filter": 56,
-        "reset": 120,
-        "west": 33,
-        "detail": 96,
-        "density": 66,
-        "compare": 48,
+        "load": 585,
+        "filter": 115,
+        "reset": 87,
+        "west": 32,
+        "detail": 101,
+        "density": 104,
+        "compare": 56,
+        "ranking": 101,
+        "picker": 46,
+        "uws": 55
+      }
+    }
+  },
+  "v4": {
+    "static": {
+      "files": 287,
+      "total": 26366014,
+      "largest": 1171640,
+      "js": 1532279
+    },
+    "1440": {
+      "samples": [
+        {
+          "load": 555,
+          "filter": 160,
+          "reset": 94,
+          "west": 49,
+          "detail": 172,
+          "density": 163,
+          "compare": 102,
+          "ranking": 135,
+          "picker": 72,
+          "uws": 78,
+          "benchmark": 101,
+          "council": 38
+        },
+        {
+          "load": 600,
+          "filter": 149,
+          "reset": 120,
+          "west": 47,
+          "detail": 177,
+          "density": 98,
+          "compare": 47,
+          "ranking": 96,
+          "picker": 36,
+          "uws": 70,
+          "benchmark": 95,
+          "council": 36
+        },
+        {
+          "load": 552,
+          "filter": 141,
+          "reset": 75,
+          "west": 72,
+          "detail": 197,
+          "density": 98,
+          "compare": 41,
+          "ranking": 100,
+          "picker": 34,
+          "uws": 67,
+          "benchmark": 100,
+          "council": 36
+        },
+        {
+          "load": 550,
+          "filter": 150,
+          "reset": 81,
+          "west": 50,
+          "detail": 198,
+          "density": 90,
+          "compare": 46,
+          "ranking": 126,
+          "picker": 34,
+          "uws": 72,
+          "benchmark": 64,
+          "council": 36
+        },
+        {
+          "load": 532,
+          "filter": 113,
+          "reset": 84,
+          "west": 48,
+          "detail": 176,
+          "density": 98,
+          "compare": 56,
+          "ranking": 82,
+          "picker": 34,
+          "uws": 50,
+          "benchmark": 65,
+          "council": 40
+        }
+      ],
+      "medians": {
+        "load": 552,
+        "filter": 149,
+        "reset": 84,
+        "west": 49,
+        "detail": 177,
+        "density": 98,
+        "compare": 47,
+        "ranking": 100,
+        "picker": 34,
+        "uws": 70,
+        "benchmark": 95,
+        "council": 36
+      }
+    },
+    "390": {
+      "samples": [
+        {
+          "load": 565,
+          "filter": 106,
+          "reset": 57,
+          "west": 35,
+          "detail": 99,
+          "density": 74,
+          "compare": 42,
+          "ranking": 71,
+          "picker": 47,
+          "uws": 53,
+          "benchmark": 63,
+          "council": 33
+        },
+        {
+          "load": 428,
+          "filter": 104,
+          "reset": 55,
+          "west": 35,
+          "detail": 66,
+          "density": 73,
+          "compare": 35,
+          "ranking": 82,
+          "picker": 33,
+          "uws": 38,
+          "benchmark": 62,
+          "council": 33
+        },
+        {
+          "load": 465,
+          "filter": 104,
+          "reset": 74,
+          "west": 23,
+          "detail": 67,
+          "density": 74,
+          "compare": 50,
+          "ranking": 67,
+          "picker": 34,
+          "uws": 34,
+          "benchmark": 61,
+          "council": 21
+        },
+        {
+          "load": 375,
+          "filter": 107,
+          "reset": 59,
+          "west": 35,
+          "detail": 73,
+          "density": 66,
+          "compare": 35,
+          "ranking": 66,
+          "picker": 34,
+          "uws": 57,
+          "benchmark": 92,
+          "council": 33
+        },
+        {
+          "load": 467,
+          "filter": 78,
+          "reset": 75,
+          "west": 30,
+          "detail": 66,
+          "density": 67,
+          "compare": 50,
+          "ranking": 67,
+          "picker": 34,
+          "uws": 39,
+          "benchmark": 61,
+          "council": 34
+        }
+      ],
+      "medians": {
+        "load": 465,
+        "filter": 104,
+        "reset": 59,
+        "west": 35,
+        "detail": 67,
+        "density": 73,
+        "compare": 42,
         "ranking": 67,
-        "picker": 33,
-        "uws": 36
+        "picker": 34,
+        "uws": 39,
+        "benchmark": 62,
+        "council": 33
       }
     }
   }

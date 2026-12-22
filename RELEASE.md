@@ -1,30 +1,31 @@
-# Tree Pit Atlas v3 · Neighborhoods
+# Tree Pit Atlas v4 · Empty share and districts
 
-Use **All neighborhoods** for names, area codes or UWS, UES and LES. Each grouped option shows its members. Williamsburg opens its own area first. Flatiron selects the full Midtown South-Flatiron-Union Square area. **Compare → Neighborhood** ranks the filtered map window. Select a row to fit its records. Details and CSV now identify the individual area, including records in groups.
+Compare a fixed street inventory with NYC and borough references. **Compare → Empty share** offers a chart, a table with coordinate-quality counts and a separate CSV. **In view** retains the original filtered comparison. **Districts** searches City Council, State Assembly, State Senate and U.S. House boundaries. All four appear in record details and exports.
 
-NYC Planning 2020 NTAs (26c, updated 2026-11-02) cover all 164,051 mapped records. All 135,993 default street records marked Empty are retained, including 52,489 approximate coordinates. Boundary membership is statistical. See [coverage and examples](README.md#neighborhoods).
+NYC has 135,993 records marked Empty among 908,339 mapped Empty or Populated street records, a 14.97% share. Council District 6 has 806 of 8,216, or 9.81%. The 5.16 percentage-point difference describes recorded status. It cannot establish current physical conditions, planting suitability or political responsibility. [Method, dates, cross-borough calculations and examples](README.md#fixed-benchmarks-and-districts).
 
-The existing Shapely ingestion step computes area membership offline. A small outline file loads only on demand. One direct runtime package, five development packages and two pinned Python requirements remain unchanged. The stable npm TypeScript release was checked again and remains pinned to 7.1.2. No new service, remote or scheduled refresh.
+District membership is precomputed. Only aggregate counts of Populated records are distributed. Browser rendering uses MapLibre and native canvas. One runtime dependency, five development dependencies and two Python requirements are unchanged. TypeScript 7.1.2 matched npm's latest stable tag on 2026-12-22.
 
-| Static output | v2 | v3 |
+| Static output | v3 | v4 |
 |---|---:|---:|
-| Files | 282 | 283 |
-| Bytes | 25,671,892 | 25,889,472 |
-| JavaScript including worker, bytes | 1,520,747 | 1,525,857 |
-| Largest file, bytes | 1,102,043 | 1,129,592 |
+| Files | 283 | 287 |
+| Bytes | 25,889,472 | 26,366,014 |
+| JavaScript including worker, bytes | 1,525,857 | 1,532,279 |
+| Largest asset, bytes | 1,129,592 | 1,171,640 |
 
-| Median milliseconds | Desktop v2 | Desktop v3 | Phone layout v2 | Phone layout v3 |
+| Median milliseconds | Desktop v3 | Desktop v4 | Mobile layout v3 | Mobile layout v4 |
 |---|---:|---:|---:|---:|
-| Initial records | 472 | 506 | 497 | 480 |
-| Open planting filter | 150 | 140 | 136 | 56 |
-| Reset | 116 | 87 | 71 | 120 |
-| West 82nd Street shortcut | 53 | 46 | 34 | 33 |
-| First history | 207 | 192 | 73 | 96 |
-| Density | 103 | 95 | 67 | 66 |
-| Borough comparison | 50 | 53 | 50 | 48 |
-| Neighborhood comparison | — | 100 | — | 67 |
-| Open picker | — | 53 | — | 33 |
-| Search and select UWS | — | 56 | — | 36 |
+| Initial records | 696 | 552 | 585 | 465 |
+| Open planting filter | 109 | 149 | 115 | 104 |
+| Reset | 87 | 84 | 87 | 59 |
+| West 82nd Street | 52 | 49 | 32 | 35 |
+| Record history | 226 | 177 | 101 | 67 |
+| Density | 112 | 98 | 104 | 73 |
+| Borough comparison | 53 | 47 | 56 | 42 |
+| Neighborhood comparison | 96 | 100 | 101 | 67 |
+| Picker | 51 | 34 | 46 | 34 |
+| Select UWS | 62 | 70 | 55 | 39 |
+| Neighborhood benchmark | — | 95 | — | 62 |
+| Switch benchmark to Council | — | 36 | — | 33 |
 
-These are local Chromium runs with software WebGL and remote tiles blocked. The small sample showed mixed changes, including slower desktop startup and mobile reset and history. [Verification](TESTING.md) describes timing and limitations. [Raw samples](measurements.json) include all five measured runs.
-
+In these local samples startup was faster. Desktop filtering was slower. Small sample sizes and scheduling variability limit interpretation. [Test procedure](TESTING.md) and [samples](measurements.json).

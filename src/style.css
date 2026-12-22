@@ -1028,3 +1028,278 @@ dialog h3 {
     padding-inline: 12px;
   }
 }
+#district {
+  min-height: 40px;
+  color: var(--green);
+  background: #eff5ef;
+  padding: 7px 10px;
+}
+#district:hover {
+  background: #e0ede2;
+}
+#district.chosen {
+  background: #d5ebdf;
+}
+#districtKind,
+#level {
+  background: white;
+  border: 1px solid #aac1b6;
+  color: var(--green);
+  font: 600 15px Arial;
+  border-radius: 9px;
+  padding: 9px;
+  min-height: 42px;
+}
+#level {
+  width: min(43%, 230px);
+  font-size: 15px;
+}
+#districtKind {
+  margin-bottom: 12px;
+  flex: none;
+  font-size: 16px;
+}
+#rankTotal {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 10px 0;
+  text-align: left;
+}
+.reference {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 14px;
+}
+.reference small {
+  display: block;
+  color: var(--green);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.reference strong {
+  font: normal 34px Georgia;
+  color: var(--green);
+  margin-right: 8px;
+  letter-spacing: -1px;
+}
+.report p.scopeNote {
+  margin: 9px 0;
+}
+.bench th:first-child {
+  width: 33%;
+}
+.bench th:nth-child(2) {
+  width: 30%;
+}
+.bench small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.bench th > small {
+  padding: 0 6px 10px;
+}
+.bench th > button {
+  width: 100%;
+}
+.bench .selected {
+  background: #e5f3e9;
+}
+.bench .selected th {
+  border-left: 3px solid var(--green);
+}
+.bench .delta {
+  color: #07564a;
+  font-weight: 600;
+}
+.bench .delta.above {
+  color: #95431d;
+}
+.shareTrack {
+  display: block;
+  height: 8px;
+  background: #e3ebe5;
+  position: relative;
+  border-radius: 3px;
+  margin-top: 5px;
+}
+.shareTrack i {
+  display: block;
+  height: 100%;
+  background: #198577;
+  border-radius: 3px;
+}
+.shareTrack b {
+  position: absolute;
+  top: -3px;
+  height: 14px;
+  width: 2px;
+  background: #152c2a;
+}
+.districtInfo {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+@media (max-width: 960px) {
+  #district {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  #neighborhood {
+    font-size: 13px;
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .rankHead .modes {
+    flex: 0 0 auto;
+  }
+  .rankHead .modes button {
+    padding-inline: 9px;
+  }
+  #level {
+    flex: 1;
+    width: 0;
+    font-size: 14px;
+    padding: 5px;
+  }
+  .bench th:first-child {
+    width: 34%;
+  }
+  .bench th:nth-child(2) {
+    width: 22%;
+  }
+  .bench small {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .bench td {
+    padding-inline: 3px;
+  }
+  .reference {
+    font-size: 12px;
+    padding: 7px 0;
+  }
+  .reference strong {
+    font-size: 26px;
+  }
+  #rankTotal {
+    font-size: 12px;
+    margin: 4px 0;
+  }
+  .report p.scopeNote {
+    font-size: 12px;
+  }
+}
+@media (max-width: 390px) {
+  .rankHead .modes button {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .rankHead {
+    gap: 5px;
+  }
+  #level {
+    font-size: 13px;
+  }
+  #comparison {
+    padding-inline: 9px;
+  }
+  #neighborhood svg:first-child {
+    display: none;
+  }
+  .bench th:first-child {
+    width: 32%;
+  }
+  .bench th:nth-child(2) {
+    width: 22%;
+  }
+  .bench td small {
+    font-size: 11px;
+  }
+  .bench td {
+    font-size: 12px;
+  }
+  .bench button {
+    font-size: 12px;
+  }
+}
+#neighborhood:has(~ #clearPlace:not([hidden])) svg:first-child {
+  display: none;
+}
+.place:has(.chosen) #neighborhood {
+  font-size: 13px;
+  gap: 3px;
+  padding-inline: 6px;
+}
+.place:has(.chosen) #neighborhood svg {
+  display: none;
+}
+#district.chosen {
+  max-width: 46%;
+  overflow-wrap: normal;
+  font-size: 13px;
+}
+#shareCsv {
+  padding: 6px;
+}
+#rankTotal {
+  font-variant-numeric: tabular-nums;
+}
+.bench small {
+  overflow-wrap: normal;
+}
+@media (max-width: 370px) {
+  .place:has(.chosen) #neighborhood {
+    font-size: 12px;
+  }
+  #district.chosen {
+    max-width: 43%;
+    font-size: 12px;
+  }
+  .reference .row {
+    gap: 1px;
+  }
+  .reference button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .reference strong {
+    font-size: 22px;
+    margin-right: 4px;
+  }
+  .reference {
+    font-size: 11px;
+  }
+  .rankHead {
+    padding-top: 0;
+  }
+  .report {
+    padding-top: 6px;
+  }
+  .report p.scopeNote {
+    margin-block: 5px;
+  }
+  .bench {
+    margin-top: 6px;
+  }
+  #rankTotal {
+    font-size: 11px;
+  }
+  .bench thead th {
+    padding-block: 6px;
+  }
+  .bench thead th:first-child {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-height: 700px) and (max-width: 800px) {
+  main:has(#fixed[aria-pressed="true"]):has(#comparison:not([hidden])) {
+    grid-template-rows: 61% 39%;
+  }
+}

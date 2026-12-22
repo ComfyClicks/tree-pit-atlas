@@ -48,7 +48,7 @@ for b in range(1, 6):
         assert key not in index
         assert -74.27 < r[1] < -73.68 and 40.48 < r[2] < 40.93
         index[key] = r
-        assert len(r) == 13 and r[11] == b
+        assert len(r) == 17 and r[11] == b
         n = r[12]
         assert 0 <= n < len(areas) and (not n or b in areas[n]["boroughs"])
         cross += int(bool(n) and areas[n]["borough"] != b)
@@ -82,6 +82,42 @@ for group in geo["groups"]:
     assert len(set(ids)) == len(ids) and all(ids)
     assert len({areas[i]["borough"] for i in ids}) == 1
 print("Neighborhoods", geo["coverage"], "unassigned", totals[0])
+# Validate every layer independently against the shipped row index.
+inv = meta["inventory"]
+denominator = inv["mappedPopulated"] + inv["mappedEmpty"]
+assert inv["mappedEmpty"] == a["streetEmpty"]["total"]
+for status in ("Empty", "Populated"):
+    assert inv["street"+status] == sum(inv.get(k+status,0) for k in ("mapped","ambiguous","outside","invalid"))
+assert len(meta["benchmarks"]) == 6
+for level, table in enumerate(meta["benchmarks"],11):
+    buckets = collections.Counter((r[level],r[11]) for r in index.values() if r[3]==r[4]==0)
+    approx = collections.Counter((r[level],r[11]) for r in index.values() if r[3]==r[4]==0 and r[9])
+    all_counts = collections.Counter()
+    for key, parts in table.items():
+        assert len(parts)==len(set(p[0] for p in parts))
+        for b,e,t,q,eq in parts:
+            assert 1 <= b <= 5 and 0<=eq<=q<=t and eq<=e<=t and e-eq<=t-q
+            assert buckets.pop((int(key),b),0)==e and approx.pop((int(key),b),0)==eq
+            all_counts[b]+=t
+    assert not buckets and not approx and sum(all_counts.values())==denominator
+    assert all(all_counts[b]==meta["benchmarks"][0][str(b)][0][2] for b in range(1,6))
+    assert sum(p[3] for parts in table.values() for p in parts)==inv["approxEmpty"]+inv["approxPopulated"]
+    if level<13:
+        continue
+    layer=meta["layers"][level-13]
+    assert layer["column"]==level
+    shapes=read(data/(layer["source"]+".bin"))
+    assert shapes.keys()==layer["areas"].keys()
+    assert len(shapes)==meta["sources"][layer["source"]]["rows"]
+    assert set(table)<=set(shapes)|{"0"}
+    assert sum(r[level]==0 for r in index.values())==sum(layer["mapped"].values())
+    assert sum(p[2] for p in table.get("0",[]))==sum(layer["benchmark"].values())
+    assert all(not r[level] or r[11] in layer["areas"][str(r[level])] for r in index.values())
+    for polygons in shapes.values():
+        assert polygons and all(len(r)>=4 and r[0]==r[-1] and all(-74.4<x<-73.5 and 40.4<y<41 for x,y in r) for poly in polygons for r in poly)
+    print(layer["label"],len(shapes),"districts",denominator,"inventory",layer["benchmark"])
+
+
 seen = set()
 counts = collections.Counter()
 for path in data.glob("d*.bin"):

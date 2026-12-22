@@ -8,6 +8,7 @@ from shapely import prepare, contains_xy
 from shapely.geometry import shape, mapping
 from fetch import IDS, RAW
 from neighborhoods import enrich
+from districts import districts
 
 PS, TP, WO, CL, BP, INS, BB = IDS
 OUT = RAW / "stage"
@@ -394,6 +395,7 @@ def main():
     )
     print(counts, summary, flush=True)
     enrich(OUT)
+    districts(OUT)
     target = Path("public/data")
     if target.exists():
         shutil.rmtree(target)

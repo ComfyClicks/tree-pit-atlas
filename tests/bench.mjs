@@ -81,8 +81,15 @@ try {
           await action(() => click("home"));
           extra.density = await action(() => click("density"));
           extra.compare = await action(() => click("compare"));
-          if (document.getElementById("byArea")) {
-            extra.ranking = await action(() => click("byArea"));
+          const level = /** @type {HTMLSelectElement} */ (
+            document.getElementById("level")
+          );
+          if (document.getElementById("byArea") || level) {
+            extra.ranking = await action(() => {
+              if (!level) return click("byArea");
+              level.value = "12";
+              level.dispatchEvent(new Event("change"));
+            });
             extra.picker = await action(() => click("neighborhood"));
             extra.uws = await action(() => {
               const e = /** @type {HTMLInputElement} */ (
@@ -96,6 +103,13 @@ try {
             });
             if (document.querySelector("#count strong").textContent !== "965")
               throw Error("Incorrect UWS total");
+            if (level) {
+              extra.benchmark = await action(() => click("fixed"));
+              extra.council = await action(() => {
+                level.value = "13";
+                level.dispatchEvent(new Event("change"));
+              });
+            }
           }
         }
         return {

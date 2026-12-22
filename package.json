@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build && python3 scripts/validate.py dist",
+    "build": "npm run typecheck && vite build && python3 scripts/validate.py dist",
     "dev": "vite",
-    "test": "python3 -m unittest discover -s tests && node tests/ui.mjs"
+    "test": "python3 -m unittest discover -s tests && node tests/views.mts && node tests/ui.mjs",
+    "typecheck": "tsc --noEmit && tsc -p tests",
+    "bench": "node tests/bench.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.1"
@@ -14,7 +16,7 @@
     "@types/node": "^26.6.12",
     "axe-core": "^4.14.1",
     "playwright-core": "^1.66.1",
-    "typescript": "^7.1.2",
+    "typescript": "7.1.2",
     "vite": "^8.4.5"
   }
 }

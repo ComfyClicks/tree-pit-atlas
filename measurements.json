@@ -1,0 +1,250 @@
+{
+  "beforeImplementation": {
+    "1440": [
+      {
+        "load": 703,
+        "filter": 171,
+        "reset": 326,
+        "west": 59,
+        "detail": 154
+      },
+      {
+        "load": 792,
+        "filter": 104,
+        "reset": 321,
+        "west": 58,
+        "detail": 211
+      },
+      {
+        "load": 807,
+        "filter": 77,
+        "reset": 335,
+        "west": 65,
+        "detail": 214
+      },
+      {
+        "load": 884,
+        "filter": 92,
+        "reset": 338,
+        "west": 74,
+        "detail": 227
+      },
+      {
+        "load": 866,
+        "filter": 88,
+        "reset": 263,
+        "west": 108,
+        "detail": 194
+      }
+    ],
+    "390": [
+      {
+        "load": 634,
+        "filter": 160,
+        "reset": 314,
+        "west": 31,
+        "detail": 64
+      },
+      {
+        "load": 705,
+        "filter": 99,
+        "reset": 224,
+        "west": 36,
+        "detail": 90
+      },
+      {
+        "load": 655,
+        "filter": 204,
+        "reset": 317,
+        "west": 33,
+        "detail": 95
+      },
+      {
+        "load": 758,
+        "filter": 164,
+        "reset": 284,
+        "west": 35,
+        "detail": 66
+      },
+      {
+        "load": 697,
+        "filter": 222,
+        "reset": 353,
+        "west": 42,
+        "detail": 133
+      }
+    ]
+  },
+  "baselineRetest": {
+    "1440": [
+      {
+        "load": 884,
+        "filter": 175,
+        "reset": 269,
+        "west": 52,
+        "detail": 162
+      },
+      {
+        "load": 752,
+        "filter": 139,
+        "reset": 298,
+        "west": 48,
+        "detail": 141
+      },
+      {
+        "load": 704,
+        "filter": 185,
+        "reset": 357,
+        "west": 49,
+        "detail": 169
+      },
+      {
+        "load": 921,
+        "filter": 114,
+        "reset": 309,
+        "west": 45,
+        "detail": 147
+      },
+      {
+        "load": 975,
+        "filter": 83,
+        "reset": 259,
+        "west": 50,
+        "detail": 146
+      }
+    ],
+    "390": [
+      {
+        "load": 722,
+        "filter": 92,
+        "reset": 293,
+        "west": 31,
+        "detail": 60
+      },
+      {
+        "load": 568,
+        "filter": 141,
+        "reset": 257,
+        "west": 34,
+        "detail": 67
+      },
+      {
+        "load": 566,
+        "filter": 162,
+        "reset": 250,
+        "west": 34,
+        "detail": 67
+      },
+      {
+        "load": 824,
+        "filter": 143,
+        "reset": 316,
+        "west": 31,
+        "detail": 66
+      },
+      {
+        "load": 601,
+        "filter": 174,
+        "reset": 345,
+        "west": 31,
+        "detail": 92
+      }
+    ]
+  },
+  "v2": {
+    "1440": [
+      {
+        "load": 500,
+        "filter": 110,
+        "reset": 184,
+        "west": 57,
+        "detail": 164,
+        "density": 93,
+        "compare": 52
+      },
+      {
+        "load": 834,
+        "filter": 63,
+        "reset": 73,
+        "west": 58,
+        "detail": 173,
+        "density": 82,
+        "compare": 60
+      },
+      {
+        "load": 463,
+        "filter": 148,
+        "reset": 77,
+        "west": 41,
+        "detail": 148,
+        "density": 77,
+        "compare": 55
+      },
+      {
+        "load": 581,
+        "filter": 67,
+        "reset": 102,
+        "west": 48,
+        "detail": 197,
+        "density": 116,
+        "compare": 57
+      },
+      {
+        "load": 1034,
+        "filter": 53,
+        "reset": 130,
+        "west": 53,
+        "detail": 244,
+        "density": 92,
+        "compare": 57
+      }
+    ],
+    "390": [
+      {
+        "load": 510,
+        "filter": 77,
+        "reset": 134,
+        "west": 35,
+        "detail": 97,
+        "density": 65,
+        "compare": 51
+      },
+      {
+        "load": 515,
+        "filter": 58,
+        "reset": 145,
+        "west": 46,
+        "detail": 102,
+        "density": 67,
+        "compare": 50
+      },
+      {
+        "load": 499,
+        "filter": 131,
+        "reset": 92,
+        "west": 30,
+        "detail": 98,
+        "density": 85,
+        "compare": 61
+      },
+      {
+        "load": 635,
+        "filter": 53,
+        "reset": 126,
+        "west": 39,
+        "detail": 182,
+        "density": 68,
+        "compare": 50
+      },
+      {
+        "load": 469,
+        "filter": 75,
+        "reset": 118,
+        "west": 34,
+        "detail": 100,
+        "density": 83,
+        "compare": 60
+      }
+    ]
+  }
+}

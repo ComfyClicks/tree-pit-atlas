@@ -10,20 +10,20 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./style.css";
 
 setWorkerUrl(workerURL);
-type Row = [
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  string,
-  string,
-  string,
-  number,
-  string,
-  number,
-];
+import {
+  type Row,
+  type Hex,
+  category,
+  colors,
+  keys,
+  nearest,
+  summary,
+  bin,
+  scale,
+  thresholds,
+  palette,
+  paintHexes,
+} from "./analysis";
 type Detail = {
   gid: string;
   borough: string;
@@ -58,8 +58,6 @@ const esc = (s: unknown) =>
 const title = (s: string) =>
   s.toLowerCase().replace(/\b[a-z]/g, (l) => l.toUpperCase());
 const address = (r: Row) => title(r[7]);
-const category = (r: Row) => (r[5] & 16 ? 2 : r[5] & 1 ? 1 : r[5] & 32 ? 3 : 0);
-const keys = ["Other history", "Open work", "Conflict", "No links"];
 const statuses = ["Empty", "Empty - DNP", "Retired", "Retired - DNP"];
 const sites = ["Street", "Park", "Unknown"];
 const evidence = [
@@ -98,13 +96,21 @@ type Group = {
   py: number;
 };
 let groups: Group[] = [];
+type Mode = "spaces" | "density" | "compare";
+let mode: Mode = "spaces",
+  hexes: Hex[] = [],
+  hexWidth = 1000,
+  hexRadius = 0,
+  hexLimit = 12,
+  hover: Hex | undefined;
+let currentPage: Row[] = [];
 const area = el("map");
 const message = (s: string) => {
   el("notice").hidden = !s;
   el("notice").textContent = s;
 };
 const about = el("about") as HTMLDialogElement;
-el("coverage").onclick = el("notes").onclick = () => about.showModal();
+el("notes").onclick = () => about.showModal();
 el("close").onclick = () => about.close();
 async function get(path: string) {
   const res = await fetch("./data/" + path);
@@ -157,6 +163,16 @@ function draw() {
   ctx.clearRect(0, 0, w, h);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  if (mode === "density") {
+    hexRadius = paintHexes(
+      ctx,
+      hexes,
+      hexWidth,
+      (x, y) => map.project([x, y]),
+      hover,
+    );
+    return;
+  }
   for (const g of groups) {
     const { x, y } = map.project([g.x / g.n, g.y / g.n]);
     g.px = x;
@@ -164,19 +180,29 @@ function draw() {
     const multiple = g.n > 1;
     const radius = size(g.n);
     g.r = radius;
+    const k = category(g.first);
     ctx.beginPath();
-    ctx.arc(x, y, radius + 3, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(13,80,71,.14)";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = multiple
-      ? "#07594e"
-      : ["#127968", "#216dc7", "#c65322", "#697580"][category(g.first)];
+    if (multiple || k === 0 || k === 3) ctx.arc(x, y, radius, 0, Math.PI * 2);
+    else if (k === 1)
+      ctx.roundRect(x - radius, y - radius, radius * 2, radius * 2, 2);
+    else {
+      ctx.moveTo(x, y - 9);
+      ctx.lineTo(x + 9, y);
+      ctx.lineTo(x, y + 9);
+      ctx.lineTo(x - 9, y);
+      ctx.closePath();
+    }
+    ctx.fillStyle = multiple ? "#07594e" : colors[k];
     ctx.fill();
     ctx.lineWidth = 1.6;
     ctx.strokeStyle = "#fff";
     ctx.stroke();
+    if (!multiple && k === 3) {
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, 2 * Math.PI);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+    }
     if (multiple) {
       ctx.font = "bold 12px Arial";
       ctx.fillStyle = "white";
@@ -192,9 +218,35 @@ function draw() {
     ctx.stroke();
   }
 }
+const modes: Mode[] = ["spaces", "density", "compare"];
+function setMode(m: Mode) {
+  if (selected) {
+    back();
+    if (previous && map) map.jumpTo(previous);
+  }
+  mode = m;
+  el("cells").replaceChildren();
+  el("list").replaceChildren();
+  for (const k of modes) el(k).setAttribute("aria-pressed", String(k === mode));
+  el("comparison").hidden = mode !== "compare";
+  area.style.visibility = mode === "compare" ? "hidden" : "";
+  area.inert = mode === "compare";
+  document.querySelector<HTMLElement>(".switch")!.hidden = mode === "compare";
+  clearHover();
+  el("comparison").scrollTop = 0;
+  el("side").scrollTop = 0;
+  render();
+}
+for (const m of modes) el(m).onclick = () => setMode(m);
+function clearHover() {
+  hover = undefined;
+  el("tooltip").hidden = true;
+}
 function render() {
   if (!ready) return;
+  clearHover();
   visible = results;
+  hexes = [];
   groups = [];
   if (map) {
     const b = map.getBounds(),
@@ -205,49 +257,178 @@ function render() {
     visible = results.filter(
       (r) => r[1] >= west && r[1] <= east && r[2] >= south && r[2] <= north,
     );
-    const z = map.getZoom(),
-      cell = z < 12 ? 65 : z < 14 ? 52 : z < 16 ? 36 : z < 18 ? 16 : 2;
-    const dx = (cell * (east - west)) / Math.max(1, area.clientWidth),
-      dy = (cell * (north - south)) / Math.max(1, area.clientHeight);
-    const buckets = new Map<number, Group>();
-    for (const r of visible) {
-      const k =
-        Math.floor((r[1] - west) / dx) * 100000 +
-        Math.floor((north - r[2]) / dy);
-      const g = buckets.get(k);
-      if (g) {
-        g.x += r[1];
-        g.y += r[2];
-        g.n++;
-      } else
-        buckets.set(k, {
-          x: r[1],
-          y: r[2],
-          r: 0,
-          n: 1,
-          first: r,
-          px: 0,
-          py: 0,
-        });
+    if (mode === "density") {
+      hexWidth = scale(map.getZoom());
+      hexes = bin(visible, hexWidth, meta.boros);
+    } else if (mode === "spaces") {
+      const z = map.getZoom(),
+        cell = z < 12 ? 65 : z < 14 ? 52 : z < 16 ? 36 : z < 18 ? 16 : 2;
+      const dx = (cell * (east - west)) / Math.max(1, area.clientWidth),
+        dy = (cell * (north - south)) / Math.max(1, area.clientHeight);
+      const buckets = new Map<number, Group>();
+      for (const r of visible) {
+        const k =
+          Math.floor((r[1] - west) / dx) * 100000 +
+          Math.floor((north - r[2]) / dy);
+        const g = buckets.get(k);
+        if (g) {
+          g.x += r[1];
+          g.y += r[2];
+          g.n++;
+        } else
+          buckets.set(k, {
+            x: r[1],
+            y: r[2],
+            r: 0,
+            n: 1,
+            first: r,
+            px: 0,
+            py: 0,
+          });
+      }
+      groups = Array.from(buckets.values());
+      if (groups.length < 900 && z < 18) groups = separate(groups);
     }
-    groups = Array.from(buckets.values());
-    if (groups.length < 900 && z < 18) groups = separate(groups);
     draw();
-    const c = map.getCenter();
-    const distance = (r: Row) =>
-      (r[1] - c.lng) ** 2 * 0.575 + (r[2] - c.lat) ** 2;
-    visible.sort((a, b) => distance(a) - distance(b));
   }
+  if (mode === "compare") compare();
+  legend();
+  el("cells").hidden = mode !== "density" || !map;
+  el("list").hidden = mode === "density" && !!map;
+  hexLimit = 12;
   limit = 30;
   el("listTitle").textContent =
-    fmt(visible.length) + (map ? " in view" : " records");
+    mode === "density" ? "Highest counts" : map ? "Nearest spaces" : "Records";
   (el("export") as HTMLButtonElement).disabled = !visible.length;
   list();
 }
+function legend() {
+  const counts = [0, 0, 0, 0];
+  let approx = 0;
+  for (const r of visible) {
+    counts[category(r)]++;
+    approx += r[9];
+  }
+  const info = el("legend");
+  if (mode === "density") {
+    const breaks = thresholds(hexWidth);
+    info.innerHTML =
+      '<div class="row"><b>Records per ' +
+      (hexWidth === 1000 ? "1 km" : hexWidth + " m") +
+      " hexagon</b><span>" +
+      fmt(hexes.length) +
+      ' cells</span></div><div class="scale">' +
+      breaks
+        .map(
+          (v, i) =>
+            `<span style="--swatch:${palette[i]}">${v}${i === 4 ? "+" : breaks[i + 1] > v + 1 ? "–" + (breaks[i + 1] - 1) : ""}</span>`,
+        )
+        .join("") +
+      "</div>";
+  } else {
+    info.innerHTML =
+      '<div class="key">' +
+      [1, 2, 0, 3]
+        .map(
+          (k) =>
+            `<span><i class="d${k}"></i>${k === 1 ? "Open, no conflict" : keys[k]} <b>${fmt(counts[k])}</b></span>`,
+        )
+        .join("") +
+      "</div>";
+  }
+  const counter = el("count").querySelector("strong");
+  if (!counter) return;
+  counter.textContent = fmt(visible.length);
+  el("quality").textContent =
+    (visible.length === results.length
+      ? ""
+      : fmt(results.length) + " total · ") +
+    fmt(approx) +
+    " approximate in view";
+  if (mode !== "density" && visible.length)
+    info.insertAdjacentHTML(
+      "afterbegin",
+      '<div class="strip" aria-hidden="true">' +
+        [1, 2, 0, 3]
+          .map(
+            (k) =>
+              `<span style="background:${colors[k]};flex:${counts[k]}"></span>`,
+          )
+          .join("") +
+        "</div>",
+    );
+}
+function compare() {
+  const { counts, years } = summary(visible);
+  const top = Math.max(1, ...counts.map((b) => b.total));
+  const known = [...years.keys()].filter((y) => y !== "Unknown").sort();
+  const max = Math.max(1, ...known.map((y) => years.get(y)!));
+  el("comparison").innerHTML = `
+ <div class="report">
+ <div class="row"><h2>By borough</h2><span>${fmt(visible.length)} in view</span></div>
+ <table><thead><tr><th>Borough</th><th>Records</th><th>Open planting<br>orders¹</th><th>Conflicts</th></tr></thead>
+ <tbody>${counts
+   .slice(1)
+   .map(
+     (c, i) => `<tr><th scope="row">${meta.boros[i + 1]}</th>
+ <td><div class="bar"><span style="width:${(100 * c.total) / top}%"></span></div>${fmt(c.total)}</td>
+ <td>${fmt(c.plant)}</td><td>${fmt(c.conflict)}</td></tr>`,
+   )
+   .join("")}</tbody></table>
+ <p>¹ Spaces with at least one open planting order. Conflicts can overlap.</p>
+ <div class="row"><h2>Last space update</h2><span>${fmt(years.get("Unknown") || 0)} undated</span></div>
+ ${known.length ? `<div class="years" role="list" aria-label="Record counts by update year">${known.map((y) => `<div role="listitem"><b>${fmt(years.get(y)!)}</b><i style="--size:${(100 * years.get(y)!) / max}%;height:${Math.max(2, Math.round((112 * years.get(y)!) / max))}px"></i>${y}</div>`).join("")}</div>` : "<p>No dated updates in view.</p>"}
+ <p>Record edits do not establish when a space became vacant. Space file ${meta.sources["82zj-84is"].updated} · Orders ${meta.sources["bdjm-n7q4"].updated}</p>
+ </div>`;
+}
+function showCell(h: Hex) {
+  const z = Math.max(
+    map.getZoom() + 1,
+    hexWidth === 1000 ? 13 : hexWidth === 250 ? 15 : hexWidth === 100 ? 17 : 18,
+  );
+  if (hexWidth === 50) setMode("spaces");
+  map.jumpTo({ center: [h.lng, h.lat], zoom: Math.min(z, 20) });
+}
+function cellList() {
+  el("cells").innerHTML =
+    hexes
+      .slice(0, hexLimit)
+      .map(
+        (h, i) =>
+          `<button data-bin="${i}" class="entry"><strong>${fmt(h.n)}</strong><span>${h.area}<small>${h.lat.toFixed(4)}, ${h.lng.toFixed(4)} · ${fmt(h.approx)} approx.</small></span></button>`,
+      )
+      .join("") +
+    (hexLimit < hexes.length
+      ? '<button class="light" id="moreCells">More cells</button>'
+      : "") +
+    (!hexes.length
+      ? '<p class="message">No matching records in view.</p>'
+      : "");
+}
+el("cells").onclick = (e) => {
+  const t = (e.target as HTMLElement).closest("button");
+  if (!t) return;
+  if (t.id === "moreCells") {
+    hexLimit += 12;
+    cellList();
+    el("cells").querySelectorAll("button")[hexLimit - 12]?.focus();
+  } else {
+    showCell(hexes[Number(t.dataset.bin)]);
+    el(mode === "spaces" ? "spaces" : "density").focus();
+  }
+};
 function list() {
+  if (mode === "density" && map) {
+    cellList();
+    return;
+  }
+  const c = map?.getCenter();
+  currentPage = c
+    ? nearest(visible, limit, c.lng, c.lat)
+    : visible.slice(0, limit);
+
   el("list").innerHTML = visible.length
-    ? visible
-        .slice(0, limit)
+    ? currentPage
         .map(
           (r, i) =>
             `<button class="entry" data-i="${i}"><i class="d${category(r)}"></i><span>${esc(address(r))} <em>#${r[0]}</em><small>${meta.boros[r[11]]} · ${keys[category(r)]}${r[9] ? " · Approx." : ""}</small></span></button>`,
@@ -265,7 +446,11 @@ el("list").onclick = (e) => {
     limit += 30;
     list();
     el("list").querySelectorAll("button")[limit - 30]?.focus();
-  } else inspect(visible[Number(t.dataset.i)]);
+  } else {
+    const r = currentPage[Number(t.dataset.i)];
+    if (mode === "compare") setMode("spaces");
+    inspect(r);
+  }
 };
 function fit() {
   if (!map || !results.length) return;
@@ -307,17 +492,35 @@ function filter(move = false) {
         r[8] === q ||
         String(r[0]) === q),
   );
-  const approx = results.reduce((a, r) => a + r[9], 0);
+  const changed = [b, s, t, f, p].filter(
+    (v, i) => v !== [0, 0, 0, 0, -1][i],
+  ).length;
+  el("adjust").querySelector("span")!.textContent =
+    "Filters" + (changed ? " · " + changed : "");
+  const pick = (id: string) =>
+    (el(id) as HTMLSelectElement).selectedOptions[0].textContent;
+  const extra = [
+    b ? pick("boro") : "",
+    f ? pick("evidence") : "",
+    p !== -1 ? pick("precision") : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   el("count").innerHTML =
-    `<strong>${fmt(results.length)}</strong> ${t < 0 ? "Mapped" : statuses[t]}${s < 0 ? "" : s === 2 ? " · unknown site" : " " + sites[s].toLowerCase()} records<small>${fmt(approx)} approximate · Space file ${meta.sources["82zj-84is"].updated}</small>`;
+    `<div><strong>${fmt(results.length)}</strong> <span>${t < 0 ? "Mapped" : statuses[t]}${s < 0 ? "" : s === 2 ? " · unknown site" : " " + sites[s].toLowerCase()} records</span></div>${extra ? "<small>" + esc(extra) + "</small>" : ""}<small id="quality"></small>`;
   if (move) {
     active();
-    fit();
+    if (results.length && map) {
+      fit();
+      return;
+    }
   }
   render();
 }
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !about.open && selected) el("back").click();
+  if (e.key !== "Escape" || about.open) return;
+  if (selected) el("back").click();
+  else if (!el("filters").hidden) toggleFilters(false);
 });
 function back() {
   selected = undefined;
@@ -325,13 +528,23 @@ function back() {
   el("detail").hidden = true;
   draw();
 }
+function toggleFilters(open: boolean) {
+  el("side").classList.toggle("expanded", open);
+  el("adjust").setAttribute("aria-expanded", String(open));
+  el("filters").hidden = !open;
+  if (!open) el("adjust").focus({ preventScroll: true });
+  el("side").scrollTop = 0;
+}
+el("adjust").onclick = () => toggleFilters(!!el("filters").hidden);
+el("done").onclick = () => toggleFilters(false);
+
 function preset(west: boolean) {
-  clearTimeout(timer);
+  if (timer) {
+    clearTimeout(timer);
+    timer = 0;
+    filter();
+  }
   back();
-  for (const id of ["boro", "site", "status", "evidence", "precision"])
-    (el(id) as HTMLSelectElement).selectedIndex = 0;
-  (el("q") as HTMLInputElement).value = "";
-  if (west) (el("boro") as HTMLSelectElement).value = "1";
   if (map) {
     if (west)
       map.jumpTo({
@@ -345,10 +558,19 @@ function preset(west: boolean) {
       });
   }
   active(west ? "west" : "home");
-  filter();
   el("side").scrollTop = 0;
 }
-el("home").onclick = el("reset").onclick = () => preset(false);
+el("reset").onclick = () => {
+  for (const id of ["boro", "site", "status", "evidence", "precision"])
+    (el(id) as HTMLSelectElement).selectedIndex = 0;
+  (el("q") as HTMLInputElement).value = "";
+  clearTimeout(timer);
+  timer = 0;
+  filter(true);
+  active("home");
+  el("side").scrollTop = 0;
+};
+el("home").onclick = () => preset(false);
 el("west").onclick = () => preset(true);
 for (const id of ["boro", "site", "status", "evidence", "precision"])
   el(id).onchange = () => {
@@ -358,12 +580,16 @@ for (const id of ["boro", "site", "status", "evidence", "precision"])
 el("search").onsubmit = (e) => {
   e.preventDefault();
   clearTimeout(timer);
+  timer = 0;
   filter(true);
 };
 let timer = 0;
 el("q").oninput = () => {
   clearTimeout(timer);
-  timer = window.setTimeout(() => filter(true), 260);
+  timer = window.setTimeout(() => {
+    timer = 0;
+    filter(true);
+  }, 260);
 };
 function hit(x: number, y: number) {
   let best = Infinity,
@@ -456,14 +682,70 @@ async function startMap() {
   area.append(canvas);
   map.on("move", draw);
   map.on("moveend", render);
-  map.on("resize", render);
-  map.on("movestart", () => active());
-  map.on(
-    "mousemove",
-    ({ point: p }) =>
-      (map.getCanvas().style.cursor = hit(p.x, p.y) ? "pointer" : ""),
-  );
+
+  map.on("movestart", () => {
+    clearHover();
+    active();
+  });
+  function hexHit(x: number, y: number) {
+    const half = (hexRadius * Math.sqrt(3)) / 2;
+    return hexes.find(
+      (h) =>
+        Math.abs(x - h.px) <= half &&
+        Math.abs(y - h.py) + Math.abs(x - h.px) / Math.sqrt(3) <= hexRadius,
+    );
+  }
+  function tooltip(x: number, y: number, label: string) {
+    const t = el("tooltip");
+    t.hidden = !label;
+    if (!label) return;
+    t.textContent = label;
+    t.style.left =
+      Math.max(
+        6,
+        Math.min(area.clientWidth - t.offsetWidth - 6, x - t.offsetWidth / 2),
+      ) + "px";
+    t.style.top = (y < 70 ? y + 24 : y - t.offsetHeight - 24) + "px";
+  }
+  map.on("mouseout", () => {
+    clearHover();
+    draw();
+  });
+  const mark = (event: Event) => {
+    const t = (event.target as HTMLElement).closest<HTMLElement>("[data-bin]");
+    hover = t ? hexes[Number(t.dataset.bin)] : undefined;
+    draw();
+  };
+  for (const event of ["mouseover", "focusin"])
+    el("cells").addEventListener(event, mark);
+  for (const event of ["mouseleave", "focusout"])
+    el("cells").addEventListener(event, () => {
+      clearHover();
+      draw();
+    });
+  map.on("mousemove", ({ point: p }) => {
+    if (map.isMoving()) return;
+    const h = mode === "density" ? hexHit(p.x, p.y) : undefined;
+    const g = mode === "spaces" ? hit(p.x, p.y) : undefined;
+    map.getCanvas().style.cursor = h || g ? "pointer" : "";
+    tooltip(
+      p.x,
+      p.y,
+      h
+        ? fmt(h.n) + " records · " + fmt(h.approx) + " approximate"
+        : g
+          ? g.n > 1
+            ? fmt(g.n) + " records"
+            : address(g.first) + " · " + keys[category(g.first)]
+          : "",
+    );
+  });
   map.on("click", ({ point: p }) => {
+    if (mode === "density") {
+      const h = hexHit(p.x, p.y);
+      if (h) showCell(h);
+      return;
+    }
     const g = hit(p.x, p.y);
     if (!g) return;
     if (g.n === 1) {
@@ -502,6 +784,7 @@ async function init() {
   try {
     meta = await get("manifest.json");
     sources();
+    el("stamp").textContent = "Spaces · " + meta.sources["82zj-84is"].updated;
     const parts = await Promise.all(
       [1, 2, 3, 4, 5].map(async (b) =>
         (await get(b + ".bin")).map((r: Row) => {
@@ -513,6 +796,11 @@ async function init() {
     rows = parts.flat();
     if (rows.length !== meta.mapped) throw Error("Incomplete index");
     await basemap;
+    if (!map) {
+      el("density").setAttribute("disabled", "");
+      if (mode === "density") setMode("spaces");
+    }
+    area.inert = mode === "compare";
     ready = true;
     filter();
     active("home");
@@ -531,12 +819,13 @@ async function inspect(r: Row) {
     map.jumpTo({ center: [r[1], r[2]], zoom: Math.max(17, map.getZoom()) });
   draw();
   const detail = el("detail");
+  if (!el("filters").hidden) toggleFilters(false);
   el("browser").hidden = true;
   detail.hidden = false;
   detail.innerHTML = `<button class="link" id="back">← Back to results</button>
  <h2>${esc(address(r))}</h2><span class="meta">${meta.boros[r[11]]} ${esc(r[8])} · Space #${r[0]}</span>
  <div class="tag"><i class="d${category(r)}"></i>${statuses[r[3]]} · ${sites[r[4]]} · ${keys[category(r)]}</div>
- <p class="caution">${r[9] ? "Approximate location from separate latitude and longitude fields. " : ""}This record does not establish current site conditions or planting suitability.</p>
+ <p class="caution">${r[9] ? "Approximate address point. " : ""}Site conditions and planting suitability are unverified.</p>
  <div id="history">Reading history…</div>`;
   el("side").scrollTop = 0;
   el("back").onclick = () => {
@@ -567,18 +856,18 @@ async function inspect(r: Row) {
         : '<span class="meta">No matching records</span>');
     const badge =
       r[5] & 16
-        ? '<p class="caution">A linked tree point still lists a tree, shaft or stump. Check the dates and verify on site.</p>'
+        ? '<p class="caution">Tree point lists a tree, shaft or stump.</p>'
         : "";
     const seasons = d.seasons || [];
     const inspectionIds = new Map(d.inspections.map((v) => [v[5], v[0]]));
     el("history").innerHTML = `
-  <strong>${labels(r)}</strong>
-  <p class="meta">Space updated ${r[6] || "—"} · Created ${d.created || "—"}<br>
+  
+  <p class="meta">Space updated ${r[6] || "unknown"} · Created ${d.created || "—"}<br>
   ${d.on ? "On " + esc(title(d.on)) + "<br>" : ""}${d.park ? esc(d.park) + "<br>" : ""}${d.cross
     .filter(Boolean)
     .map((s) => esc(title(s)))
     .join(" / ")}
-  <br>${r[2]}, ${r[1]} · ${d.borough === meta.boros[r[11]] ? "Borough verified" : d.borough ? "Source lists " + esc(d.borough) : "Borough inferred from map"}<br>GlobalID ${esc(d.gid)}</p>${badge}
+  <br>${r[2]}, ${r[1]} · ${d.borough === meta.boros[r[11]] ? "Borough verified" : d.borough ? "Source lists " + esc(d.borough) : "Borough inferred from map"}</p>${badge}
   ${section(
     "Work orders",
     d.orders.sort((a, b) => b[6].localeCompare(a[6])),
@@ -594,7 +883,7 @@ async function inspect(r: Row) {
   )}
   <h3>Street segment</h3><p class="meta">${d.segment ? esc(d.segment) + " · " + d.pid : "No unique segment match"}<br>
   ${seasons.some(Boolean) ? dates(seasons, ["Survey", "Block planting"]) + ". Historical context only." : "No dated block history matched."}</p>
-  <p>Missing records cannot rule out a plan. Closure does not establish that a tree was planted.</p>`;
+  <p class="meta">GlobalID ${esc(d.gid)}</p><p>Plans may be unpublished. Closure alone does not confirm planting.</p>`;
   } catch {
     if (selected === r)
       el("history").textContent =

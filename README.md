@@ -1,6 +1,15 @@
-# Tree Pit Atlas · NYC
+# Tree Pit Atlas · NYC · v2
 
-An independent record viewer for comparing public NYC planting-space, tree, inspection and work-order histories. Start with the Empty street inventory. Select **Upper West Side**, then choose **Open planting order** or **Conflict**. The large number covers the entire filtered dataset. The list and CSV cover only the current map window, with the closest results first. Zoom a cluster or use the list for collocated spaces. Search matches an address substring, exact ZIP or numeric space ID. Presets reset filters. No account, database or API token is required.
+Compare public NYC planting-space, tree, inspection and work-order records. Choose **Upper West Side** and use **Filters** to look for open planting orders or conflicting records. All three views, the main count, the approximate-location count and CSV export use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
+
+* **Spaces** clusters nearby records. Click a cluster to zoom or use the keyboard-accessible list to distinguish records at one address. Shapes and labels distinguish conflicts, other open work, other history and no links. The four legend categories partition the records. A conflict takes priority even if the space also has open work. The evidence filter evaluates each flag independently.
+* **Density** counts records by approximate hexagon width. Zoom changes width from 1 km to 250 m, 100 m and 50 m at zooms 12, 14 and 16. Colors have a fixed scale per width. The local projection uses 84,500 m per longitude degree and 111,000 m per latitude degree around 74° W and 40.7° N. Zooming or panning can change counts at clipped edges. The grid is anchored geographically. A hexagon lists the borough of its matching records or “Multiple boroughs”, its center and the number of approximate coordinates. Hover for a count or select a cell in the ranked list to zoom. The finest cells open Spaces. Adjacent addresses and multiple approximate points can share a cell. There is no validated denominator for a vacancy rate.
+* **Compare** keeps the same window and shows counts by borough alongside counts of spaces with open planting orders and conflicts. These two subsets overlap. The chart below groups by the year of the space record's UpdatedDate. Undated rows have their own count. No creation, inspection or work-order date is substituted. The current year may be partial. Select a space to see its history on the map.
+
+Use Tab and Enter or Space for controls, arrow keys within select menus, and Escape to close details or filters. MapLibre supports keyboard zoom and pan. No hover is required for the numeric results. This is an independent record viewer. It cannot establish present vacancy, suitability or the absence of a planting plan.
+
+See [release notes](RELEASE.md) and [verification](TESTING.md) for the change summary and measurements.
+
 
 ## Run the ready-made ZIP
 
@@ -14,7 +23,7 @@ Use HTTP because the browser fetches local files. Opening the HTML by double-cli
 
 ## Build from the source ZIP
 
-Tested with Node 24, npm 11 and Python 3.12 on Linux. The included public/data is the verified snapshot. Full raw City downloads are unnecessary for a regular build.
+Tested with Node 24, npm 11 and Python 3.12 on Linux. Use Node 24 for the native TypeScript test runner. TypeScript is pinned to 7.1.2, verified against the [official npm latest dist-tag](https://registry.npmjs.org/typescript/latest) on 2026-12-22. The baseline lockfile already used that version. No migration or new dependency was required. The compiler adds no runtime code. The included public/data is the verified snapshot. Full raw City downloads are unnecessary for a regular build.
 
 ```sh
 npm ci
@@ -32,7 +41,7 @@ npx playwright-core install chromium
 npm test
 ```
 
-The browser test writes screenshots to evidence/. The build runs TypeScript and checks every generated file and parent record. During development our cloud environment used an npm-packaged Chromium with SwiftShader and the environment's network proxy. TEST_PROXY_CA was enabled only for proxy testing in this environment. The application has no such settings.
+Run npm run typecheck for the strict app and a separate check of the TypeScript and JavaScript test files. The browser test writes screenshots to evidence/. The build runs TypeScript and checks every generated file and parent record. During development our cloud environment used an npm-packaged Chromium with SwiftShader and the environment's network proxy. TEST_PROXY_CA was enabled only for proxy testing in this environment. The application has no such settings.
 
 ## Data and scope
 

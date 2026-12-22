@@ -1,3 +1,4 @@
+import { updateSurface, columnHit, type Surface } from "./surface";
 import workerURL from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import {
   setWorkerUrl,
@@ -107,7 +108,7 @@ type Group = {
   py: number;
 };
 let groups: Group[] = [];
-type Mode = "spaces" | "density" | "compare";
+type Mode = Surface | "spaces" | "density" | "compare";
 let mode: Mode = "spaces",
   hexes: Hex[] = [],
   hexWidth = 1000,
@@ -370,6 +371,20 @@ function draw() {
   outline();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  if (mode === "heat" || mode === "columns") {
+    if (hover) {
+      const { x, y } = map.project([hover.lng, hover.lat]);
+      ctx.beginPath();
+      ctx.arc(x, y, 9, 0, 2 * Math.PI);
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.strokeStyle = "#102522";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    return;
+  }
   if (mode === "density") {
     hexRadius = paintHexes(
       ctx,
@@ -425,13 +440,51 @@ function draw() {
     ctx.stroke();
   }
 }
-const modes: Mode[] = ["spaces", "density", "compare"];
+const modes: Mode[] = ["spaces", "density", "heat", "columns", "compare"];
+const gridded = () =>
+  mode === "density" || mode === "heat" || mode === "columns";
+let styleReady = false,
+  orienting = false;
+function surface() {
+  if (!styleReady) return;
+  const layer = mode === "heat" || mode === "columns" ? mode : undefined;
+  if (layer && hexes.length) area.setAttribute("aria-busy", "true");
+  else area.removeAttribute("aria-busy");
+  updateSurface(map, layer, hexes, hexWidth);
+}
+function camera(pitch: number, bearing: number) {
+  map.jumpTo({ pitch, bearing });
+  el("tilt").textContent = "Tilt " + pitch + "°";
+}
+el("left").onclick = () => camera(map.getPitch(), map.getBearing() - 30);
+el("right").onclick = () => camera(map.getPitch(), map.getBearing() + 30);
+el("tilt").onclick = () =>
+  camera(
+    map.getPitch() < 40 ? 45 : map.getPitch() < 50 ? 58 : 30,
+    map.getBearing(),
+  );
+el("north").onclick = () => camera(45, 0);
+
 function setMode(m: Mode) {
   if (selected) {
     back();
     if (previous && map) map.jumpTo(previous);
   }
+  const tilt = (mode === "columns") !== (m === "columns");
   mode = m;
+  el("camera").hidden = m !== "columns";
+  if (map) {
+    orienting = true;
+    map.setMaxZoom(m === "columns" || m === "heat" ? 17.5 : 20);
+    orienting = false;
+  }
+  if (tilt && map) {
+    orienting = true;
+    if (m === "columns") map.setMaxPitch(60);
+    camera(m === "columns" ? 45 : 0, 0);
+    if (m !== "columns") map.setMaxPitch(0);
+    orienting = false;
+  }
   el("cells").replaceChildren();
   el("list").replaceChildren();
   for (const k of modes) el(k).setAttribute("aria-pressed", String(k === mode));
@@ -464,9 +517,24 @@ function render() {
     visible = results.filter(
       (r) => r[1] >= west && r[1] <= east && r[2] >= south && r[2] <= north,
     );
-    if (mode === "density") {
+    if (mode === "columns") {
+      // getBounds encloses the pitched viewport, including its offscreen corners.
+      const w = area.clientWidth,
+        h = area.clientHeight;
+      visible = visible.filter((r) => {
+        const { x, y } = map.project([r[1], r[2]]);
+        return x >= 0 && x <= w && y >= 0 && y <= h;
+      });
+    }
+    if (gridded()) {
       hexWidth = scale(map.getZoom());
       hexes = bin(visible, hexWidth, meta.boros);
+      if (mode === "heat")
+        for (const h of hexes) {
+          const p = map.project([h.lng, h.lat]);
+          h.px = p.x;
+          h.py = p.y;
+        }
     } else if (mode === "spaces") {
       const z = map.getZoom(),
         cell = z < 12 ? 65 : z < 14 ? 52 : z < 16 ? 36 : z < 18 ? 16 : 2;
@@ -496,16 +564,20 @@ function render() {
       groups = Array.from(buckets.values());
       if (groups.length < 900 && z < 18) groups = separate(groups);
     }
+    surface();
     draw();
   }
   if (mode === "compare") compare();
   legend();
-  el("cells").hidden = mode !== "density" || !map;
-  el("list").hidden = mode === "density" && !!map;
+  el("cells").hidden = !gridded() || !map;
+  el("list").hidden = gridded() && !!map;
   hexLimit = 12;
   limit = 30;
-  el("listTitle").textContent =
-    mode === "density" ? "Highest counts" : map ? "Nearest spaces" : "Records";
+  el("listTitle").textContent = gridded()
+    ? "Highest counts"
+    : map
+      ? "Nearest spaces"
+      : "Records";
   (el("export") as HTMLButtonElement).disabled = !visible.length;
   list();
 }
@@ -517,7 +589,15 @@ function legend() {
     approx += r[9];
   }
   const info = el("legend");
-  if (mode === "density") {
+  if (mode === "heat" || mode === "columns") {
+    const width = hexWidth === 1000 ? "1 km" : hexWidth + " m";
+    const heat = mode === "heat";
+    info.innerHTML = hexes.length
+      ? `<div class="row"><b>${heat ? "Record concentration" : "Records per column"}</b><span>${width} cells</span></div>
+    <div class="ramp ${mode}">${heat ? "Low" : "0"}<i></i>${heat ? "High" : fmt(hexes[0].n)}</div>
+    <div>${heat ? "Smoothed counts" : "Linear height"} · scaled to this view</div>`
+      : "No matching records in view.";
+  } else if (mode === "density") {
     const breaks = thresholds(hexWidth);
     info.innerHTML =
       '<div class="row"><b>Records per ' +
@@ -552,7 +632,7 @@ function legend() {
       : fmt(results.length) + " total · ") +
     fmt(approx) +
     " approximate in view";
-  if (mode !== "density" && visible.length)
+  if (!gridded() && visible.length)
     info.insertAdjacentHTML(
       "afterbegin",
       '<div class="strip" aria-hidden="true">' +
@@ -785,11 +865,11 @@ el("cells").onclick = (e) => {
     el("cells").querySelectorAll("button")[hexLimit - 12]?.focus();
   } else {
     showCell(hexes[Number(t.dataset.bin)]);
-    el(mode === "spaces" ? "spaces" : "density").focus();
+    el(mode).focus();
   }
 };
 function list() {
-  if (mode === "density" && map) {
+  if (gridded() && map) {
     cellList();
     return;
   }
@@ -1037,6 +1117,7 @@ async function startMap() {
       !map.isSourceLoaded("openmaptiles")
     ) {
       fallback = true;
+      styleReady = false;
       map.setStyle(style, { diff: false });
       message("Basemap unavailable · showing NYC borough outlines");
     }
@@ -1054,6 +1135,7 @@ async function startMap() {
       if (layer.type === "fill" && layer.id === "water")
         layer.paint = { ...layer.paint, "fill-color": "#bfdde4" };
     }
+    styleReady = false;
     map.setStyle(remote, { diff: false });
   }
   streets().catch((e) => {
@@ -1071,13 +1153,41 @@ async function startMap() {
   );
   area.append(canvas);
   map.on("move", draw);
-  map.on("moveend", render);
+  map.on("moveend", () => {
+    if (!orienting) render();
+  });
+  map.on("style.load", () => {
+    styleReady = true;
+    surface();
+  });
+  map.on("idle", () => area.removeAttribute("aria-busy"));
 
   map.on("movestart", () => {
     clearHover();
-    active();
+    if (!orienting) active();
   });
   function hexHit(x: number, y: number) {
+    if (mode === "columns") return columnHit(map, x, y, hexes);
+    if (mode === "heat") {
+      let best = Infinity,
+        cell: Hex | undefined;
+      for (const h of hexes) {
+        const d = (h.px - x) ** 2 + (h.py - y) ** 2;
+        if (d < best) {
+          cell = h;
+          best = d;
+        }
+      }
+      return best <=
+        Math.max(
+          16,
+          map.project([-74 + hexWidth / 84500, 40.7]).x -
+            map.project([-74, 40.7]).x,
+        ) **
+          2
+        ? cell
+        : undefined;
+    }
     const half = (hexRadius * Math.sqrt(3)) / 2;
     return hexes.find(
       (h) =>
@@ -1115,14 +1225,14 @@ async function startMap() {
     });
   map.on("mousemove", ({ point: p }) => {
     if (map.isMoving()) return;
-    const h = mode === "density" ? hexHit(p.x, p.y) : undefined;
+    const h = gridded() ? hexHit(p.x, p.y) : undefined;
     const g = mode === "spaces" ? hit(p.x, p.y) : undefined;
     map.getCanvas().style.cursor = h || g ? "pointer" : "";
     tooltip(
       p.x,
       p.y,
       h
-        ? fmt(h.n) + " records · " + fmt(h.approx) + " approximate"
+        ? "Cell · " + fmt(h.n) + " records · " + fmt(h.approx) + " approximate"
         : g
           ? g.n > 1
             ? fmt(g.n) + " records"
@@ -1131,7 +1241,7 @@ async function startMap() {
     );
   });
   map.on("click", ({ point: p }) => {
-    if (mode === "density") {
+    if (gridded()) {
       const h = hexHit(p.x, p.y);
       if (h) showCell(h);
       return;
@@ -1191,7 +1301,10 @@ async function init() {
     await basemap;
     if (!map) {
       el("density").setAttribute("disabled", "");
-      if (mode === "density") setMode("spaces");
+      if (gridded()) setMode("spaces");
+    } else {
+      el("columns").removeAttribute("disabled");
+      el("heat").removeAttribute("disabled");
     }
     area.inert = mode === "compare";
     ready = true;

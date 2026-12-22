@@ -107,14 +107,45 @@ try {
   const a = manifest.audit.streetEmpty;
   assert.equal(await count(), a.total);
   await $("#dots").waitFor();
-  await capture("Atlas-v4-Spaces");
+  await capture("Atlas-v5-Spaces");
+  async function surfaces(mobile = false) {
+    await $("#home").click();
+    for (const mode of ["heat", "columns"]) {
+      await toggle(mode);
+      await noClip();
+      assert.equal(await count(), a.total);
+      assert.equal(await $("#cells strong").first().textContent(), "557");
+      assert.equal(await $("#camera").isVisible(), mode === "columns");
+      if (mobile && p.viewportSize().width !== 390) continue;
+      await capture(
+        "Atlas-v5-" +
+          (mobile ? "Mobile-" : "") +
+          (mode === "heat" ? "Heatmap" : "Columns"),
+      );
+      await accessibility();
+      if (mode === "columns") {
+        for (const button of ["right", "left", "tilt", "north"]) {
+          await $("#" + button).focus();
+          await p.keyboard.press("Enter");
+          if (button === "tilt")
+            assert.match(await $("#tilt").textContent(), /58/);
+        }
+        assert.match(await $("#tilt").textContent(), /45/);
+        assert.equal(await count(), a.total);
+      }
+    }
+    await toggle("spaces");
+    assert.equal(await count(), a.total);
+    assert.equal(await $("#camera").isHidden(), true);
+  }
+  await surfaces();
   await accessibility();
   await toggle("density");
-  await capture("Atlas-v4-Density");
+  await capture("Atlas-v5-Density");
   await accessibility();
   assert.equal(await count(), a.total);
   await toggle("compare");
-  await capture("Atlas-v4-Compare");
+  await capture("Atlas-v5-Compare");
   await accessibility();
   const totals = await $("#comparison tbody tr").evaluateAll((rows) =>
     rows.map((r) =>
@@ -149,7 +180,7 @@ try {
   await toggle("fixed");
   await city4();
   assert.equal(await $(".bench tbody tr").count(), 5);
-  await capture("Atlas-v4-Boroughs");
+  await capture("Atlas-v5-Boroughs");
   await accessibility();
   await level(12);
   await city4();
@@ -162,7 +193,7 @@ try {
   assert.match(await row4(6).textContent(), /806 of 8,216.*9.81%/s);
   await row4(6).locator("button").click();
   assert.equal(await count(), 806);
-  await capture("Atlas-v4-Council6");
+  await capture("Atlas-v5-Council6");
   await accessibility();
   await $("#list .entry").first().click();
   await $("#history h3").first().waitFor();
@@ -171,6 +202,10 @@ try {
     /City Council 6.*State Assembly.*State Senate.*U.S. House/,
   );
   await $("#back").click();
+  await toggle("heat");
+  assert.equal(await count(), 806);
+  await toggle("columns");
+  assert.equal(await count(), 806);
   const exp4 = p.waitForEvent("download");
   await $("#export").click();
   const csv4 = fs.readFileSync(await (await exp4).path(), "utf8").split("\r\n");
@@ -179,7 +214,7 @@ try {
   assert.ok(csv4.every((l) => /,"6","\d+","\d+","\d+"$/.test(l)));
   await toggle("compare");
   await city4();
-  await capture("Atlas-v4-Share");
+  await capture("Atlas-v5-Share");
   const shareDownload = p.waitForEvent("download");
   await $("#shareCsv").click();
   const shares = fs
@@ -275,7 +310,7 @@ try {
       x,
     );
   assert.ok(ranked.every((t, i) => !i || t[0] <= ranked[i - 1][0]));
-  await capture("Atlas-v4-Neighborhoods");
+  await capture("Atlas-v5-Neighborhoods");
   await accessibility();
   await $(".areas button").first().click();
   assert.equal(await count(), ranked[0][0]);
@@ -291,7 +326,7 @@ try {
     await $("#members").textContent(),
     /Lincoln Square.*Central.*Manhattan Valley/,
   );
-  await capture("Atlas-v4-UWS");
+  await capture("Atlas-v5-UWS");
   await toggle("compare");
   assert.equal(await $(".areas tbody tr").count(), 3);
   await toggle("density");
@@ -306,10 +341,10 @@ try {
   await pick("Williamsburg", nTotal("BK0102"));
   await search("Williamsburg");
   assert.equal(await $("#options button").count(), 4);
-  await capture("Atlas-v4-Picker");
+  await capture("Atlas-v5-Picker");
   await $("#options button").filter({ hasText: "Group" }).click();
   assert.equal(await count(), groupTotal("Greater Williamsburg"));
-  await capture("Atlas-v4-Williamsburg");
+  await capture("Atlas-v5-Williamsburg");
   const save = p.waitForEvent("download");
   await $("#export").click();
   const lines = fs
@@ -364,7 +399,11 @@ try {
   await filters(true);
   await $("#evidence").selectOption("256");
   assert.equal(await count(), a.openPlanting);
-  await toggle("density");
+  for (const view of ["heat", "columns", "density"]) {
+    await toggle(view);
+    assert.equal(await count(), a.openPlanting);
+  }
+  await toggle("heat");
   assert.equal(await count(), a.openPlanting);
   assert.equal(await $("#evidence").inputValue(), "256");
   await filters(false);
@@ -401,7 +440,7 @@ try {
   await p.mouse.click(point[0], point[1]);
   assert.ok((await count()) < a.total);
   await $("#west").click();
-  await capture("Atlas-v4-West");
+  await capture("Atlas-v5-West");
   const before = await count();
   await p.mouse.move(850, 450);
   await p.mouse.down();
@@ -416,7 +455,7 @@ try {
   await $("#list .entry").first().click();
   await $("#history h3").first().waitFor();
   assert.match(await $("#history").textContent(), /Order #/);
-  await capture("Atlas-v4-History");
+  await capture("Atlas-v5-History");
   await accessibility();
   await p.keyboard.press("Escape");
   await $("#home").click();
@@ -449,6 +488,12 @@ try {
   await $("#q").fill("ZZZNOMATCH");
   await $("#q").press("Enter");
   assert.equal(await count(), 0);
+  for (const view of ["heat", "columns"]) {
+    await toggle(view);
+    assert.equal(await count(), 0);
+    assert.ok(await $("#export").isDisabled());
+    assert.match(await $("#cells").textContent(), /No matching/);
+  }
   await toggle("compare");
   assert.equal(await count(), 0);
   await $("#reset").click();
@@ -466,16 +511,17 @@ try {
   ]) {
     await p.setViewportSize({ width, height });
     await p.waitForTimeout(350);
+    await surfaces(true);
     await $("#west").click();
     await noClip();
     if (width === 390) {
-      await capture("Atlas-v4-Mobile");
+      await capture("Atlas-v5-Mobile");
       await accessibility();
     }
     await toggle("compare");
     await noClip();
     if (width === 390) {
-      await capture("Atlas-v4-Mobile-Compare");
+      await capture("Atlas-v5-Mobile-Compare");
       await accessibility();
     }
     await level(13);
@@ -485,7 +531,7 @@ try {
     await city4();
     await noClip();
     if (width === 390) {
-      await capture("Atlas-v4-Mobile-Council");
+      await capture("Atlas-v5-Mobile-Council");
       await accessibility();
     }
     await $("#clearPlace").click();
@@ -499,10 +545,10 @@ try {
     await noClip();
     if (width === 390) {
       await toggle("fixed");
-      await capture("Atlas-v4-Mobile-Share");
+      await capture("Atlas-v5-Mobile-Share");
       await accessibility();
       await toggle("live");
-      await capture("Atlas-v4-Mobile-Group");
+      await capture("Atlas-v5-Mobile-Group");
       await accessibility();
     }
     await level(11);
@@ -510,7 +556,7 @@ try {
     await $("#clearPlace").click();
     if (width === 390) {
       await pick("LES", nTotal("MN0302"));
-      await capture("Atlas-v4-Mobile-LES");
+      await capture("Atlas-v5-Mobile-LES");
       await $("#clearPlace").click();
     }
     await toggle("density");
@@ -525,19 +571,62 @@ try {
   await $("#history h3").first().waitFor();
   await $("#back").click();
   await p.route("https://tiles.openfreemap.org/**", (r) => r.abort());
+  await p.emulateMedia({ reducedMotion: "reduce" });
   await p.reload();
   await $("#notice").waitFor();
   await $("#count strong").waitFor();
+  for (const view of ["heat", "columns"]) {
+    await toggle(view);
+    await $("#map:not([aria-busy])").waitFor({ timeout: 8000 });
+    await $("#west").click();
+    await $("#map:not([aria-busy])").waitFor({ timeout: 8000 });
+    const rect = await $("#map").boundingBox();
+    let clicked = false;
+    for (let x = 60; x < rect.width - 50 && !clicked; x += 7) {
+      const y = rect.y + rect.height * 0.5;
+      await p.mouse.move(rect.x + x, y);
+      if (await $("#tooltip").isVisible()) {
+        assert.match(await $("#tooltip").textContent(), /Cell .*approximate/);
+        await p.mouse.click(rect.x + x, y);
+        clicked = true;
+      }
+    }
+    assert.ok(clicked, "Clickable " + view);
+    assert.match(await $("#legend").textContent(), /50 m/);
+    await $("#home").click();
+    assert.equal(await count(), a.total);
+  }
   await toggle("density");
   assert.ok((await count()) > 0);
   await toggle("spaces");
   await $("#west").click();
   await $("#list .entry").first().click();
   await $("#history h3").first().waitFor();
+  await p.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (type, ...args) {
+        return type.includes("webgl")
+          ? null
+          : original.call(this, type, ...args);
+      },
+    });
+  });
+  await p.reload();
+  await $("#count strong").waitFor();
+  assert.equal(await count(), a.total);
+  for (const mode of ["density", "heat", "columns"])
+    assert.ok(await $("#" + mode).isDisabled());
+  await toggle("compare");
+  await toggle("fixed");
+  await city4();
+  await toggle("spaces");
+  await $("#list .entry").first().click();
+  await $("#history h3").first().waitFor();
   assert.deepEqual(errors, []);
   console.log("UI PASS, remote basemap tiles", tiles);
 } catch (e) {
-  await p.screenshot({ path: "evidence/v4-debug.png" });
+  await p.screenshot({ path: "evidence/v5-debug.png" });
   throw e;
 } finally {
   server?.kill();

@@ -112,6 +112,36 @@ try {
             }
           }
         }
+        if (document.getElementById("heat")) {
+          click("spaces");
+          click("reset");
+          click("home");
+          await frame();
+          const settled = async (fn) => {
+            const t = performance.now();
+            fn();
+            await wait("#map:not([aria-busy])");
+            return Math.round(performance.now() - t);
+          };
+          const evidence = /** @type {HTMLSelectElement} */ (
+            document.querySelector("#evidence")
+          );
+          for (const mode of ["heat", "columns"]) {
+            extra[mode] = await settled(() => click(mode));
+            extra[mode + "Filter"] = await settled(() => {
+              evidence.value = "256";
+              evidence.dispatchEvent(new Event("change"));
+            });
+            if (
+              document.querySelector("#count strong").textContent !== "46,923"
+            )
+              throw Error("Filter " + mode);
+            await settled(() => {
+              evidence.selectedIndex = 0;
+              evidence.dispatchEvent(new Event("change"));
+            });
+          }
+        }
         return {
           load,
           filter,

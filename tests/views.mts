@@ -1,3 +1,4 @@
+import { surfaceData } from "../src/surface.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -42,6 +43,26 @@ for (const zoom of [10, 12, 14, 16]) {
     new Set(cells.map((c) => [c.lng, c.lat].join())).size,
     cells.length,
   );
+  // Full-city totals plus precise values, empty inputs and geometric closure.
+  for (const mode of ["heat", "columns"] as const) {
+    assert.deepEqual(surfaceData(mode, [], width, zoom, 800).features, []);
+    const { features } = surfaceData(mode, cells, width, zoom, 800);
+    assert.equal(features.length, cells.length);
+    assert.equal(sum(features.map((f) => f.properties.n)), a.total);
+    const multiplier = features[0].properties.metres / cells[0].n;
+    for (const [i, f] of features.entries()) {
+      assert.equal(f.properties.i, i);
+      assert.equal(f.properties.share, cells[i].n / cells[0].n);
+      assert.ok(Math.abs(f.properties.metres - multiplier * cells[i].n) < 1e-7);
+      assert.equal(f.geometry.type, mode === "heat" ? "Point" : "Polygon");
+      if (f.geometry.type === "Polygon") {
+        const ring = f.geometry.coordinates[0];
+        assert.equal(ring.length, 7);
+        assert.deepEqual(ring[0], ring[6]);
+      } else
+        assert.deepEqual(f.geometry.coordinates, [cells[i].lng, cells[i].lat]);
+    }
+  }
   const r = rows[1000];
   const h = bin([r], width, meta.boros)[0];
   assert.ok(

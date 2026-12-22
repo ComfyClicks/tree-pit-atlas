@@ -814,3 +814,217 @@ dialog h3 {
     padding-bottom: 10px;
   }
 }
+.place {
+  display: flex;
+  gap: 6px;
+  margin: 8px 18px 0;
+}
+#neighborhood {
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  color: var(--green);
+  background: #eff5ef;
+  min-height: 40px;
+  text-align: left;
+  padding: 7px 10px;
+}
+#neighborhood:hover,
+#clearPlace:hover {
+  background: #e0ede2;
+}
+#neighborhood svg {
+  flex: none;
+}
+#neighborhood span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#clearPlace {
+  font: 22px/1 Arial;
+  width: 38px;
+  color: var(--green);
+  border: 1px solid var(--line);
+}
+#members {
+  margin: 5px 18px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+#members summary {
+  cursor: pointer;
+  padding: 3px 0;
+  color: var(--green);
+  font-weight: 600;
+}
+#picker[open] {
+  display: flex;
+  flex-direction: column;
+  height: min(650px, 88dvh);
+  padding: 0 18px 12px;
+  overflow: hidden;
+}
+#picker .row {
+  position: static;
+}
+#find {
+  border: 1px solid #96aca2;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 16px;
+  flex: none;
+}
+#find::placeholder {
+  color: var(--muted);
+}
+#pickInfo {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 12px 0 8px;
+}
+#options {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  scroll-padding: 6px;
+}
+#options button,
+.areas button {
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  align-items: flex-start;
+  color: var(--green);
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+#options button {
+  padding: 12px;
+  font-size: 15px;
+  border-bottom: 1px solid var(--line);
+}
+#options button[aria-current="true"] {
+  background: #e1eee4;
+}
+#options b {
+  font-size: 11px;
+  display: inline-block;
+  background: #dbeee2;
+  border-radius: 5px;
+  padding: 3px 7px;
+  margin-left: 4px;
+}
+#options small,
+.areas small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+#options button:focus-visible,
+.areas button:focus-visible {
+  outline-offset: -2px;
+}
+.rankHead {
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  padding: 4px 0;
+}
+.rankHead .modes {
+  background: #e3ebe3;
+}
+#comparison {
+  padding-top: 0;
+}
+.report {
+  padding-top: clamp(12px, 3vw, 40px);
+}
+.areas {
+  overflow: visible;
+}
+.areas thead th {
+  position: sticky;
+  top: 54px;
+  z-index: 1;
+}
+.areas th:first-child {
+  width: 35%;
+}
+.areas th:nth-child(2) {
+  width: 32%;
+}
+.areas tbody th {
+  padding: 0 6px;
+}
+.areas button {
+  padding: 9px 6px;
+  scroll-margin-top: 116px;
+}
+.areas tr:hover {
+  background: #f5f9f5;
+}
+@media (max-width: 1140px) {
+  .place {
+    margin-inline: 15px;
+  }
+  .areas .bar {
+    height: 4px;
+    left: 8px;
+    right: 6px;
+    top: auto;
+    bottom: 8px;
+  }
+}
+@media (max-width: 960px) {
+  .areas th:first-child {
+    width: 39%;
+  }
+  .areas th:nth-child(2) {
+    width: 20%;
+  }
+  .areas tbody th {
+    padding: 0;
+  }
+  .areas button {
+    font-size: 13px;
+  }
+  .areas small {
+    font-size: 11px;
+  }
+  .rankHead .modes {
+    display: flex;
+    flex: auto;
+  }
+  .rankHead .modes button {
+    flex: auto;
+  }
+  .rankHead {
+    flex-wrap: nowrap;
+  }
+  #rankTotal {
+    font-size: 12px;
+    text-align: right;
+  }
+}
+@media (max-width: 800px) {
+  .areas thead th {
+    top: 52px;
+  }
+}
+@media (max-width: 370px) {
+  .rankHead .modes button {
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  .areas tr > * {
+    padding-inline: 2px;
+  }
+  .areas thead th {
+    font-size: 11px;
+  }
+  #picker {
+    padding-inline: 12px;
+  }
+}

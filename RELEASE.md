@@ -1,31 +1,30 @@
-# Tree Pit Atlas v2 · 22 December 2026
+# Tree Pit Atlas v3 · Neighborhoods
 
-**Spaces** keeps individual records and dated histories. The map stays in front on small screens. Search, a collapsible filter panel, named symbols and a ranked list replace the old fixed filter grid. The primary number now follows the visible area. Shortcuts preserve filters.
+Use **All neighborhoods** for names, area codes or UWS, UES and LES. Each grouped option shows its members. Williamsburg opens its own area first. Flatiron selects the full Midtown South-Flatiron-Union Square area. **Compare → Neighborhood** ranks the filtered map window. Select a row to fit its records. Details and CSV now identify the individual area, including records in groups.
 
-**Density** shows counts per hexagon at four geographic scales. Select a cell on the map or from its keyboard-accessible list to zoom in. **Compare** shows borough counts, open planting order coverage, conflicts and last update years for the same records. The 44,921 undated default records are shown separately. The CSV always exports individual matching records.
+NYC Planning 2020 NTAs (26c, updated 2026-11-02) cover all 164,051 mapped records. All 135,993 default street records marked Empty are retained, including 52,489 approximate coordinates. Boundary membership is statistical. See [coverage and examples](README.md#neighborhoods).
 
-No data refresh was needed. The 135,993 street records marked Empty include 52,489 approximate coordinates. All original histories, statuses, attribution and source dates are retained. A record cannot establish present conditions or a future plan.
+The existing Shapely ingestion step computes area membership offline. A small outline file loads only on demand. One direct runtime package, five development packages and two pinned Python requirements remain unchanged. The stable npm TypeScript release was checked again and remains pinned to 7.1.2. No new service, remote or scheduled refresh.
 
-## Build and measurement
-
-TypeScript 7.1.2 is pinned to the stable npm tag checked on 22 December 2026. There are still one direct runtime package and five development packages. No new production service, generated data files or refresh job. The tests run without a new test framework. Density and Compare are computed from the existing index. MapLibre and the browser canvas handle drawing. The result list partitions by distance and sorts just the displayed page.
-
-| Static output | v1 | v2 |
+| Static output | v2 | v3 |
 |---|---:|---:|
-| Files | 282 | 282 |
-| Total bytes | 25,657,465 | 25,671,892 |
-| JS including browser worker, bytes | 1,513,260 | 1,520,747 |
-| Largest asset, bytes | 1,102,043 | 1,102,043 |
+| Files | 282 | 283 |
+| Bytes | 25,671,892 | 25,889,472 |
+| JavaScript including worker, bytes | 1,520,747 | 1,525,857 |
+| Largest file, bytes | 1,102,043 | 1,129,592 |
 
-| Median in milliseconds | Desktop v1 | Desktop v2 | Phone layout v1 | Phone layout v2 |
+| Median milliseconds | Desktop v2 | Desktop v3 | Phone layout v2 | Phone layout v3 |
 |---|---:|---:|---:|---:|
-| Initial records | 884 | 581 | 601 | 510 |
-| Open planting filter | 139 | 67 | 143 | 75 |
-| Reset | 298 | 102 | 293 | 126 |
-| Upper West Side | 49 | 53 | 31 | 35 |
-| First record history | 147 | 173 | 67 | 100 |
-| Density | — | 92 | — | 68 |
-| Compare | — | 57 | — | 51 |
+| Initial records | 472 | 506 | 497 | 480 |
+| Open planting filter | 150 | 140 | 136 | 56 |
+| Reset | 116 | 87 | 71 | 120 |
+| West 82nd Street shortcut | 53 | 46 | 34 | 33 |
+| First history | 207 | 192 | 73 | 96 |
+| Density | 103 | 95 | 67 | 66 |
+| Borough comparison | 50 | 53 | 50 | 48 |
+| Neighborhood comparison | — | 100 | — | 67 |
+| Open picker | — | 53 | — | 33 |
+| Search and select UWS | — | 56 | — | 36 |
 
-The local Chromium run showed faster initial records, filtering and reset, with modestly slower neighborhood and detail transitions. These are five-run medians on software WebGL, with external tiles blocked for both builds. See [verification](TESTING.md) for the procedure and limits. See [README](README.md) for local launch, source definitions and future hosting steps.
+These are local Chromium runs with software WebGL and remote tiles blocked. The small sample showed mixed changes, including slower desktop startup and mobile reset and history. [Verification](TESTING.md) describes timing and limitations. [Raw samples](measurements.json) include all five measured runs.
 

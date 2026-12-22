@@ -107,14 +107,14 @@ try {
   const a = manifest.audit.streetEmpty;
   assert.equal(await count(), a.total);
   await $("#dots").waitFor();
-  await capture("Atlas-v2-Spaces");
+  await capture("Atlas-v3-Spaces");
   await accessibility();
   await toggle("density");
-  await capture("Atlas-v2-Density");
+  await capture("Atlas-v3-Density");
   await accessibility();
   assert.equal(await count(), a.total);
   await toggle("compare");
-  await capture("Atlas-v2-Compare");
+  await capture("Atlas-v3-Compare");
   await accessibility();
   const totals = await $("#comparison tbody tr").evaluateAll((rows) =>
     rows.map((r) =>
@@ -128,6 +128,126 @@ try {
       totals.reduce((n, r) => n + r[i], 0),
       x,
     );
+  const geo = manifest.neighborhoods;
+  const nTotal = (query, col = 2) =>
+    geo.totals[geo.areas.findIndex((a) => a.code === query)][col];
+  const groupTotal = (prefix) =>
+    geo.groups
+      .find((g) => g.alias === prefix)
+      .members.reduce((n, i) => n + geo.totals[i][2], 0);
+  const search = async (q) => {
+    await $("#neighborhood").focus();
+    await p.keyboard.press("Enter");
+    assert.ok(await $("#find").evaluate((e) => document.activeElement === e));
+    await $("#find").fill(q);
+  };
+  async function pick(q, expected) {
+    await search(q);
+    await p.keyboard.press("Enter");
+    assert.equal(await count(), expected, q);
+    console.log("Picked", q, expected);
+  }
+  await toggle("byArea");
+  const ranked = await $(".areas tbody tr").evaluateAll((rows) =>
+    rows.map((row) =>
+      [...row.querySelectorAll("td")].map((c) =>
+        Number(c.textContent.replaceAll(",", "")),
+      ),
+    ),
+  );
+  assert.equal(ranked.length, geo.totals.filter((t) => t[2]).length);
+  for (const [i, x] of [a.total, a.openPlanting, a.conflict].entries())
+    assert.equal(
+      ranked.reduce((sum, t) => sum + t[i], 0),
+      x,
+    );
+  assert.ok(ranked.every((t, i) => !i || t[0] <= ranked[i - 1][0]));
+  await capture("Atlas-v3-Neighborhoods");
+  await accessibility();
+  await $(".areas button").first().click();
+  assert.equal(await count(), ranked[0][0]);
+  await $("#clearPlace").click();
+  await search("U.W.S.");
+  assert.equal(await $("#options button").count(), 4);
+  await accessibility();
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Enter");
+  assert.equal(await count(), groupTotal("UWS"));
+  await $("#members summary").click();
+  assert.match(
+    await $("#members").textContent(),
+    /Lincoln Square.*Central.*Manhattan Valley/,
+  );
+  await capture("Atlas-v3-UWS");
+  await toggle("compare");
+  assert.equal(await $(".areas tbody tr").count(), 3);
+  await toggle("density");
+  assert.equal(await count(), groupTotal("UWS"));
+  await pick("ues", groupTotal("UES"));
+  await pick("LES", nTotal("MN0302"));
+  await pick("Flatiron", nTotal("MN0501"));
+  assert.match(
+    await $("#neighborhood").textContent(),
+    /Midtown South-Flatiron-Union Square/,
+  );
+  await pick("Williamsburg", nTotal("BK0102"));
+  await search("Williamsburg");
+  assert.equal(await $("#options button").count(), 4);
+  await capture("Atlas-v3-Picker");
+  await $("#options button").filter({ hasText: "Group" }).click();
+  assert.equal(await count(), groupTotal("Greater Williamsburg"));
+  await capture("Atlas-v3-Williamsburg");
+  const save = p.waitForEvent("download");
+  await $("#export").click();
+  const lines = fs
+    .readFileSync(await (await save).path(), "utf8")
+    .split("\r\n");
+  assert.match(lines.shift(), /nta2020,nta_name,nta_snapshot/);
+  assert.equal(lines.length, await count());
+  for (const code of ["BK0102", "BK0103", "BK0104"])
+    assert.equal(
+      lines.filter((line) => line.includes('"' + code + '"')).length,
+      nTotal(code),
+    );
+  await filters(true);
+  await $("#precision").selectOption("1");
+  assert.equal(
+    await count(),
+    ["BK0102", "BK0103", "BK0104"].reduce((n, code) => n + nTotal(code, 3), 0),
+  );
+  await $("#boro").selectOption("1");
+  assert.ok(await $("#clearPlace").isHidden());
+  await search("Williamsburg");
+  assert.equal(await $("#options button").count(), 0);
+  await p.keyboard.press("Escape");
+  assert.ok(await $("#picker").isHidden());
+  await $("#reset").click();
+  await filters(false);
+  await pick("Unassigned", nTotal(""));
+  await $("#clearPlace").click();
+  await pick("Marble Hill", nTotal("BX0802"));
+  await filters(true);
+  await $("#boro").selectOption("2");
+  const bronx = await count();
+  await $("#boro").selectOption("1");
+  assert.equal(bronx + (await count()), nTotal("BX0802"));
+  assert.equal(await count(), 27);
+  await filters(false);
+  await toggle("spaces");
+  await $("#list .entry").first().click();
+  await $("#history h3").first().waitFor();
+  assert.match(
+    await $("#detail").textContent(),
+    /Kingsbridge-Marble Hill.*Listed under Bronx/,
+  );
+  await $("#back").click();
+  await filters(true);
+  await $("#reset").click();
+  await filters(false);
+  await toggle("compare");
+  await toggle("byBoro");
+  assert.equal(await count(), a.total);
+
   await filters(true);
   await $("#evidence").selectOption("256");
   assert.equal(await count(), a.openPlanting);
@@ -168,7 +288,7 @@ try {
   await p.mouse.click(point[0], point[1]);
   assert.ok((await count()) < a.total);
   await $("#west").click();
-  await capture("Atlas-v2-West");
+  await capture("Atlas-v3-West");
   const before = await count();
   await p.mouse.move(850, 450);
   await p.mouse.down();
@@ -183,7 +303,7 @@ try {
   await $("#list .entry").first().click();
   await $("#history h3").first().waitFor();
   assert.match(await $("#history").textContent(), /Order #/);
-  await capture("Atlas-v2-History");
+  await capture("Atlas-v3-History");
   await accessibility();
   await p.keyboard.press("Escape");
   await $("#home").click();
@@ -236,14 +356,33 @@ try {
     await $("#west").click();
     await noClip();
     if (width === 390) {
-      await capture("Atlas-v2-Mobile");
+      await capture("Atlas-v3-Mobile");
       await accessibility();
     }
     await toggle("compare");
     await noClip();
     if (width === 390) {
-      await capture("Atlas-v2-Mobile-Compare");
+      await capture("Atlas-v3-Mobile-Compare");
       await accessibility();
+    }
+    await toggle("byArea");
+    await noClip();
+    await search("UWS");
+    if (width === 390) await accessibility();
+    await p.keyboard.press("Enter");
+    assert.equal(await count(), groupTotal("UWS"));
+    await noClip();
+    if (width === 390) {
+      await capture("Atlas-v3-Mobile-Group");
+      await accessibility();
+    }
+    await toggle("byBoro");
+    await toggle("spaces");
+    await $("#clearPlace").click();
+    if (width === 390) {
+      await pick("LES", nTotal("MN0302"));
+      await capture("Atlas-v3-Mobile-LES");
+      await $("#clearPlace").click();
     }
     await toggle("density");
     await noClip();
@@ -269,7 +408,7 @@ try {
   assert.deepEqual(errors, []);
   console.log("UI PASS, remote basemap tiles", tiles);
 } catch (e) {
-  await p.screenshot({ path: "evidence/v2-debug.png" });
+  await p.screenshot({ path: "evidence/v3-debug.png" });
   throw e;
 } finally {
   server?.kill();

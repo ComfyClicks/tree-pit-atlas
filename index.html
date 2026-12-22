@@ -125,6 +125,43 @@
               ><span>Filters</span>
             </button>
           </div>
+          <div class="place">
+            <button
+              id="neighborhood"
+              disabled
+              aria-haspopup="dialog"
+              aria-controls="picker"
+            >
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              >
+                <path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17" />
+              </svg>
+              <span>All neighborhoods</span
+              ><svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="m5 8 5 5 5-5" />
+              </svg>
+            </button>
+            <button id="clearPlace" hidden aria-label="Clear neighborhood">
+              ×
+            </button>
+          </div>
+          <details id="members" hidden></details>
           <section id="filters" hidden aria-label="Filters">
             <div class="grid">
               <label
@@ -232,7 +269,7 @@
               <path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5" /></svg
             >All NYC
           </button>
-          <button id="west">Upper West Side</button>
+          <button id="west">W 82nd St</button>
         </div>
         <div id="tooltip" hidden></div>
         <div id="notice" role="status" hidden></div>
@@ -241,9 +278,36 @@
           tabindex="0"
           aria-label="Comparison of records in view"
           hidden
-        ></section>
+        >
+          <div class="report">
+            <div class="row rankHead">
+              <div class="modes" role="group" aria-label="Compare by">
+                <button id="byBoro" aria-pressed="true">Borough</button
+                ><button id="byArea" aria-pressed="false">Neighborhood</button>
+              </div>
+              <span id="rankTotal"></span>
+            </div>
+            <div id="reportBody"></div>
+          </div>
+        </section>
       </section>
     </main>
+    <dialog id="picker" aria-labelledby="pickTitle">
+      <div class="row">
+        <h2 id="pickTitle">Neighborhoods</h2>
+        <button id="dismiss" class="light">Close</button>
+      </div>
+      <input
+        id="find"
+        type="search"
+        placeholder="Name, UWS, LES…"
+        aria-label="Search neighborhoods"
+        autocomplete="off"
+        autofocus
+      />
+      <div id="pickInfo" role="status"></div>
+      <div id="options"></div>
+    </dialog>
     <dialog id="about" aria-labelledby="aboutTitle">
       <div class="row">
         <h2 id="aboutTitle">Data notes</h2>
@@ -290,6 +354,14 @@
         >
         describes block surveys and says Parks does not take new street tree
         requests. This independent tool makes no planting recommendations.
+      </p>
+      <p>
+        <strong>Neighborhoods</strong> use NYC Planning’s 2020 Neighborhood
+        Tabulation Areas (NTAs). Statistical boundaries can differ from local
+        names. Groups combine the listed areas. Rankings count each visible
+        record once in its own area. Approximate points can fall on the wrong
+        side of a boundary. Unassigned means no unique area match. Outlines are
+        simplified.
       </p>
       <h3>Source coverage</h3>
       <div id="sources">Loading…</div>

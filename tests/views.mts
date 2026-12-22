@@ -17,7 +17,7 @@ for (let b = 1; b <= 5; b++) {
     gunzipSync(readFileSync("dist/data/" + b + ".bin")).toString(),
   );
   for (const r of part) {
-    r[11] = b;
+    assert.equal(r[11], b);
     if (!r[3] && !r[4]) rows.push(r);
   }
 }
@@ -67,4 +67,40 @@ for (const input of [
 }
 console.log(
   "Views PASS · all borough totals, precision, dates, evidence, hexagon sums, anchors and nearest results",
+);
+import { choices, type Geography } from "../src/places.ts";
+const geo: Geography = meta.neighborhoods;
+const ntas = summary(rows, geo.areas.length);
+assert.deepEqual(
+  ntas.counts.map((c) => [c.total, c.approx]),
+  geo.totals.map((t) => t.slice(2)),
+);
+for (const k of ["plant", "conflict", "total", "approx"] as const)
+  assert.equal(sum(ntas.counts.map((c) => c[k])), sum(counts.map((c) => c[k])));
+for (const [q, codes] of Object.entries({
+  UWS: ["MN0701", "MN0702", "MN0703"],
+  "U.E.S.": ["MN0801", "MN0802", "MN0803"],
+  les: ["MN0302"],
+  Flatiron: ["MN0501"],
+  Williamsburg: ["BK0102"],
+  "Greater Williamsburg": ["BK0102", "BK0103", "BK0104"],
+  Unassigned: [""],
+})) {
+  const ids = choices(geo, q, 0)[0].members;
+  assert.deepEqual(
+    ids.map((i) => geo.areas[i].code),
+    codes,
+  );
+  assert.equal(
+    sum(ids.map((i) => geo.totals[i][2])),
+    rows.filter((r) => ids.includes(r[12])).length,
+  );
+}
+for (const [i, area] of geo.areas.entries()) {
+  if (i)
+    assert.deepEqual(choices(geo, area.code, area.borough)[0].members, [i]);
+}
+assert.equal(choices(geo, "ues", 3).length, 0);
+console.log(
+  "Neighborhoods PASS · official codes, aliases, groups, counts and approximate locations",
 );

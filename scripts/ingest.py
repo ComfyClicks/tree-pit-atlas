@@ -7,6 +7,7 @@ from datetime import date, datetime, timezone
 from shapely import prepare, contains_xy
 from shapely.geometry import shape, mapping
 from fetch import IDS, RAW
+from neighborhoods import enrich
 
 PS, TP, WO, CL, BP, INS, BB = IDS
 OUT = RAW / "stage"
@@ -392,6 +393,7 @@ def main():
         ),
     )
     print(counts, summary, flush=True)
+    enrich(OUT)
     target = Path("public/data")
     if target.exists():
         shutil.rmtree(target)

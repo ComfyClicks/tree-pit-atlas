@@ -1,4 +1,4 @@
-// The first eleven fields are the static index format. Borough is set from the shard.
+// The last two fields are geographic borough and NTA index. Zero is unassigned.
 export type Row = [
   number,
   number,
@@ -11,6 +11,7 @@ export type Row = [
   string,
   number,
   string,
+  number,
   number,
 ];
 export const category = (r: Row) =>
@@ -117,8 +118,9 @@ export function paintHexes(
   }
   return radius;
 }
-export function summary(rows: Row[]) {
-  const counts = Array.from({ length: 6 }, () => ({
+export function summary(rows: Row[], areas = 0) {
+  const counts = Array.from({ length: areas || 6 }, (_, id) => ({
+    id,
     total: 0,
     plant: 0,
     conflict: 0,
@@ -126,7 +128,7 @@ export function summary(rows: Row[]) {
   }));
   const years = new Map<string, number>();
   for (const r of rows) {
-    const b = counts[r[11]];
+    const b = counts[r[areas ? 12 : 11]];
     b.total++;
     b.plant += Number(!!(r[5] & 256));
     b.conflict += Number(!!(r[5] & 16));

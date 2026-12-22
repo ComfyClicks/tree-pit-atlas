@@ -81,6 +81,22 @@ try {
           await action(() => click("home"));
           extra.density = await action(() => click("density"));
           extra.compare = await action(() => click("compare"));
+          if (document.getElementById("byArea")) {
+            extra.ranking = await action(() => click("byArea"));
+            extra.picker = await action(() => click("neighborhood"));
+            extra.uws = await action(() => {
+              const e = /** @type {HTMLInputElement} */ (
+                document.querySelector("#find")
+              );
+              e.value = "UWS";
+              e.dispatchEvent(new Event("input"));
+              document
+                .querySelector("#options button")
+                ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            });
+            if (document.querySelector("#count strong").textContent !== "965")
+              throw Error("Incorrect UWS total");
+          }
         }
         return {
           load,

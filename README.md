@@ -1,10 +1,10 @@
-# Tree Pit Atlas · NYC · v2
+# Tree Pit Atlas · NYC · v3
 
-Compare public NYC planting-space, tree, inspection and work-order records. Choose **Upper West Side** and use **Filters** to look for open planting orders or conflicting records. All three views, the main count, the approximate-location count and CSV export use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
+Compare public NYC planting-space, tree, inspection and work-order records. Choose **All neighborhoods → UWS** and use **Filters** to look for open planting orders or conflicting records. All three views, the main count, the approximate-location count and CSV export use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
 
 * **Spaces** clusters nearby records. Click a cluster to zoom or use the keyboard-accessible list to distinguish records at one address. Shapes and labels distinguish conflicts, other open work, other history and no links. The four legend categories partition the records. A conflict takes priority even if the space also has open work. The evidence filter evaluates each flag independently.
 * **Density** counts records by approximate hexagon width. Zoom changes width from 1 km to 250 m, 100 m and 50 m at zooms 12, 14 and 16. Colors have a fixed scale per width. The local projection uses 84,500 m per longitude degree and 111,000 m per latitude degree around 74° W and 40.7° N. Zooming or panning can change counts at clipped edges. The grid is anchored geographically. A hexagon lists the borough of its matching records or “Multiple boroughs”, its center and the number of approximate coordinates. Hover for a count or select a cell in the ranked list to zoom. The finest cells open Spaces. Adjacent addresses and multiple approximate points can share a cell. There is no validated denominator for a vacancy rate.
-* **Compare** keeps the same window and shows counts by borough alongside counts of spaces with open planting orders and conflicts. These two subsets overlap. The chart below groups by the year of the space record's UpdatedDate. Undated rows have their own count. No creation, inspection or work-order date is substituted. The current year may be partial. Select a space to see its history on the map.
+* **Compare** keeps the same window and shows counts by borough or neighborhood alongside counts of spaces with open planting orders and conflicts. These two subsets overlap. The chart below groups by the year of the space record's UpdatedDate. Undated rows have their own count. No creation, inspection or work-order date is substituted. The current year may be partial. Select a space to see its history on the map.
 
 Use Tab and Enter or Space for controls, arrow keys within select menus, and Escape to close details or filters. MapLibre supports keyboard zoom and pan. No hover is required for the numeric results. This is an independent record viewer. It cannot establish present vacancy, suitability or the absence of a planting plan.
 
@@ -56,6 +56,31 @@ Snapshot retrieved 2026-12-22. Dates below use the source metadata rowsUpdatedAt
 | [Centerline](https://data.cityofnewyork.us/d/inkn-q76z) | 122,368 | 2026-12-20 | Weekly |
 | [Block Planting](https://data.cityofnewyork.us/d/h426-x5gi) | 114,943 | 2026-12-09 | As needed |
 | [Borough Boundaries](https://data.cityofnewyork.us/d/gthc-hcne) | 5 | 2026-11-02 | Quarterly |
+| [2020 Neighborhood Tabulation Areas](https://data.cityofnewyork.us/d/9nt8-h7nd) | 262 | 2026-11-02 | Quarterly |
+
+### Neighborhoods
+
+Use **All neighborhoods** to search by name, shorthand or code. The borough filter narrows the choices. Arrow Down moves into the list. Enter selects a result and Escape closes the picker. The × clears just the neighborhood filter. A different borough clears an incompatible area. **W 82nd St** is a map shortcut. **All NYC** changes the map extent while keeping filters.
+
+In **Compare → Neighborhood**, rows rank areas with matches in the current map window. Select a row to open Spaces and fit the matching records in that area. When zoomed in, the table only counts visible points. A group contributes its individual rows once. The record export adds official code, name, boundary update date and DCP-listed borough alongside geographic borough and location source.
+
+[NYC Planning’s 2020 NTAs](https://data.cityofnewyork.us/d/9nt8-h7nd) are statistical areas built from census tracts. See [DCP’s metadata](https://s-media.nyc.gov/agencies/dcp/assets/files/pdf/data-tools/bytes/nynta2020_metadata.pdf) for the limits of neighborhood names. Version 26c has 262 areas including 65 special areas such as parks. The 2020 label identifies the census geography. This boundary file was updated 2026-11-02. Group names are Atlas search shortcuts. Counts below cover the entire default Street and Empty selection.
+
+| Search | DCP coverage | Records | Approximate |
+|---|---|---:|---:|
+| UWS group | MN0701 Upper West Side-Lincoln Square, MN0702 Upper West Side (Central), MN0703 Upper West Side-Manhattan Valley | 965 | 243 |
+| UES group | MN0801 Upper East Side-Lenox Hill-Roosevelt Island, MN0802 Upper East Side-Carnegie Hill, MN0803 Upper East Side-Yorkville | 1,104 | 192 |
+| LES | MN0302 Lower East Side | 371 | 251 |
+| Flatiron | MN0501 Midtown South-Flatiron-Union Square, the entire combined area | 96 | 46 |
+| Williamsburg | BK0102 Williamsburg | 858 | 315 |
+| Williamsburg + East + South group | BK0102 Williamsburg, BK0103 South Williamsburg, BK0104 East Williamsburg | 2,053 | 1,283 |
+
+The build joins published six-decimal map coordinates against unsimplified CRS84 polygons in longitude, latitude order. Shapely’s spatial index finds all covering polygons, including boundary hits. A unique hit assigns one area. No hit or multiple hits preserve the row as Unassigned. Geographic borough remains independent. All 164,051 points had one hit and zero remained unassigned. Of 262 areas, 256 have any mapped records and 255 have default matches. Neither an area with no matches nor a missing work order establishes conditions on the ground. Approximate address points may place a record across a boundary. Source geometry can also be wrong.
+
+All 29 differences between geographic and area-listed borough are in BX0802 Kingsbridge-Marble Hill. DCP lists this area under the Bronx. The geographic filter finds 27 default matches in Manhattan and 108 in the Bronx, totaling 135. The picker lists the area for both. The other two Manhattan records fall outside the default selection.
+
+The enrichment step runs in scripts/ingest.py before the staged data replaces the previous snapshot. It validates the CRS, coordinate bounds, polygon validity, official area codes and counts. The final two index fields are geographic borough and area ordinal. The manifest maps ordinal to official code and records totals in the order all, approximate, default, approximate default. The separate 98,554-byte outlines file loads on demand. Simplification at 0.00009 degrees and rounding to six decimals affect display only. The browser never performs a point-in-polygon join.
+
 
 ### Coverage of the supplied snapshot
 
@@ -86,7 +111,7 @@ The conflict flag marks Empty or Empty - DNP with a linked Full, Stump, Stump - 
 
 ## Refresh and hosting
 
-1. In the activated Python environment with curl available, run `python3 scripts/fetch.py` from the repository root. This downloads full public v3 CSV exports, independent row counts, metadata and land GeoJSON to ignored raw/. Allow several GB of disk and memory. The job checks update stamps around each future download. NYC can update between datasets.
+1. In the activated Python environment with curl available, run `python3 scripts/fetch.py` from the repository root. This downloads full public v3 CSV exports, independent row counts, metadata, land and NTA GeoJSON to ignored raw/. Allow several GB of disk and memory. The job checks update stamps around each future download. NYC can update between datasets.
 2. Run `python3 scripts/ingest.py`. Header-based parsing, strict day parsing, source row-count checks, parent uniqueness rules and a staging directory guard the rebuild. Keep the last good snapshot in version control. Resolve source changes before accepting a failed or anomalous refresh.
 3. Run `npm run build` and `npm test`. Compare source dates, borough counts, fallback rates and join distributions to the previous manifest. Review the Upper West Side examples, especially after City revisions. Update the snapshot table before distribution.
 4. For later automation, use a private repository and a manually approved or fortnightly GitHub Actions job with read-only contents permission. Run those same commands on a sufficiently sized runner, check available free minutes, and keep candidate builds as short-lived artifacts for review. No workflow, credential, remote or deployment is configured.
@@ -94,7 +119,7 @@ The conflict flag marks Empty or Empty - DNP with a linked Full, Stump, Stump - 
 
 ### Architecture
 
-Vite compiles plain TypeScript with one runtime dependency, MapLibre GL JS. Native controls, a list, and a lightweight canvas layer over the map handle filtering, clustering and inspection. The index is five borough-partitioned gzip JSON arrays (3,129,197 bytes combined), loaded once. Details use 268 gzip JSON files partitioned by 0.02-degree cells, fetched on demand. The .bin extension prevents accidental gzip content-encoding assumptions. The browser decompresses these bytes itself. Normal static hosting is sufficient, with no backend, server-side worker, paid API or object store. The MapLibre browser worker is bundled separately. The large JS bundle triggers a Vite advisory and is within the hosting limit.
+Vite compiles plain TypeScript with one runtime dependency, MapLibre GL JS. Native controls, a list, and a lightweight canvas layer over the map handle filtering, clustering and inspection. The index is five borough-partitioned gzip JSON arrays (3,205,843 bytes combined), loaded once. Details use 268 gzip JSON files partitioned by 0.02-degree cells, fetched on demand. The .bin extension prevents accidental gzip content-encoding assumptions. The browser decompresses these bytes itself. Normal static hosting is sufficient, with no backend, server-side worker, paid API or object store. The MapLibre browser worker is bundled separately. The large JS bundle triggers a Vite advisory and is within the hosting limit.
 
 ### Attribution and reuse
 

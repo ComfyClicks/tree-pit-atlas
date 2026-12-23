@@ -176,7 +176,7 @@ export async function review(
       "follow",
       "Work & planting",
       [
-        ["strict", "Exclude open work & planting"],
+        ["strict", "Exclude both"],
         ["open", "Exclude open work"],
         ["any", "Include all history"],
       ],
@@ -211,7 +211,7 @@ export async function review(
     : "Review records only. Conflicts and old dates do not establish current conditions.";
   el("display").insertAdjacentHTML(
     "afterbegin",
-    `<p class="caution">${warning} ${candidates ? "HVI already includes green space." : "Status, tree links and inspection dates can disagree."}</p>`,
+    `<p class="caution"><strong role="status" id="compactCount"></strong>${warning} ${candidates ? "HVI already includes green space." : "Status, tree links and inspection dates can disagree."}</p>`,
   );
   let matches: Bed[] = [];
   const tone = (b: Bed) =>
@@ -350,6 +350,9 @@ export async function review(
       approx += b.row[9];
       if (!b.inspection) missing++;
     }
+    el("compactCount").textContent = matches.length
+      ? `${num(matches.length)} ${candidates ? "candidates" : "spaces"} · ${num(areas)} neighborhoods`
+      : "No matches. Adjust the criteria or geography.";
     el("summary").innerHTML =
       `<div class="reviewCount"><strong>${num(matches.length)}</strong> ${candidates ? "candidates" : "spaces"}<small>${num(areas)} neighborhoods${candidates ? "" : " · " + num(live) + " living links"}</small></div>
  <p>${matches.length ? "Select a point for the nearest matching record." : "No matches. Adjust the criteria or geography."}</p>
@@ -382,6 +385,10 @@ export async function review(
       (i) => row(matches[i]),
       (i) => inspect(matches[i], true),
     );
+    const criteria = new URLSearchParams({
+      ...state,
+      scope: params.get("scope") || "citywide",
+    }).toString();
     const button = el("download") as HTMLButtonElement;
     button.disabled = !matches.length;
     button.onclick = matches.length
@@ -413,8 +420,8 @@ export async function review(
               "2026-10-22",
               "2026-12-10",
               site + "82zj-84is",
-              "NTA · Parks canopy 2017–21 / Health HVI 2023",
-              new URLSearchParams(state).toString(),
+              "NTA · NYC Parks / UVM / TNC canopy 2017–21 / Health HVI 2023",
+              criteria,
               warning,
             ]),
           ])

@@ -149,11 +149,30 @@ body:is([data-ready="quality"], [data-ready="inspect"]) .keys span + span {
 aside:has(#picked:not(:empty)) .queues {
   display: none;
 }
-@media (min-width: 701px) and (max-width: 1000px) {
-  #views {
-    grid-template-columns: repeat(4, 1fr);
+
+#compactCount {
+  display: none;
+}
+@media (max-width: 820px) {
+  #compactCount {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 5px;
   }
-  #views a:nth-child(7) {
-    grid-column: auto;
+}
+@media (min-width: 701px) and (max-width: 1160px) {
+  #views {
+    grid-template-columns: repeat(12, 1fr);
+  }
+  #views a.chartTab {
+    grid-column: span 2;
+  }
+  #views a.fieldTab {
+    grid-column: span 3;
+  }
+}
+@media (min-width: 981px) {
+  #controls:has(#precision) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

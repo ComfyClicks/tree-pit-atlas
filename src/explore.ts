@@ -431,10 +431,15 @@ async function start() {
     gaps: "Street tree gaps",
     inspect: "Inspection candidates",
     quality: "Record quality",
+    health: "Canopy & emergency visits",
+    changes: "Inventory changes",
   };
   el("title").textContent = titles[view];
   document.title = titles[view] + " · Tree Pit Atlas";
-  if (isDistrict) {
+  if (view === "health" || view === "changes") {
+    const m = await import("./context");
+    await m.context(view, meta, params, update);
+  } else if (isDistrict) {
     const rows = Object.keys(meta.layers[level].areas).map((k) =>
       district(Number(k)),
     );

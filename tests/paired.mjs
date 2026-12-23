@@ -2,7 +2,7 @@
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-const dirs = [process.argv[2] || "raw/v9", process.argv[3] || "dist"];
+const dirs = [process.argv[2] || "raw/v10", process.argv[3] || "dist"];
 const servers = dirs.map((dir, i) =>
   spawn(
     "python3",
@@ -72,7 +72,7 @@ try {
           console.log(
             JSON.stringify({
               trial,
-              version: i ? "v10" : "v9",
+              version: i ? "v11" : "v10",
               load: sample.load,
               filter: sample.filter,
               scatter,

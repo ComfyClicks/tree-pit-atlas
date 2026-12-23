@@ -143,3 +143,37 @@ for k, i in zip(
     assert counts[k] == a[i]["mappedChildRows"]
 assert counts["indirect"] == a["bdjm-n7q4"]["mappedViaInspection"]
 print("Verified all records, histories and inspection links", counts)
+
+# Refuse stale field assets after an inventory refresh.
+import hashlib
+
+field = root / "field"
+context = json.loads((field / "context.json").read_bytes())
+snapshot = json.loads((field / "changes.json").read_bytes())
+review = json.loads((field / "review.json").read_bytes())
+forest = json.loads((root / "forest/summary.json").read_bytes())
+now = snapshot["now"]
+assert bool(snapshot["prior"]) == bool(snapshot["delta"])
+assert all(meta["sources"][k][f] == v for k,s in now["sources"].items() for f,v in s.items())
+assert all(forest["digests"][k] == v for k,v in now["forestInputs"].items())
+assert now["codes"] == [n["code"] for n in areas]
+assert set(now["codes"][1:]) == set(context["nta"])
+assert len({d["id"] for d in context["cd"]}) == len(context["cd"]) == 59
+assert context["hashes"]["nta.geojson"] == meta["sources"]["9nt8-h7nd"]["sha256"]
+assert context["hashes"]["LICENSE"] == hashlib.sha256((field / "Health-LICENSE.txt").read_bytes()).hexdigest()
+assert len(now["totals"]) == len(areas)
+assert [t[0] for t in now["totals"]] == [review["totals"].get(str(i),0) for i in range(len(areas))]
+assert list(map(sum, zip(*now["totals"]))) == [
+    meta["inventory"]["mappedEmpty"], meta["inventory"]["mappedPopulated"], forest["counts"]["living"]
+]
+linked = set()
+for b in range(1,6):
+    evidence = read(field / f"review-{b}.bin")
+    rows = (r for r in read(data / f"{b}.bin") if r[4] == 0)
+    for r, (oid, inspected, trees) in zip(rows, evidence, strict=True):
+        assert oid == r[0] and inspected <= meta["sources"]["4pt5-3vv4"]["updated"]
+        for tid, edited in trees:
+            assert tid not in linked and r[3] == 0 and r[5] & 16
+            linked.add(tid)
+assert len(linked) == forest["counts"]["conflictLiving"]
+print("Verified field joins, context, dated inventories and living links", len(linked))

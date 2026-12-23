@@ -35,6 +35,10 @@ try {
         "gaps",
         "species",
         "species&scope=13-6",
+        "inspect",
+        "quality",
+        "health",
+        "changes",
       ]) {
         await p.goto("http://127.0.0.1:4197/explore.html?view=" + view, {
           waitUntil: "commit",

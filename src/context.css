@@ -1,0 +1,123 @@
+.cdMap {
+  display: block;
+  width: 100%;
+  max-height: 265px;
+  fill: #c2dbcf;
+  stroke: white;
+  stroke-width: 1.4;
+}
+.cdMap path {
+  cursor: pointer;
+}
+.cdMap path:hover,
+.cdMap path.chosen {
+  fill: #eca95f;
+  stroke: #154134;
+  stroke-width: 4;
+}
+.healthPanel .eyebrow,
+.statusBoard .eyebrow {
+  margin-top: 0;
+}
+.healthPanel aside {
+  padding: 20px;
+}
+.healthPanel h2 {
+  font-size: 24px;
+}
+.cdRates,
+.totals,
+.diffList {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.cdRates b,
+.totals b {
+  display: block;
+  font: normal 24px Georgia;
+  letter-spacing: -0.025em;
+  color: #0c5348;
+  margin: 8px 0 4px;
+}
+.healthPanel p {
+  margin-bottom: 0;
+}
+.cdRates {
+  margin-top: 10px;
+}
+.statusBoard {
+  padding: 24px 26px;
+  background: #113f39;
+  color: #d7f7eb;
+  border-radius: 16px;
+}
+.statusBoard h2,
+.statusBoard .eyebrow,
+.statusBoard p,
+.totals b {
+  color: white;
+}
+.statusBoard p {
+  border-top: 1px solid #568478;
+  padding-top: 14px;
+  margin: 18px 0 0;
+}
+.totals {
+  grid-template-columns: repeat(3, 1fr);
+  font-size: 15px;
+}
+.totals b {
+  font-size: clamp(22px, 4vw, 42px);
+}
+.totals small {
+  display: block;
+}
+.diffList {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.diffList div {
+  background: #e2eee6;
+  padding: 10px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+#values button[data-area],
+#values button[data-cd] {
+  text-align: left;
+  padding: 5px 8px;
+  color: #124c45;
+  white-space: normal;
+  height: auto;
+  max-width: 420px;
+  min-width: 175px;
+}
+#values [data-cd][aria-pressed="true"] {
+  background: #daf0e7;
+  border-color: #125843;
+}
+#controls:has(#cd) label,
+#controls:has(#area) label {
+  max-width: 100%;
+}
+@media (max-width: 650px) {
+  .statusBoard {
+    padding: 18px 13px;
+  }
+  .totals {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .healthPanel .graphic {
+    padding: 12px;
+  }
+  .healthPanel aside {
+    border-top: 1px solid var(--border);
+  }
+  .healthPanel svg text {
+    font-size: 24px;
+  }
+}

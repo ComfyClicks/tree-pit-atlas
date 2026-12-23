@@ -133,9 +133,69 @@ try {
   await ready("quality");
   await q("#streetMap").tap({ position: { x: 200, y: 210 } });
   await q("#picked h2").waitFor();
+  await q('#views a[href*="view=health"]').press("Enter");
+  await ready("health");
+  assert.match(await q("#context").innerText(), /57\/59/);
+  assert.equal(await q("circle").count(), 57);
+  assert.equal(await q(".cdMap path").count(), 59);
+  await check("Health");
+  const heat = await download();
+  assert.equal(heat.length, 60);
+  assert.equal(heat.filter((r) => r.includes("Suppressed")).length, 2);
+  await q("#cd").selectOption("101");
+  assert.match(await q("#cdInfo").innerText(), /Suppressed/);
+  await q("#outcome").selectOption("asthma");
+  assert.equal(await q("circle").count(), 59);
+  assert.match(await q("#cdInfo").innerText(), /73\.8/);
+  await q('svg a[data-cd="301"]').press("Enter");
+  assert.equal(await q("#cd").inputValue(), "301");
+  await p.reload();
+  await ready("health");
+  assert.match(await q("#cdInfo").innerText(), /72\.5/);
+  await q('button[data-cd="102"]').press("Enter");
+  assert.equal(await q("#cd").inputValue(), "102");
+  await go("changes");
+  assert.match(await q(".statusBoard").innerText(), /No later/);
+  assert.equal(await q(".diffList").count(), 0);
+  await check("Changes");
+  const inventory = await download();
+  assert.equal(inventory.length, 264);
+  assert.deepEqual(await q(".totals b").allTextContents(), [
+    "135,993",
+    "772,346",
+    "707,303",
+  ]);
+  await q("button[data-area]").first().press("Enter");
+  assert.equal((await download()).length, 2);
+  await p.reload();
+  await ready("changes");
+  assert.equal(await q("tbody tr").count(), 1);
+  // Synthetic two-period response confined to this browser test.
+  await p.route("**/field/changes.json", async (route) => {
+    const data = JSON.parse(
+      fs.readFileSync(
+        (process.env.TEST_DIR || "dist") + "/field/changes.json",
+        "utf8",
+      ),
+    );
+    data.prior = structuredClone(data.now);
+    data.prior.digest = "synthetic prior";
+    data.prior.totals[1][0]++;
+    data.prior.totals[1][1]--;
+    data.prior.totals[1][2]++;
+    data.delta = data.now.codes.map((_, i) =>
+      i === 1 ? { toPopulated: 1, missingtree: 1 } : {},
+    );
+    await route.fulfill({ json: data });
+  });
+  await go("changes", "&area=1");
+  assert.match(await q(".diffList").innerText(), /Empty → Populated\s*1/);
+  assert.match(await q(".diffList").innerText(), /Living tree · ID absent\s*1/);
+  assert.match((await download())[0], /Prior SHA256/);
+  await p.unroute("**/field/changes.json");
   for (const width of [320, 390]) {
     await p.setViewportSize({ width, height: 940 });
-    for (const view of ["inspect", "quality"]) {
+    for (const view of ["inspect", "quality", "health", "changes"]) {
       await go(view);
       await check(view + "-" + width);
     }

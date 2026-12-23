@@ -9,6 +9,8 @@ export const views = {
   gaps: "Street gaps",
   inspect: "Inspection",
   quality: "Data quality",
+  health: "Health",
+  changes: "Changes",
 };
 export type View = keyof typeof views;
 export type Meta = {

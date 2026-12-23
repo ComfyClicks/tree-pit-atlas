@@ -1,6 +1,6 @@
 # Field review and environmental context
 
-Private release v11 · Inputs checked December 22, 2026. Start at **Explore**. The blue group opens four optional views. Each has a URL, an accessible table or list and a CSV. The map and CSV cover all matches in the selected geography even when zoomed in. Use **Fit area** to return. The underlying [street inventory](README.md#data-and-scope) and [living-tree definition](FOREST.md) are unchanged.
+Private release v11.1 · Inputs checked December 22, 2026. Start at **Explore**. The blue group opens four optional views. Each has a URL, an accessible table or list and a CSV. The map and CSV cover all matches in the selected geography even when zoomed in. Use **Fit area** to return. The underlying [street inventory](README.md#data-and-scope) and [living-tree definition](FOREST.md) are unchanged.
 
 ## Inspection candidates
 
@@ -10,6 +10,10 @@ Use this as a list for **field inspection only**. It cannot establish that a bed
 * Defaults require source geometry, the latest dated Closed inspection on or after January 1, 2022 and no linked open work or planting evidence. Open includes Pending and In Process. Planting evidence includes a dated planting on a Tree Point or a non-canceled planting order with an actual finish date. InspectionDate is used across inspection types. ClosedDate, created and edited dates never substitute. This is a review cutoff, with no inference about when the bed became empty.
 * Apply the neighborhood criteria together. Defaults require ≥500 Empty street records across the entire 2020 NTA, ≤20% land with canopy and a Heat Vulnerability Index (HVI) of at least 4 out of 5. HVI already includes green space. Treat these as overlapping context, never independent corroboration or a measurement at a point. Unknown values pass only unrestricted criteria. The area count precedes the other filters and any district clipping.
 * 7,866 records meet the default record-level criteria. Applying all three area criteria leaves **2,087** records in **34** NTAs. The initial thresholds are adjustable examples. CSV includes public space OBJECTID, coordinates, precision, flags, dates, area context, selection criteria and limitations. Use the numbered record to reconcile with NYC Parks. An approximate address point can be shared or fall across an area boundary.
+
+### Conflicting observations
+
+The [Parks inspection fields](https://data.cityofnewyork.us/api/views/4pt5-3vv4) describe a past visit. All Closed observations tied on the latest eligible InspectionDate appear together in details and CSV, including inspection ID, type, structure and condition. The default 2,087 contain 195 distinct spaces with a recorded structure (Full, Shaft, uprooted shaft or Stump). Of these, 43 show Full with Excellent, Good, Fair, Poor or Critical condition. Across the selection, 33 spaces have ties. There are 2,086 unique coordinate pairs. Plan repeat visits by ID and check location precision. A later condition change or data lag can explain a discrepancy. No flag does not confirm absence. These filters do not change the separate living Tree Point rule.
 
 ## Data quality
 
@@ -53,11 +57,13 @@ No refresh runs in the browser. Work in a clean staging checkout using the same 
 ```sh
 python3 scripts/context.py --fetch
 python3 scripts/review.py
-python3 scripts/track.py ../new.zip --create --previous ../previous.zip
+python3 scripts/track.py ../new.zip --create --previous ../previous.zip --previous-sha256 "$PREVIOUS_SHA256"
 npm run build
 OFFLINE=1 npm test
 ```
 
-For first capture only, omit `--previous ../previous.zip`. The create operation refuses to overwrite an archive. Omit `--create` to recheck an existing archive and rebuild its public summary. Omit `--fetch` to regenerate context from cached raw/field downloads. The Atlas uses the original space and tree digests. The forest pipeline allowed same-day re-exports of orders and inspections. Both digests are retained. Require all four forestry inputs to advance in date and change digest, both geography digests to match, and identical code ordering and scope rules. Reprocess both releases against common boundaries if needed. Review flags and joins, source periods, rights, hard-coded date labels and release-specific test expectations before accepting a refresh. Never relabel existing data to pass a gate.
+Before running, set PREVIOUS_SHA256 from the separately retained, trusted previous checksum list. For first capture only, omit both previous options. Check the prior and new archive keys, valid statuses, neighborhood indexes and aggregate totals. Only the exact archived v11 baseline qualifies for the legacy cutoff exception. Source dates for inspections, orders and Tree Points must agree. Rebuild the full forest with that cutoff, check year labels and review any change in source cadence.
+
+Keep `raw/4pt5-3vv4.full` and its `.json` metadata for review.py. The v11.1 same-day re-export has a separate digest in public/field/review.json. Before adding condition or structure the importer checks the source date, row count and all 144,682 matched latest observations against the existing histories by inspection ID, inspection and space GUIDs, type, status and date. This is a check of matched facts only. A fresh export with a different source date requires coordinated re-ingestion.  The create operation refuses to overwrite an archive. Omit `--create` to recheck an existing archive and rebuild its public summary. Omit `--fetch` to regenerate context from cached raw/field downloads. The Atlas uses the original space and tree digests. The forest pipeline allowed same-day re-exports of orders and inspections. Both digests are retained. Require all four forestry inputs to advance in date and change digest, both geography digests to match, and identical code ordering and scope rules. Reprocess both releases against common boundaries if needed. Review flags and joins, source periods, rights, hard-coded date labels and release-specific test expectations before accepting a refresh. Never relabel existing data to pass a gate.
 
 Keep dated archives privately with their digests. Retain just the current and prior aggregates and differences in the static release, and archive older aggregates off-site with their matching snapshots. At this baseline size a monthly pair of inventories adds about 39 MB per capture. Use a manual cadence appropriate to actual source changes. Static files handle this workload without a database or a standing service. Reconsider indexed storage for live collaborative edits or arbitrary multi-year record searches.

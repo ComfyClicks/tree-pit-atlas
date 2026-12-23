@@ -1,4 +1,14 @@
-# Verification · v11
+# Verification · v11.1
+
+Use the locked toolchain, install with npm ci and run `npm run build` followed by `OFFLINE=1 npm test`. Set CHROMIUM to a local executable. Keep Python assertions enabled. Run `TEST_DIR=path/to/unpacked/site node tests/remediation.mjs` to repeat the CSV, stale neighborhood, overview, failed tiles and recovery checks on an extracted static tree. See tests/test_refresh.py for synthetic date and archive corruption cases. No fixture is an inventory.
+
+The build runs `python3 scripts/notices.py dist` on the installed renderer, its source maps, exact worker and distributed credits. On a renderer update, review both maps against the renderer release lock, use `python3 scripts/notices.py --refresh` with curl, inspect every license and NOTICE including README-only text and nested packages, then change APPROVED only after manual review. Verify publisher, version, integrity and the separate MapLibre license. Do not rely on the application lock alone.
+
+For repeatable comparison serve each built tree locally with gzip for text, raw binary assets, ETags and revalidation. Use fresh Chromium contexts and record a second navigation in each. Block HTTPS for the isolated runs. Use 1440 × 900 at DPR 1, then touch 390 × 844 at DPR 2 with CDP 4× CPU slowdown, 150 ms latency, 500,000 bytes/s down and 125,000 up. Time navigation to the populated count, Explore data-ready or profile heading plus two animation frames. Record bytes and long tasks. Test remote style, tile failure and retry separately. Neither a localhost result nor axe certifies real devices or accessibility.
+
+Before publishing, exercise /, extensionless /explore with queries, profiles, a missing page and a missing .bin on the actual host. Verify 404 status, .mjs MIME, decompressed transport bytes, cache invalidation, privacy notice, attribution, downloads, browser console and worker behavior. The CSP in public/_headers is report-only with no collector. Test with browser instrumentation or a controlled reporting endpoint before enforcement. Decide whether to allow embedding first. Retain the previous complete static ZIP for an atomic rollback. Restore the matching data and bundles together.
+
+## v11 checks
 
 Run `npm run build` and `OFFLINE=1 npm test` with the environment below. The v11 checks compare the public field index with space, inspection, tree, community district and NTA records. They exercise ID ambiguity, same-date and same-digest refusals, moves and status changes. The browser checks start at Map → Explore, cover keyboard and touch input, suppressed data, empty results, filtering, route persistence and exports, and run axe on all four new views at 1390, 320 and 390 CSS pixels. A two-period response exists only in an intercepted browser test. It is never written to public files.
 

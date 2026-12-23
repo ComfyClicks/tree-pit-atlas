@@ -26,3 +26,9 @@ Tree Points.PlantedDate in 2015 through December 10, 2026 supplies 126,327 plant
 Divide the NYC-only ACS estimates in DEMOGRAPHICS.md by the DCP 26c district shape_area in square US survey feet converted to km². Each layer reconciles to 782.466 km² of mapped area. This denominator is clipped DCP area, distinct from Census land-only area. Geography aligns by district and NYC portion. ACS 2020–24 and the 2026 tree files describe different periods. Compare one office at a time, unchanged by map extent. Each axis uses its sorted values at ceil(n/3) and ceil(2n/3), inclusive lower classes with ties kept together. Boundaries use unrounded values, displayed thresholds are rounded. Associations do not establish cause or describe individual residents.
 
 NYC Open Data attribution, Census citations and reuse notes in README.md and DEMOGRAPHICS.md apply throughout. No new photos or other external assets are distributed.
+
+## Citywide Species overview · v11.1
+
+The forest rebuild also runs scripts/overview.py. Regenerate the overview alone from the five existing forest partitions with `python3 scripts/overview.py`. Every six-byte little-endian entry stores byte-sized longitude and latitude cell indexes from −74.28°, 40.48°, a 16-bit taxon and flag key including layer, and an unsigned 16-bit count. The 0.0025° grid is a display approximation. Weight each entry by count and use original positions for records and CSV. Overflow fails the build step rather than wrapping. scripts/validate.py independently regenerates the packed entries from all records for byte comparison.
+
+Only the citywide view starts with this file. The five detail partitions still load for exact records or citywide exports. Allow for the download when testing at low bandwidth. An overview mark is unsuitable for field navigation.

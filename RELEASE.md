@@ -1,21 +1,20 @@
-# Tree Pit Atlas v11 · Inspection and environmental context
+# Tree Pit Atlas v11.1 · Field evidence and export checks
 
-December 22, 2026 · Private build based on v10 8df3ca3. Open Map → Explore. Each new view has shareable filters, a table or list and CSV.
+December 23, 2026 · Local release candidate based on v11 c41595f. Open Map → Explore.
 
-* **Inspection** returns 2,087 records in 34 neighborhoods with the default criteria. Adjust whole-neighborhood Empty count, canopy, Heat Vulnerability Index, inspection date, open work, planting evidence and coordinate quality. HVI already includes green space. This is an inspection list only. Verify vacancy, plans and suitability in the field.
-* **Data quality** finds 26,438 qualifying living tree links to 26,435 distinct Empty street spaces, including 10,885 spaces with approximate coordinates. Switch queues to inspect broader conflicts, approximate positions, old or missing inspections and excluded status records.
-* **Health** compares canopy with reported ED visits in 59 matched community districts. Heat stress has 57 reported rates per 100,000 residents for 2018–22. Districts 101 and 105 are suppressed. Asthma has 59 rates per 10,000 children ages 5–17 in 2023. No imputation, causal claims or individual risk estimates.
-* **Changes** retains a verified baseline of 135,993 Empty and 772,346 Populated street records from October 22 and 707,303 linked living records from December 10, 2026. No second comparable inventory was available. A future paired import distinguishes status, scope, identity and geography changes. Only synthetic tests exercise two periods. Preserve the separate 39,224,575-byte private ZIP with the source history.
+* **Inspection and Data quality** check geography, filter choices and conflicting links before enabling downloads. Invalid links require a deliberate reset. CSV includes the selected geographic name and code. Changes now carries the chosen neighborhood to Map and other analyses.
+* **Inspection** retains all 2,087 default candidates. The latest dated Closed inspections record a structure at 195 of these spaces, including 43 Full observations with a living condition. There are 33 same-day ties and 2,086 distinct coordinate pairs. Review the dated observations and repeat points before visiting. None establish present occupancy, vacancy, suitability or plans.
+* **Species** starts with a weighted citywide grid. Exact counts cover 707,303 qualifying tree records and 135,993 Empty spaces. Zoom, click, load records or export for original positions. Source accuracy still varies.
+* **Map and Explore** restore local outlines after sustained street tile errors and offer Retry. Both link to updated credits for the renderer and 18 embedded dependencies, including TinyQueue and Potpack. Retain both notice files. Health adds a keyboard shortcut past plotted points.
+* **Refresh** checks the previous archive digest, source dates, event cutoff, status ranges and totals. Street spaces are dated October 22, 2026, other forestry records December 10. There is still one baseline and no observed change series. Geographic associations are descriptive. No new roster, service or dependency.
 
-See FIELD.md for definitions, scope, dates and the offline refresh. Canopy facts credit NYC Parks, University of Vermont and The Nature Conservancy. NYC Health data and adapted geographic outlines include the source Apache 2.0 terms. Retain all credits. Check roster transitions, source versions and applicable rights again before any public release. No new release of the roster or of the tree inventory is implied.
+## Local verification
 
-## Verification
+One clean build produced 795 files, 49,818,324 bytes total, maximum 3,802,953 bytes. Strict TypeScript checks, 19 Python tests, view checks, browser regression tests and 101 axe scans passed. Tested Chromium with software WebGL. This does not establish WCAG conformance or physical-device performance.
 
-* Node 26.15.1 and TypeScript 7.1.2. No dependency or lockfile changes. One runtime package, five development packages and two pinned Python packages. The browser uses static assets. No database, API key, paid service or background job.
-* Strict application and test checks, validated production build, 17 Python tests, view math, all five map modes, profile and roster tests, six previous Explore views and four new views passed. Automated axe checks reported no violations in 101 scans (23 map, 44 profile and ranking, 22 earlier Explore, 12 new). Keyboard, touch emulation, failed tile requests, suppression, zero matches, URL state, exports and narrow widths were exercised. No physical device, assistive technology user study, field validation, live-host or remote tile availability test.
-* v10 to v11 static output went from 780 to 792 files and 47,442,652 to 48,287,146 bytes. Largest file unchanged at 3,802,953 bytes. This fits 20,000 files and 25 MiB per file. The private archive is outside the website. Main map index.html, JS and CSS matched v10 byte for byte.
-* Alternating local Chromium trials at 390 × 844, median milliseconds over eight trials per revision after one warmup. Map readiness 745 → 708.5, evidence filter 182.5 → 123.5 and existing scatterplot 122 → 160. Host load varied. These observations do not establish a speedup or a consistent slowdown.
-* Three local runs per new view, median milliseconds to ready plus one frame, desktop / mobile widths. Inspection 798 / 698, Data quality 998 / 884, Health 262 / 189, Changes 146 / 149. The two citywide maps each transferred about 6.05 MB of local resources including renderer, index and evidence. Health used 161 KB and Changes 126 KB without the renderer. See field-samples.json and TESTING.md. Local loopback and software WebGL timings cannot predict hosted performance.
+In two cold simulated mobile runs, citywide Species reached the overview in 5.02–6.44 seconds versus 24.84–26.52 seconds for v11 detail. Initial transfers fell from 10.54 to 1.17 MB. Full export still downloads the original data. Inspection rose from 4.51 to 5.23 MB with added evidence and took 14.28–14.38 seconds versus 12.52–14.26 seconds. Home took 9.49–10.80 seconds versus 9.45–10.18 seconds. Long tasks remain. See TESTING.md for conditions, FIELD.md for evidence and FOREST.md for the grid.
+
+Before a public release, verify the intended host, security headers, attribution, applicable rights and January roster transitions. Keep the previous static release and private baseline. No official affiliation or endorsement.
 
 ## Local use
 

@@ -290,7 +290,7 @@ if (yearQuery)
   el("directory").setAttribute("href", "./representatives/" + yearQuery);
 function profileLink(layer: DistrictLayer | undefined, id: number) {
   if (!layer || !id || !layer.areas[id]) return "";
-  return `<a class="profileLink" href="./representatives/${districtPath(layer.column, id)}/${yearQuery}" target="_blank" rel="noopener" aria-label="Representative for ${districtName(layer, id)}, opens in a new tab">Representative <span aria-hidden="true">→</span></a>`;
+  return `<a class="profileLink" href="./representatives/${districtPath(layer.column, id)}/${yearQuery}" target="_blank" rel="noopener" aria-label="Representative for ${districtName(layer, id)}, opens in a new tab">Representative <span aria-hidden="true">→</span></a> <a class="profileLink" href="./districts/${districtPath(layer.column, id)}/${yearQuery}" target="_blank" rel="noopener" aria-label="District profile for ${districtName(layer, id)}, opens in a new tab">District profile <span aria-hidden="true">→</span></a>`;
 }
 function setPlace(c?: Choice) {
   const profile = el("districtPage");

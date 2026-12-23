@@ -1,0 +1,336 @@
+main {
+  padding-top: 18px;
+}
+.mast,
+.controls,
+.controls label,
+.legend {
+  display: flex;
+  align-items: center;
+}
+.mast {
+  justify-content: space-between;
+  padding: 0 3% 14px 0;
+}
+.mast .locator {
+  background: none;
+  width: 26%;
+  padding: 0;
+}
+.mast .locator svg {
+  width: 100%;
+  max-width: 220px;
+}
+.mast p {
+  font-size: 17px;
+  color: var(--muted);
+}
+.contact a.primary {
+  background: #07564a;
+  color: white;
+}
+.controls {
+  border-top: 1px solid var(--border);
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  padding: 14px 0;
+  color: var(--muted);
+}
+.controls label {
+  gap: 7px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.controls select {
+  width: auto;
+  padding: 5px 28px 5px 10px;
+  height: 38px;
+}
+.controls input {
+  accent-color: var(--green);
+  width: 18px;
+  height: 18px;
+}
+.controls a {
+  margin-right: auto;
+}
+dl,
+.panels {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+dl {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #093f37;
+  color: white;
+  padding: 24px 26px;
+  border-radius: 16px;
+  margin: 0;
+}
+dt {
+  font-size: 14px;
+  color: #d3ede4;
+}
+dd {
+  font-size: clamp(32px, 3.45vw, 44px);
+  font-family: Georgia, serif;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+dd + dd {
+  font:
+    14px/1.45 Arial,
+    sans-serif;
+  letter-spacing: 0;
+  color: #bfeddb;
+}
+.legend {
+  justify-content: flex-end;
+  gap: 9px;
+  margin: 22px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.legend i,
+.track i {
+  display: block;
+  background: #0e806b;
+  width: 25px;
+  height: 7px;
+  border-radius: 2px;
+}
+.legend b,
+.track b {
+  display: block;
+  width: 3px;
+  height: 15px;
+  background: #954213;
+  box-shadow: 0 0 0 1px white;
+}
+.legend b {
+  margin-left: 9px;
+}
+.panels section {
+  padding: 20px 24px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+  line-height: 1.3;
+}
+table + table {
+  margin-top: 16px;
+}
+caption {
+  text-align: left;
+  font:
+    26px Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+caption small,
+.note {
+  display: block;
+  color: var(--muted);
+  font:
+    13px/1.4 Arial,
+    sans-serif;
+  letter-spacing: 0;
+  margin: 4px 0 10px;
+}
+.note {
+  margin-top: 24px;
+}
+th,
+td {
+  text-align: right;
+  padding: 10px 0;
+  border-top: 1px solid #e4eae5;
+}
+thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  border: none;
+}
+th:first-child {
+  width: 51%;
+  text-align: left;
+  font-weight: 400;
+  padding-right: 6px;
+}
+td:nth-child(2) {
+  color: var(--green);
+  font-weight: 600;
+}
+td:last-child {
+  color: #833c18;
+}
+.track {
+  position: relative;
+  background: #eaf0ec;
+  margin: 7px 2px 2px 0;
+  border-radius: 2px;
+}
+.track b {
+  position: absolute;
+  top: -4px;
+  margin-left: -1.5px;
+}
+.moe {
+  display: none;
+}
+.uncertainty .moe {
+  display: block;
+  font:
+    12px/1.6 Arial,
+    sans-serif;
+  letter-spacing: 0;
+}
+#trees {
+  margin-top: 32px;
+}
+#trees h3:first-of-type {
+  font:
+    26px Georgia,
+    serif;
+  margin: 6px 0;
+}
+@media (max-width: 930px) {
+  dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .panels section {
+    padding: 15px;
+  }
+  th:first-child {
+    width: 45%;
+  }
+}
+@media (max-width: 760px) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
+  .mast {
+    padding-right: 0;
+    position: relative;
+  }
+  .mast .locator {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 24%;
+  }
+  .mast h1 {
+    font-size: clamp(27px, 6vw, 38px);
+    max-width: 74%;
+  }
+  .mast p {
+    font-size: 14px;
+    max-width: 74%;
+  }
+  .mast .kicker {
+    font-size: 10px;
+  }
+  .contact {
+    gap: 6px;
+  }
+  .contact a {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .controls {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .controls label,
+  .controls select {
+    font-size: 12px;
+  }
+  .controls select {
+    height: 35px;
+    padding: 5px;
+  }
+  dl {
+    padding: 16px;
+    gap: 15px 8px;
+  }
+  dd {
+    font-size: clamp(23px, 6.6vw, 33px);
+    margin: 3px 0;
+  }
+  dt,
+  dd + dd {
+    font-size: 12px;
+  }
+  dl > div {
+    display: flex;
+    flex-direction: column;
+  }
+  dt {
+    flex: 1;
+  }
+  table {
+    font-size: 13px;
+  }
+  .legend {
+    font-size: 12px;
+    gap: 6px;
+    justify-content: center;
+  }
+}
+@media (max-width: 380px) {
+  .panels section {
+    padding: 12px;
+  }
+  table {
+    font-size: 12px;
+  }
+  .mast .locator {
+    top: 15px;
+  }
+  .mast .kicker {
+    letter-spacing: 0;
+  }
+  .legend {
+    font-size: 11px;
+  }
+  .controls label {
+    gap: 3px;
+  }
+  .controls {
+    gap: 7px;
+  }
+  .uncertainty .moe {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .contact a {
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+  .contact a:last-child {
+    border: none;
+    background: none;
+  }
+  .contact {
+    gap: 4px;
+  }
+}
+@media (min-width: 761px) {
+  .mast .locator svg {
+    max-width: 195px;
+  }
+  caption small {
+    margin-bottom: 6px;
+  }
+}

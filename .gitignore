@@ -9,3 +9,4 @@ evidence/
 *.log
 
 /public/representatives/
+/public/districts/

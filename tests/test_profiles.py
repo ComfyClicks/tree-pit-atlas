@@ -35,10 +35,18 @@ class Profiles(unittest.TestCase):
                 self.assertEqual(group.count(f'href="./{route}/"'),1)
                 page = html.unescape((directory / route / "index.html").read_text())
                 self.assertIn(f'?district={route}"',page)
+                district = html.unescape((root / "districts" / route / "index.html").read_text())
+                self.assertIn(f'href="../districts/{route}/"',group)
+                self.assertIn(f'href="../../districts/{route}/"',page)
+                self.assertIn(f'href="../../representatives/{route}/"',district)
+                self.assertIn(f'?district={route}"',district)
+                self.assertEqual(district.count("<table>"),7)
+                self.assertNotIn("maplibre",district.lower())
                 empty, total = sumfield(i,1), sumfield(i,2)
                 rank = 1 + sum(sumfield(j,1)>empty for j in ids)
                 for s in [f"<strong>{empty:,}</strong>",f"<strong>{total:,}</strong>",f"#{rank}<small> / {size}", "14.97%", f"{100*empty/total:.2f}%" if total else "—"]:
                     self.assertIn(s,page,k)
+                    self.assertIn(s,district,k)
                 if k=="13-50":
                     self.assertEqual((empty,total,rank),(5440,44007,3))
                     self.assertIn("Brooklyn · 214 of 1,640",page)

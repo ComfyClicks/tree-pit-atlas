@@ -28,7 +28,7 @@ try {
       url = req.url();
     if (req.resourceType() === "image" || req.resourceType() === "fetch") {
       if (
-        req.frame().url().includes("/representatives/") &&
+        /\/(representatives|districts)\//.test(req.frame().url()) &&
         (!url.startsWith(base) || url.includes("/data/"))
       )
         errors.push(url);
@@ -62,8 +62,11 @@ try {
     );
     if (name)
       await p.screenshot({
-        fullPage: name === "Mobile-Profile" || name === "Mobile-NY7",
-        path: "evidence/Atlas-v7-" + name + ".png",
+        fullPage:
+          name === "Full-District" ||
+          name === "Mobile-Profile" ||
+          name === "Mobile-NY7",
+        path: "evidence/Atlas-v8-" + name + ".png",
       });
     await p.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
     const issues = await p.evaluate(async () =>
@@ -110,7 +113,7 @@ try {
   await $("#clear").press("Enter");
   await p.keyboard.type("council 6");
   assert.equal(await $("li:visible").count(), 1);
-  await $("li:visible a").press("Enter");
+  await $("li:visible a.entry").press("Enter");
   await p.waitForURL("**/council-6/");
   assert.match(await $("h1").innerText(), /Brewer/);
   await inspect("Council-6");
@@ -136,7 +139,7 @@ try {
     assert.ok(await $("li:visible .total").first().isVisible());
     await inspect();
     await $("#person").fill("50");
-    await $("li:visible a").press("Enter");
+    await $("li:visible a.entry").press("Enter");
     await p.waitForURL("**/council-50/");
     await inspect(width === 390 ? "Mobile-Profile" : "");
     await $("details summary").press("Enter");
@@ -154,10 +157,13 @@ try {
     );
   }
   await $(".primary").press("Enter");
-  await $("#districtPage a").waitFor();
+  await $("#districtPage a[href*=representatives]").waitFor();
   assert.equal(await $("#count strong").textContent(), "5,440");
   const link = "./representatives/council-50/";
-  assert.equal(await $("#districtPage a").getAttribute("href"), link);
+  assert.equal(
+    await $("#districtPage a[href*=representatives]").getAttribute("href"),
+    link,
+  );
   await $("#compare").click();
   await $("#live").click();
   await $('#comparison a[href="' + link + '"]')
@@ -225,7 +231,7 @@ try {
   );
   await $("#person").fill("Valdez");
   assert.equal(await $("li:visible").count(), 1);
-  await $("li:visible a").press("Enter");
+  await $("li:visible a.entry").press("Enter");
   await p.waitForURL(h7 + "?year=2027");
   assert.equal(await houseName(), "Claire Valdez");
   assert.match(await $("#termStatus").innerText(), /Incoming/);
@@ -243,9 +249,9 @@ try {
   await inspect("NY7-2026");
   await $('input[name=year][value="2027"]').check();
   await $(".primary").click();
-  await $("#districtPage a").waitFor();
+  await $("#districtPage a[href*=representatives]").waitFor();
   assert.equal(
-    await $("#districtPage a").getAttribute("href"),
+    await $("#districtPage a[href*=representatives]").getAttribute("href"),
     "./representatives/house-7/?year=2027",
   );
   assert.equal(
@@ -261,11 +267,69 @@ try {
     await p.goto(home + "?year=2027&office=assembly");
     await inspect(width === 390 ? "Mobile-2027" : "");
     await $("#person").fill("37");
-    await $("li:visible a").press("Enter");
+    await $("li:visible a.entry").press("Enter");
     await p.waitForURL(home + "assembly-37/?year=2027");
     assert.equal(await houseName(), "Samantha Kattan");
     await inspect();
   }
+  // The same geography stays selected across map, ranking and both profile types.
+  await p.setViewportSize({ width: 1360, height: 1040 });
+  await p.goto(home + "?office=council&year=2027");
+  await $("#person").fill("50");
+  await $("li:visible a.jump").press("Enter");
+  const cd50 = base + "districts/council-50/?year=2027";
+  await p.waitForURL(cd50);
+  await inspect("District-50");
+  await inspect("Full-District");
+  assert.deepEqual(await $("#reference option").allTextContents(), [
+    "NYC",
+    "Brooklyn",
+    "Staten Island",
+  ]);
+  const fixed = await $("#trees").textContent();
+  for (const name of ["Brooklyn", "Staten Island"]) {
+    await $("#reference").press("ArrowDown");
+    await $("#reference").press("Enter");
+    assert.equal(
+      await $("table:first-of-type thead tr th:last-child").first().innerText(),
+      name,
+    );
+    assert.equal(await $("#trees").textContent(), fixed);
+  }
+  await inspect("Staten-Island");
+  await $("a[href='#method']").press("Enter");
+  assert.ok(await $("#method[open]").isVisible());
+  await inspect();
+  await $(".contact a.primary").press("Enter");
+  await $("#districtPage a[href*=districts]").waitFor();
+  assert.equal(await $("#count strong").textContent(), "5,440");
+  const popup = p.waitForEvent("popup");
+  await $("#districtPage a[href*=districts]").press("Enter");
+  const dpage = await popup;
+  await dpage.waitForURL(cd50);
+  await dpage.close();
+  for (const width of [320, 390, 768, 1360]) {
+    await p.setViewportSize({ width, height: width < 500 ? 890 : 1040 });
+    await p.goto(home + "house-3/?year=2027");
+    await $(".districtJump a").press("Enter");
+    await p.waitForURL(base + "districts/house-3/?year=2027");
+    assert.deepEqual(await $("#reference option").allTextContents(), [
+      "NYC",
+      "Queens",
+    ]);
+    assert.equal(await $("dl dd").first().innerText(), "184,209");
+    await inspect(width === 390 ? "Mobile-District" : "");
+    await $("#margins").press("Space");
+    assert.match(await $("dl dd").first().innerText(), /±4,249/);
+    await inspect(width === 1360 ? "NY3-Margins" : "");
+    await $(".contact a[href*=representatives]").press("Enter");
+    await p.waitForURL(home + "house-3/?year=2027");
+  }
+  await p.goto(base + "districts/senate-34/");
+  await inspect();
+  await p.goto(base + "districts/assembly-37/");
+  await inspect();
+
   console.log(
     "Profile checks",
     scans,
@@ -273,7 +337,12 @@ try {
     JSON.stringify(errors).slice(0, 500),
   );
   assert.deepEqual(errors, []);
-  for (const path of ["representatives/", "representatives/council-50/"]) {
+  for (const path of [
+    "representatives/",
+    "representatives/council-50/",
+    "districts/council-50/",
+    "districts/house-3/",
+  ]) {
     const samples = [];
     for (let i = 0; i < 5; i++) {
       const t = await browser.newPage({

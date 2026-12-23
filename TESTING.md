@@ -1,10 +1,14 @@
-# Verification · v7
+# Verification · v8
 
 Run the [build and browser tests](README.md#build-from-the-source-zip) with Node 26.15.1 from `.node-version`. The build checks strict TypeScript app source, then test code including JavaScript with checkJs and looser inference. Vite warns that the MapLibre bundle exceeds its default 500 kB advisory. The asset remains well inside the 25 MiB host limit.
 
+## District profiles
+
+Run `python3 scripts/population.py` with the raw files described in [DEMOGRAPHICS.md](DEMOGRAPHICS.md) for independent input reconciliation. The normal suite works without raw files. It checks the five ACS universe totals by geography, NYC-only excerpts, household and resident weighting, interpolation and suppression, percentages and rank parity on every route. From the map test both profile links, including Council 50’s borough comparisons, the NY-3 uncertainty toggle and year override, and keyboard activation of Method. Verify that each page loads without remote assets or city index requests.
+
 ## Profiles and rankings
 
-Run the build first. The Python suite checks all 157 generated pages against raw borough portions, including fixed rank, share, unassigned reconciliation, official links and image provenance fields. The view tests include synthetic ties and zero. The additional Playwright suite uses port 4196 and local resources, covering the map entry point, keyboard navigation, all offices and sorts, search and history, profile → map → Compare, 320/390/768/1400 px layouts, offline resource checks and 30 axe scans. Run it alone with `node tests/profiles.mjs`. To test a static ZIP, extract it to a new directory and set `TEST_DIR` to that path. The browser measurements use five separate fresh contexts on loopback. They exclude real-network latency. See [release notes](RELEASE.md) for v7 measurements.
+Run the build first. The Python suite checks all 157 generated pages against raw borough portions, including fixed rank, share, unassigned reconciliation, official links and image provenance fields. The view tests include synthetic ties and zero. The additional Playwright suite uses port 4196 and local resources, covering the map entry point, keyboard navigation, all offices and sorts, search and history, profile → map → Compare, 320/390/768/1400 px layouts, offline resource checks and 44 axe scans. Run it alone with `node tests/profiles.mjs`. To test a static ZIP, extract it to a new directory and set `TEST_DIR` to that path. The browser measurements use five separate fresh contexts on loopback. They exclude real-network latency. See [release notes](RELEASE.md) for v8 measurements.
 
 The transition tests use fixed instants immediately before and at January 1 midnight and January 3 noon in New York. They verify 157 unique names, an open page crossing noon, explicit overrides, map links, keyboard switching, both NY-7 identities and AD 37. The Python suite verifies both identities and retained or suppressed contacts for every state and federal page. See [OFFICES.md](OFFICES.md) to independently validate the pinned workbook. Run the browser suite against a finished output tree. A concurrent build can replace the served directory during navigation.
 

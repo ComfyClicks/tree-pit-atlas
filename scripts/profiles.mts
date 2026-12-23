@@ -1,3 +1,4 @@
+import { districtPage } from "./district-pages.mts";
 // Compile stand-alone HTML. No MapLibre, city index or third-party calls on profile visits.
 import {
   readFileSync as read,
@@ -245,6 +246,15 @@ write(
     "#c6dcd0",
   ),
 );
+const districts = "public/districts/";
+rmSync(districts, { recursive: true, force: true });
+mkdirSync(districts, { recursive: true });
+copyFileSync("src/district.css", districts + "district.css");
+write(
+  districts + "district.js",
+  (await transformWithOxc(read("src/district.ts", "utf8"), "src/district.ts"))
+    .code,
+);
 const sections: string[] = [];
 const seen = new Set<string>();
 for (const layer of meta.layers) {
@@ -376,19 +386,41 @@ for (const layer of meta.layers) {
       assert(path);
       const portions = meta.benchmarks[col - 11][r.id] ?? [];
       const areaName = label + " " + r.id;
-      const profile = `<div data-profile="${office.slug}" data-area="${areaName}"><div class="line"><a href="../?office=${office.slug}">← ${label} rankings</a>${picker}</div>${statusLine}
-  ${current.identity}${future?.identity ?? ""}
-  <section class="snapshot"><div class="stats"><div class="kicker">NYC portion · ${planDate}</div><h2>${areaName}</h2>
+      const locator = `<svg viewBox="0 0 350 350" role="img" aria-label="${areaName} within NYC"><path d="${path}" fill-rule="evenodd" fill="#006452" stroke="#005345" stroke-width="1"/></svg>`;
+      const snapshot = `  <section class="snapshot"><div class="stats"><div class="kicker">NYC portion · ${planDate}</div><h2>${areaName}</h2>
    <p>${boroughs}</p><div class="figures"><div><strong>${fmt(r.empty)}</strong>Recorded empty</div><div><strong>${fmt(r.total)}</strong>Street inventory</div><div><strong>#${r.rank}<small> / ${rows.length}</small></strong>Count rank</div></div>
    <h3>Recorded-empty share</h3>${bar("District", r.rate)}${bar(r.boroughs.length > 1 ? "Borough blend" : "Borough", r.reference)}${bar("NYC", city.rate)}
    <p class="delta">${r.rate === null ? "No comparable inventory" : delta(r.rate, city.rate) + " percentage points vs NYC"}</p></div>
-   <div class="locator"><svg viewBox="0 0 350 350" role="img" aria-label="${areaName} within NYC"><path d="${path}" fill-rule="evenodd" fill="#006452" stroke="#005345" stroke-width="1"/></svg>
+   <div class="locator">${locator}
    <a class="primary" href="../../?district=${slug}">View district on map →</a></div></section>
    <p class="context">NYC Parks manages street trees. District records do not measure an official’s performance or confirm physical vacancy.</p>
    <details><summary>Inventory, sources & credits</summary>
    <p>Rank by recorded-empty count within ${label}. Street records marked Empty ÷ (Empty + Populated). ${fmt(r.emptyApprox)} Empty and ${fmt(r.approx)} inventory records use approximate locations.</p>
    ${portions.map((part) => `<p>${meta.boros[part[0]]} · ${fmt(part[1])} of ${fmt(part[2])} (${percent(totals([part]).rate)})</p>`).join("")}
    <p>${link(sourceUrl, "DCP " + boundary.version)} · ${boundary.updated} · ${office.plan}. NYC portions only.</p>
+`;
+      mkdirSync(districts + slug, { recursive: true });
+      write(
+        districts + slug + "/index.html",
+        districtPage(
+          key,
+          slug,
+          areaName,
+          office.slug,
+          layer.areas[r.id],
+          meta.boros,
+          locator,
+          snapshot.replace(
+            "<h2>" + areaName + "</h2>",
+            "<h3>" + areaName + "</h3>",
+          ) +
+            "<p>Tree longevity is unavailable. Too few planting and removal dates can be linked to the same tree.</p></details>",
+        ),
+      );
+      const profile = `<div data-profile="${office.slug}" data-area="${areaName}"><div class="line"><a href="../?office=${office.slug}">← ${label} rankings</a>${picker}</div>${statusLine}
+  ${current.identity}${future?.identity ?? ""}
+  <p class="districtJump"><a href="../../districts/${slug}/">District profile · Population, housing & income →</a></p>
+   ${snapshot}
    ${current.details}${future?.details ?? ""}</details></div>`;
       mkdirSync(out + slug, { recursive: true });
       write(
@@ -399,7 +431,7 @@ for (const layer of meta.layers) {
   <span class="rank"><span class="sr">Count rank </span>${r.rank}</span>
   ${turnover ? current.member + (future?.member ?? "") : current.member}
   <span class="quantity"><i aria-hidden="true"><b style="width:${(100 * r.empty) / Math.max(1, sorted[0].empty)}%"></b></i><span class="sr">Empty </span>${fmt(r.empty)}</span>
-  <span class="rate"><span class="sr">Share </span>${percent(r.rate)}</span><span class="total"><span class="sr">Inventory </span>${fmt(r.total)}</span><span class="arrow" aria-hidden="true">›</span></a></li>`;
+  <span class="rate"><span class="sr">Share </span>${percent(r.rate)}</span><span class="total"><span class="sr">Inventory </span>${fmt(r.total)}</span><span class="arrow" aria-hidden="true">›</span></a><a class="jump" aria-label="${areaName} district profile" href="../districts/${slug}/">District profile →</a></li>`;
     })
     .join("");
   sections.push(

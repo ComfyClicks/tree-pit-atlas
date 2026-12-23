@@ -1,4 +1,4 @@
-# Tree Pit Atlas · NYC · v7
+# Tree Pit Atlas · NYC · v8
 
 Compare public NYC planting-space, tree, inspection and work-order records. Choose **Neighborhoods → UWS** and use **Filters** to look for open planting orders or conflicting records. Spaces, Density, Heatmap, 3D columns, In view, the sidebar count and the sidebar CSV use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
 
@@ -15,6 +15,12 @@ Use Tab and Enter or Space for controls, arrow keys within select menus, and Esc
 
 See [release notes](RELEASE.md) and [verification](TESTING.md) for the change summary and measurements.
 
+
+## District profiles
+
+Open **District profile** from a map district, Compare, a ranking row or an officeholder. Each of the 157 areas has a permanent page, for example `/districts/council-50/`. Choose NYC or a whole borough for comparison. The bars use 0–100% and the thin markers show the reference. Toggle **90% margins** for available sampling uncertainty. Follow **Representative** to choose a term. Year overrides survive navigation.
+
+[District estimates](DEMOGRAPHICS.md) use the 2020–2024 American Community Survey, including modeled Council figures and four published county portions. These estimates are precomputed. The optional refresh command is `python3 scripts/population.py --fetch`. Keep the snapshot and the geographic definitions together. [Tree longevity audit](TREE-LIFE.md) explains why the data cannot establish average lifespan.
 
 ## Representative profiles
 

@@ -1472,3 +1472,6 @@ dialog h3 {
     gap: 6px;
   }
 }
+.profileLink + .profileLink {
+  margin-inline-start: 6px;
+}

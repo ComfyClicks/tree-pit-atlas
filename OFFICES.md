@@ -1,6 +1,37 @@
-# Representative register · 22 December 2026, New York
+# Representative registers · December 2026 and 2027
 
 This is a dated directory of the four legislative layers in the Atlas. All 157 districts had a serving member listed at review. Vacancies, special elections and term transitions can change the roster. A listed party conveys affiliation only. Contact links go to public legislative offices. No office has been contacted.
+
+## 2027 term register
+
+Review date is December 22, 2026 in New York. The December register remains in `data/offices.json`. Its table below covers December only. The second register in `data/election-2026.json` stores the certified winner, full-district candidate total and ballot codes for each of the 106 state and federal districts. The Council continues through 2029. The [NYC election index](https://vote.nyc/page/election-results-summary) lists only District 3 for Council in the November 3 general election. The [December 1 canvass](https://vote.nyc/sites/default/files/pdf/election_results/2026/20261103General%20Election/00101800003New%20York%20Member%20of%20the%20City%20Council%203rd%20Council%20District%20Recap.pdf) records 46,411 votes for [Carl Wilson](https://council.nyc.gov/district-3/), already serving after the special election. No other Council seat was assumed up for election.
+
+| NYC layer | Districts | Change of person | 2027 photos | Ages at review |
+|---|---:|---:|---:|---:|
+| Council | 51 | 0 | 41 | 0 |
+| Assembly | 65 | 16 | 47 | 30 |
+| State Senate | 28 | 3 | 24 | 18 |
+| House | 13 | 4 | 10 | 11 |
+| Total | 157 | 23 | 122 | 59 |
+
+**Auto** uses the device clock and fixed New York instants. [NY Constitution XIII §4](https://www.nysenate.gov/legislation/laws/CNS/A13S4) starts the legislative term on January 1, 2027 (05:00 UTC). The [Twentieth Amendment §1](https://www.archives.gov/founding-docs/amendments-11-27) switches the House at noon January 3 (17:00 UTC). This leaves the 119th House alongside the new state results for the interval. Radio controls pin either snapshot. Without JavaScript the dated December register remains visible. Certified results alone cannot verify that a member took the oath, a seat subsequently became vacant or an office number remains in service.
+
+**NY-7.** Nydia Velázquez [announced November 20, 2025](https://velazquez.house.gov/media-center/press-releases/velazquez-decision-not-seek-re-election-2026) that she would not seek reelection. The [119th Clerk profile](https://clerk.house.gov/members/V000081) and [vacancies](https://clerk.house.gov/Members/ViewVacancies) did not indicate early departure at review. The [NYC canvass](https://www.vote.nyc/sites/default/files/pdf/election_results/2026/20261103General%20Election/00001600007Crossover%20Representative%20in%20Congress%207th%20Congressional%20District%20Recap.pdf) reports 112,297 Democratic and 39,140 Working Families votes for Claire Valdez. The certified state CD 7 sheet totals 151,437. The [Clerk's December 17 transition directory](https://clerk.house.gov/member_info/UTTD-120.pdf) agrees across the 13 NYC House districts but marks itself unofficial. Therefore its details are linked provisionally. The House profile never reuses Valdez's Assembly contact information. Samantha Kattan won Assembly District 37.
+
+**Matching.** A person reference equals the district key only for a reviewed returning member, including spelling, diacritic and middle-name differences. Four members change offices. AD 34 moves to SD 13, AD 65 to SD 27, AD 37 to CD 7 and AD 69 to CD 12. These references share only names, portraits and dated age evidence where available. The other 19 changed seats use certified names. Changed profiles identify ballot lines as such, including additional BOE codes, without inferring party membership. Only the 134 same-seat incumbents retain dated office contacts. Coverage includes 125 emails, 83 phones and 134 personal office sites. For all other seats use chamber directory links until the new contact is verified.
+
+**Pictures.** Four new thumbnails are unchanged Wikimedia Commons downloads with individual credits and source links in the election register and profiles. Brad Lander uses CC BY 4.0, Diana Ayala uses CC BY 2.0, Brian Romero and Samantha Kattan use CC BY-SA 4.0. These are additional to the December images. Other new faces without adequate identity or reuse evidence use initials. Preserve the exact source credits and terms.
+
+**Geography.** The NYS workbook and DCP agree on the 106 state and federal district numbers intersecting NYC. Electoral county columns include a few portions with no indexed planting spaces. Bronx in SD 11 and New York in AD 37 show zero total ballots. Kings in AD 61 shows two. The Atlas labels boroughs with mapped records. Election totals cover whole districts, including outside NYC when applicable. Tree benchmarks remain fixed to NYC records and are completely independent of vote totals.
+
+### Recheck before publishing
+
+1. Download the [certified November 2026 workbook](https://elections.ny.gov/certified-november-3-2026-general-election-results) from the [NYS Board of Elections](https://elections.ny.gov/election-results). Verify locally with `python3 scripts/verify_results.py path/to/workbook.xlsx`. The verifier pins the reviewed SHA-256, selects NYC county columns, uses Total Votes by Candidate, cross-checks fusion lines and checks the structured register. A different digest requires review of corrections before updating the pin. Separately check the Council election index, special elections and vacancy notices.
+2. Recheck DCP district numbers and effective maps. On January 1 check the Assembly and Senate directories. On January 3 at noon Eastern or after seating, check the House Clerk, member sites and vacancy records. Recheck the Council for changes. Confirm oaths and office details before changing the election-only labels. No unattended updates occur.
+3. Keep the December record unchanged. For a new snapshot, review each match by district and person. Remove references to any replaced incumbent. When a result is pending or a vacancy occurs, do not reuse a stale result as serving. Pause the affected release and update its status and source before publication. All 106 results in this snapshot are resolved.
+4. Update dates, time boundaries in `src/term.ts`, coverage notes and tests together. Rebuild and run the full suite. Never commit the downloaded workbooks, raw research pages or unreviewed pictures.
+
+## December 2026 coverage
 
 | Office | People and websites | Office emails | Office phones | Portraits | Ages |
 |---|---:|---:|---:|---:|---:|
@@ -30,7 +61,7 @@ Council 4 uses initials. Council 50 uses the [NYC Mayor’s Office video](https:
 
 The December register includes 10 public-domain congressional portraits from [Images of Congress](https://github.com/unitedstates/images#public-domain). The House 11, 14 and 16 files omit creator contact metadata throughout this history. Original pixels and credit remain. Wikimedia Commons provides the remaining thumbnails, including pre-existing crops. Keep the file-specific license and attribution, including for adaptations. Assembly 41 credits the [underlying frame](https://commons.wikimedia.org/wiki/File:Adams_and_Yeger.png) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) and the crop under CC BY-SA 4.0. Assembly 46 retains CC BY-SA 4.0 for the Commons version of [the original MTA photograph](https://www.flickr.com/photos/mtaphotos/55367802932/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Updating the static register
+## Maintaining the original dated register
 
 1. Before any release and again at term changes, review the official rosters and vacancy notices against current effective maps. Resolve differences before labeling someone serving. Check updated DCP metadata first. When boundaries change, refresh the geographic joins and verify the new districts before assigning members. Do not transfer an old incumbent by district number alone.
 2. Key each entry in `data/offices.json` by manifest column (13–16) and district number. For serving entries review name, party, official site, public email or phone and optional age sources. For `vacant` or `unknown`, provide a `statusSource` URL and remove personal fields and obsolete contacts. Retain the district and its rank. Update the review date, ages, term labels and source notes together.

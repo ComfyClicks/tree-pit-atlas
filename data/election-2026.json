@@ -1,0 +1,938 @@
+{
+  "reviewed": "2026-12-22",
+  "election": "2026-11-03",
+  "source": "https://elections.ny.gov/certified-november-3-2026-general-election-results",
+  "council": {
+    "district": 3,
+    "winner": "Carl Wilson",
+    "votes": 46411,
+    "source": "https://vote.nyc/sites/default/files/pdf/election_results/2026/20261103General%20Election/00101800003New%20York%20Member%20of%20the%20City%20Council%203rd%20Council%20District%20Recap.pdf"
+  },
+  "districts": {
+    "14-23": {
+      "winner": "Pesach Osina",
+      "votes": 18695,
+      "lines": [
+        "DEM",
+        "CF"
+      ]
+    },
+    "14-24": {
+      "winner": "David I. Weprin",
+      "votes": 19949,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-24"
+    },
+    "14-25": {
+      "winner": "Nily D. Rozic",
+      "votes": 16231,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-25"
+    },
+    "14-26": {
+      "winner": "Edward C. Braunstein",
+      "votes": 22572,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-26"
+    },
+    "14-27": {
+      "winner": "Sam Berger",
+      "votes": 20616,
+      "lines": [
+        "DEM",
+        "CON"
+      ],
+      "person": "14-27"
+    },
+    "14-28": {
+      "winner": "Andrew D. Hevesi",
+      "votes": 27181,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-28"
+    },
+    "14-29": {
+      "winner": "Alicia L. Hyndman",
+      "votes": 30949,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-29"
+    },
+    "14-30": {
+      "winner": "Patrick Martinez",
+      "votes": 16044,
+      "lines": [
+        "DEM"
+      ]
+    },
+    "14-31": {
+      "winner": "Khaleel M. Anderson",
+      "votes": 20143,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-31"
+    },
+    "14-32": {
+      "winner": "Nathaniel Hezekiah III",
+      "votes": 24831,
+      "lines": [
+        "DEM"
+      ]
+    },
+    "14-33": {
+      "winner": "Clyde Vanel",
+      "votes": 29821,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-33"
+    },
+    "14-34": {
+      "winner": "Brian Romero",
+      "votes": 22379,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "photo": {
+        "file": "2027-14-34.png",
+        "author": "Sumanah",
+        "title": "20260318 Brian Romero 02 (cropped).png",
+        "url": "https://commons.wikimedia.org/wiki/File:20260318_Brian_Romero_02_(cropped).png",
+        "license": "CC BY-SA 4.0",
+        "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "14-35": {
+      "winner": "Larinda C. Hooks",
+      "votes": 15085,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-35"
+    },
+    "14-36": {
+      "winner": "Diana C. Moreno",
+      "votes": 33052,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-36"
+    },
+    "14-37": {
+      "winner": "Samantha Kattan",
+      "votes": 30197,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "photo": {
+        "file": "2027-14-37.png",
+        "author": "Sumanah",
+        "title": "Samantha Kattan 20260612.png",
+        "url": "https://commons.wikimedia.org/wiki/File:Samantha_Kattan_20260612.png",
+        "license": "CC BY-SA 4.0",
+        "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "14-38": {
+      "winner": "David Orkin",
+      "votes": 17275,
+      "lines": [
+        "DEM",
+        "WOR"
+      ]
+    },
+    "14-39": {
+      "winner": "Catalina Cruz",
+      "votes": 15755,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-39"
+    },
+    "14-40": {
+      "winner": "Ron Kim",
+      "votes": 12723,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-40"
+    },
+    "14-41": {
+      "winner": "Kalman Yeger",
+      "votes": 29589,
+      "lines": [
+        "DEM",
+        "REP",
+        "CON"
+      ],
+      "person": "14-41"
+    },
+    "14-42": {
+      "winner": "Rodneyse Bichotte",
+      "votes": 29634,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-42"
+    },
+    "14-43": {
+      "winner": "Brian-Christopher A. Cunningham",
+      "votes": 37242,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-43"
+    },
+    "14-44": {
+      "winner": "Robert C. Carroll",
+      "votes": 44519,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-44"
+    },
+    "14-45": {
+      "winner": "Joey Cohen-Saban",
+      "votes": 15018,
+      "lines": [
+        "DEM",
+        "FAS"
+      ]
+    },
+    "14-46": {
+      "winner": "Chris McCreight",
+      "votes": 17863,
+      "lines": [
+        "DEM",
+        "WOR",
+        "AS"
+      ]
+    },
+    "14-47": {
+      "winner": "William Colton",
+      "votes": 12448,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-47"
+    },
+    "14-48": {
+      "winner": "Simcha Eichenstein",
+      "votes": 22361,
+      "lines": [
+        "DEM",
+        "CON"
+      ],
+      "person": "14-48"
+    },
+    "14-49": {
+      "winner": "Joyce Xiaoqiong Xie",
+      "votes": 8241,
+      "lines": [
+        "DEM"
+      ]
+    },
+    "14-50": {
+      "winner": "Emily Gallagher",
+      "votes": 30559,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-50"
+    },
+    "14-51": {
+      "winner": "Marcela Mitaynes",
+      "votes": 20193,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-51"
+    },
+    "14-52": {
+      "winner": "Jo Anne Simon",
+      "votes": 54807,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-52"
+    },
+    "14-53": {
+      "winner": "Maritza Davila",
+      "votes": 29344,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-53"
+    },
+    "14-54": {
+      "winner": "Christian Celeste Tate",
+      "votes": 19600,
+      "lines": [
+        "DEM",
+        "WOR"
+      ]
+    },
+    "14-55": {
+      "winner": "Latrice M. Walker",
+      "votes": 23944,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-55"
+    },
+    "14-56": {
+      "winner": "Eon Huntley",
+      "votes": 35145,
+      "lines": [
+        "DEM",
+        "WOR"
+      ]
+    },
+    "14-57": {
+      "winner": "Phara Souffrant Forrest",
+      "votes": 45275,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-57"
+    },
+    "14-58": {
+      "winner": "Monique Chandler-Waterman",
+      "votes": 29074,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-58"
+    },
+    "14-59": {
+      "winner": "Jaime R. Williams",
+      "votes": 26643,
+      "lines": [
+        "DEM",
+        "CON"
+      ],
+      "person": "14-59"
+    },
+    "14-60": {
+      "winner": "Nikki Lucas",
+      "votes": 23254,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-60"
+    },
+    "14-61": {
+      "winner": "Charles D. Fall",
+      "votes": 23406,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-61"
+    },
+    "14-62": {
+      "winner": "Michael W. Reilly Jr",
+      "votes": 37377,
+      "lines": [
+        "REP",
+        "CON"
+      ],
+      "person": "14-62"
+    },
+    "14-63": {
+      "winner": "Sam T. Pirozzolo",
+      "votes": 18832,
+      "lines": [
+        "REP",
+        "CON"
+      ],
+      "person": "14-63"
+    },
+    "14-64": {
+      "winner": "Michael Tannousis",
+      "votes": 22604,
+      "lines": [
+        "REP",
+        "CON"
+      ],
+      "person": "14-64"
+    },
+    "14-65": {
+      "winner": "Illapa Sairitupac",
+      "votes": 23695,
+      "lines": [
+        "DEM"
+      ]
+    },
+    "14-66": {
+      "winner": "David Siffert",
+      "votes": 37556,
+      "lines": [
+        "DEM"
+      ]
+    },
+    "14-67": {
+      "winner": "Linda B. Rosenthal",
+      "votes": 45120,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-67"
+    },
+    "14-68": {
+      "winner": "Diana I. Ayala",
+      "votes": 29704,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "photo": {
+        "file": "2027-14-68.jpg",
+        "author": "Bronx Dems",
+        "title": "Diana Ayala, 2021.jpg",
+        "url": "https://commons.wikimedia.org/wiki/File:Diana_Ayala,_2021.jpg",
+        "license": "CC BY 2.0",
+        "terms": "https://creativecommons.org/licenses/by/2.0"
+      }
+    },
+    "14-69": {
+      "winner": "Eli Northrup",
+      "votes": 44707,
+      "lines": [
+        "DEM",
+        "WOR"
+      ]
+    },
+    "14-70": {
+      "winner": "Jordan J.G. Wright",
+      "votes": 35064,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-70"
+    },
+    "14-71": {
+      "winner": "Al Taylor",
+      "votes": 34304,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-71"
+    },
+    "14-72": {
+      "winner": "Manny De Los Santos",
+      "votes": 25673,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-72"
+    },
+    "14-73": {
+      "winner": "Vanessa Aronson",
+      "votes": 38547,
+      "lines": [
+        "DEM",
+        "WOR"
+      ]
+    },
+    "14-74": {
+      "winner": "Keith Powers",
+      "votes": 34352,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-74"
+    },
+    "14-75": {
+      "winner": "Tony Simone",
+      "votes": 34211,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-75"
+    },
+    "14-76": {
+      "winner": "Rebecca A. Seawright",
+      "votes": 40013,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-76"
+    },
+    "14-77": {
+      "winner": "Landon C. Dais",
+      "votes": 16288,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-77"
+    },
+    "14-78": {
+      "winner": "George A. Alvarez",
+      "votes": 15381,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-78"
+    },
+    "14-79": {
+      "winner": "Chantel Jackson",
+      "votes": 16876,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-79"
+    },
+    "14-80": {
+      "winner": "John Zaccaro Jr",
+      "votes": 18295,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-80"
+    },
+    "14-81": {
+      "winner": "Jeffrey Dinowitz",
+      "votes": 26913,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-81"
+    },
+    "14-82": {
+      "winner": "Michael R. Benedetto",
+      "votes": 24259,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-82"
+    },
+    "14-83": {
+      "winner": "Carl E. Heastie",
+      "votes": 24440,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-83"
+    },
+    "14-84": {
+      "winner": "Amanda N. Septimo",
+      "votes": 17580,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-84"
+    },
+    "14-85": {
+      "winner": "Emerita Torres",
+      "votes": 17622,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-85"
+    },
+    "14-86": {
+      "winner": "Yudelka Tapia",
+      "votes": 13793,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-86"
+    },
+    "14-87": {
+      "winner": "Karines Reyes",
+      "votes": 19090,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-87"
+    },
+    "15-10": {
+      "winner": "James Sanders Jr",
+      "votes": 56200,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-10"
+    },
+    "15-11": {
+      "winner": "Toby Ann Stavisky",
+      "votes": 51156,
+      "lines": [
+        "DEM"
+      ],
+      "person": "15-11"
+    },
+    "15-12": {
+      "winner": "Aber Kawas",
+      "votes": 49489,
+      "lines": [
+        "DEM"
+      ],
+      "person": "15-12"
+    },
+    "15-13": {
+      "winner": "Jessica Gonzalez-Rojas",
+      "votes": 36583,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-34"
+    },
+    "15-14": {
+      "winner": "Leroy G. Comrie Jr",
+      "votes": 72186,
+      "lines": [
+        "DEM"
+      ],
+      "person": "15-14"
+    },
+    "15-15": {
+      "winner": "Joseph P. Addabbo Jr",
+      "votes": 43243,
+      "lines": [
+        "DEM"
+      ],
+      "person": "15-15"
+    },
+    "15-16": {
+      "winner": "John C. Liu",
+      "votes": 39717,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-16"
+    },
+    "15-17": {
+      "winner": "Larry He",
+      "votes": 24312,
+      "lines": [
+        "DEM"
+      ]
+    },
+    "15-18": {
+      "winner": "Julia Salazar",
+      "votes": 62112,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-18"
+    },
+    "15-19": {
+      "winner": "Roxanne J. Persaud",
+      "votes": 58861,
+      "lines": [
+        "DEM"
+      ],
+      "person": "15-19"
+    },
+    "15-20": {
+      "winner": "Zellnor Y. Myrie",
+      "votes": 98540,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-20"
+    },
+    "15-21": {
+      "winner": "Kevin S. Parker",
+      "votes": 69125,
+      "lines": [
+        "DEM"
+      ],
+      "person": "15-21"
+    },
+    "15-22": {
+      "winner": "Sam Sutton",
+      "votes": 39643,
+      "lines": [
+        "DEM"
+      ],
+      "person": "15-22"
+    },
+    "15-23": {
+      "winner": "Jessica Scarcella-Spanton",
+      "votes": 41605,
+      "lines": [
+        "DEM",
+        "AS"
+      ],
+      "person": "15-23"
+    },
+    "15-24": {
+      "winner": "Andrew J. Lanza",
+      "votes": 69837,
+      "lines": [
+        "REP",
+        "CON"
+      ],
+      "person": "15-24"
+    },
+    "15-25": {
+      "winner": "Jabari Brisport",
+      "votes": 83198,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-25"
+    },
+    "15-26": {
+      "winner": "Andrew S. Gounardes",
+      "votes": 83909,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-26"
+    },
+    "15-27": {
+      "winner": "Grace Lee",
+      "votes": 71099,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-65"
+    },
+    "15-28": {
+      "winner": "Liz Krueger",
+      "votes": 78795,
+      "lines": [
+        "DEM"
+      ],
+      "person": "15-28"
+    },
+    "15-29": {
+      "winner": "Jose M. Serrano",
+      "votes": 56702,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-29"
+    },
+    "15-30": {
+      "winner": "Cordell Cleare",
+      "votes": 79705,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-30"
+    },
+    "15-31": {
+      "winner": "Robert Jackson",
+      "votes": 60516,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-31"
+    },
+    "15-32": {
+      "winner": "Luis R. Sepulveda",
+      "votes": 37237,
+      "lines": [
+        "DEM"
+      ],
+      "person": "15-32"
+    },
+    "15-33": {
+      "winner": "J. Gustavo Rivera",
+      "votes": 46724,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-33"
+    },
+    "15-34": {
+      "winner": "Nathalia Fernandez",
+      "votes": 50477,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-34"
+    },
+    "15-36": {
+      "winner": "Jamaal T. Bailey",
+      "votes": 63003,
+      "lines": [
+        "DEM"
+      ],
+      "person": "15-36"
+    },
+    "15-47": {
+      "winner": "Erik D. Bottcher",
+      "votes": 97931,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-47"
+    },
+    "15-59": {
+      "winner": "Kristen Gonzalez",
+      "votes": 88015,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "15-59"
+    },
+    "16-3": {
+      "winner": "Thomas R. Suozzi",
+      "votes": 153868,
+      "lines": [
+        "DEM"
+      ],
+      "person": "16-3"
+    },
+    "16-5": {
+      "winner": "Gregory W. Meeks",
+      "votes": 135446,
+      "lines": [
+        "DEM"
+      ],
+      "person": "16-5"
+    },
+    "16-6": {
+      "winner": "Grace Meng",
+      "votes": 98200,
+      "lines": [
+        "DEM"
+      ],
+      "person": "16-6"
+    },
+    "16-7": {
+      "winner": "Claire Valdez",
+      "votes": 151437,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "14-37"
+    },
+    "16-8": {
+      "winner": "Hakeem S. Jeffries",
+      "votes": 135688,
+      "lines": [
+        "DEM"
+      ],
+      "person": "16-8"
+    },
+    "16-9": {
+      "winner": "Yvette D. Clarke",
+      "votes": 154498,
+      "lines": [
+        "DEM"
+      ],
+      "person": "16-9"
+    },
+    "16-10": {
+      "winner": "Brad Lander",
+      "votes": 180857,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "photo": {
+        "file": "2027-16-10.jpg",
+        "author": "Tessa Bury",
+        "title": "Brad Lander.jpg",
+        "url": "https://commons.wikimedia.org/wiki/File:Brad_Lander.jpg",
+        "license": "CC BY 4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0"
+      }
+    },
+    "16-11": {
+      "winner": "Nicole Malliotakis",
+      "votes": 104400,
+      "lines": [
+        "REP",
+        "CON"
+      ],
+      "person": "16-11"
+    },
+    "16-12": {
+      "winner": "Micah C. Lasher",
+      "votes": 209715,
+      "lines": [
+        "DEM"
+      ],
+      "person": "14-69"
+    },
+    "16-13": {
+      "winner": "Darializa Avila Chevalier",
+      "votes": 148428,
+      "lines": [
+        "DEM",
+        "WOR"
+      ]
+    },
+    "16-14": {
+      "winner": "Alexandria Ocasio-Cortez",
+      "votes": 112318,
+      "lines": [
+        "DEM",
+        "WOR"
+      ],
+      "person": "16-14"
+    },
+    "16-15": {
+      "winner": "Ritchie Torres",
+      "votes": 98462,
+      "lines": [
+        "DEM"
+      ],
+      "person": "16-15"
+    },
+    "16-16": {
+      "winner": "George S. Latimer",
+      "votes": 176568,
+      "lines": [
+        "DEM"
+      ],
+      "person": "16-16"
+    }
+  }
+}

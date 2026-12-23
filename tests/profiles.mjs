@@ -62,8 +62,8 @@ try {
     );
     if (name)
       await p.screenshot({
-        fullPage: name === "Mobile-Profile",
-        path: "evidence/Atlas-v6-" + name + ".png",
+        fullPage: name === "Mobile-Profile" || name === "Mobile-NY7",
+        path: "evidence/Atlas-v7-" + name + ".png",
       });
     await p.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
     const issues = await p.evaluate(async () =>
@@ -121,6 +121,8 @@ try {
   await $("#person").fill("nonsensezz");
   assert.equal(await $("#matches").textContent(), "No matching districts");
   await $("#clear").press("Enter");
+  await p.clock.setFixedTime(new Date("2026-12-22T20:00:00Z"));
+  await p.goto(base + "representatives/");
   await $("#person").fill("Velazquez");
   assert.equal(await $('a[href="./house-7/"]:visible').count(), 1);
   await $("#clear").click();
@@ -170,6 +172,100 @@ try {
   assert.equal(await $("#fixed").getAttribute("aria-pressed"), "true");
   assert.equal(await $("#count strong").textContent(), "5,440");
   await profile.close();
+  // Local clock drives automatic term selection. Pinned previews survive navigation.
+  const home = base + "representatives/";
+  // A page left open through the transition switches without a reload.
+  const openPage = await browser.newPage();
+  await openPage.clock.install({ time: new Date("2027-01-03T16:59:00Z") });
+  await openPage.goto(home + "house-7/");
+  assert.match(await openPage.locator("h1:visible").innerText(), /Velázquez/);
+  await openPage.clock.fastForward(61000);
+  assert.equal(
+    await openPage.locator("h1:visible").innerText(),
+    "Claire Valdez",
+  );
+  await openPage.close();
+  const h7 = home + "house-7/";
+  const houseName = () => $(".identity:visible h1").innerText();
+  for (const [instant, assembly, house] of [
+    ["2027-01-01T04:59:59.999Z", "Claire Valdez", "Nydia M. Velázquez"],
+    ["2027-01-01T05:00:00.000Z", "Samantha Kattan", "Nydia M. Velázquez"],
+    ["2027-01-03T16:59:59.999Z", "Samantha Kattan", "Nydia M. Velázquez"],
+    ["2027-01-03T17:00:00.000Z", "Samantha Kattan", "Claire Valdez"],
+  ]) {
+    await p.clock.setFixedTime(new Date(instant));
+    await p.goto(home);
+    const names = await $(".member:visible strong").allTextContents();
+    assert.equal(new Set(names).size, 157);
+    for (const [slug, name] of [
+      ["assembly-37", assembly],
+      ["house-7", house],
+      ["council-3", "Carl Wilson"],
+    ]) {
+      assert.equal(
+        await $('a[href="./' + slug + '/"] .member:visible strong').innerText(),
+        name,
+      );
+    }
+    await p.goto(h7);
+    assert.equal(await houseName(), house);
+  }
+  await $('input[name=year][value="2026"]').check();
+  assert.equal(await houseName(), "Nydia M. Velázquez");
+  await p.clock.setFixedTime(new Date("2026-12-22T20:00:00Z"));
+  await p.goto(home + "?office=house");
+  await $(".termPicker input:checked").press("ArrowRight");
+  await $(".termPicker input:checked").press("ArrowRight");
+  assert.equal(await $(".termPicker input:checked").inputValue(), "2027");
+  await inspect("House-2027");
+  assert.ok(
+    await $(".member:visible").evaluateAll((nodes) =>
+      nodes.every((node) => getComputedStyle(node).textAlign === "left"),
+    ),
+  );
+  await $("#person").fill("Valdez");
+  assert.equal(await $("li:visible").count(), 1);
+  await $("li:visible a").press("Enter");
+  await p.waitForURL(h7 + "?year=2027");
+  assert.equal(await houseName(), "Claire Valdez");
+  assert.match(await $("#termStatus").innerText(), /Incoming/);
+  assert.equal(
+    await $(
+      ".identity:visible a[href^='mailto:'], .identity:visible a[href^='tel:']",
+    ).count(),
+    0,
+  );
+  assert.equal(await $(".figures strong").first().innerText(), "11,096");
+  await inspect("NY7-2027");
+  await $('input[name=year][value="2026"]').check();
+  assert.equal(await houseName(), "Nydia M. Velázquez");
+  assert.equal(await $(".figures strong").first().innerText(), "11,096");
+  await inspect("NY7-2026");
+  await $('input[name=year][value="2027"]').check();
+  await $(".primary").click();
+  await $("#districtPage a").waitFor();
+  assert.equal(
+    await $("#districtPage a").getAttribute("href"),
+    "./representatives/house-7/?year=2027",
+  );
+  assert.equal(
+    await $("#directory").getAttribute("href"),
+    "./representatives/?year=2027",
+  );
+  for (const width of [390, 320]) {
+    await p.setViewportSize({ width, height: 844 });
+    await p.goto(h7 + "?year=2027");
+    await inspect(width === 390 ? "Mobile-NY7" : "");
+    await $("details summary").press("Enter");
+    await inspect();
+    await p.goto(home + "?year=2027&office=assembly");
+    await inspect(width === 390 ? "Mobile-2027" : "");
+    await $("#person").fill("37");
+    await $("li:visible a").press("Enter");
+    await p.waitForURL(home + "assembly-37/?year=2027");
+    assert.equal(await houseName(), "Samantha Kattan");
+    await inspect();
+  }
   console.log(
     "Profile checks",
     scans,

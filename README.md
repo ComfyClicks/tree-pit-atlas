@@ -1,4 +1,4 @@
-# Tree Pit Atlas · NYC · v6
+# Tree Pit Atlas · NYC · v7
 
 Compare public NYC planting-space, tree, inspection and work-order records. Choose **Neighborhoods → UWS** and use **Filters** to look for open planting orders or conflicting records. Spaces, Density, Heatmap, 3D columns, In view, the sidebar count and the sidebar CSV use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
 
@@ -22,7 +22,9 @@ Choose **Representatives** or use a district link in Compare or below the distri
 
 Every profile has a shareable static URL such as `/representatives/council-50/`. Profile figures always use the full NYC portion and fixed inventory, independent of the map window and filters. The district map link starts a new default selection. Counts vary with district size, coverage and geography. NYC Parks manages street trees. The comparisons do not establish responsibility for conditions.
 
-See [office sources, portrait credits and rollover checks](OFFICES.md). Recheck the 22 December 2026 register before publication, particularly in January 2027.
+**Auto**, **Dec 2026** and **2027** select the roster. Try `/representatives/house-7/?year=2027` for Claire Valdez. Pinning a year follows internal links back to the map. Auto switches state results at midnight Eastern January 1, 2027 and House results at noon Eastern January 3. The December 22 review remains visible for the Council. The 2027 option uses certified results and cannot confirm swearing-in or later changes.
+
+Check [office sources, portrait terms and January verification steps](OFFICES.md) before publication. The new term uses the same planting-space inventory and ranks. No new packages or online roster lookups are needed.
 
 ## Run the ready-made ZIP
 

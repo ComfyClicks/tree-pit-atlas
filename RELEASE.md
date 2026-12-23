@@ -1,32 +1,30 @@
-# Tree Pit Atlas v6 · Representatives
+# Tree Pit Atlas v7 · 2027 legislative transition
 
-Open **Representatives** from the map or a district row in Compare. Search, select a legislative level or open any ranked entry. Each profile has a shareable URL, office contacts, a district map, borough and NYC comparisons, inventory details and sources. Browsing profiles requires no map engine or external data service.
+On the map choose **Representatives** and select **2027**. Search for Claire Valdez or open `/representatives/house-7/?year=2027`. **Dec 2026** shows the outgoing roster. **Auto** follows the New York term dates, including on a page left open across the transition. A pinned year follows links through the rankings, profile and map.
 
-## What the ranks mean
+## NY-7 and the new terms
 
-Each office ranks its own districts by the number of mapped NYC street planting-space records marked Empty on 22 October 2026. Equal counts share rank and skip subsequent positions. Sorting by share, inventory, name or number and filtering results preserve count ranks. The fixed city benchmark is 135,993 Empty of 908,339 Empty plus Populated records (14.97%). One Populated record falls outside each district layer. Cross-borough references use district inventory weights. Locations can be approximate. District size, coverage and street inventory differ. Counts cannot establish physical vacancy, planting suitability, plans or responsibility for forestry.
+The [NYS Board of Elections](https://elections.ny.gov/election-results) certified **Claire Valdez** with 151,437 votes in NY-7. [Nydia Velázquez](https://velazquez.house.gov/media-center/press-releases/velazquez-decision-not-seek-re-election-2026) declined reelection. The [House Clerk](https://clerk.house.gov/members/V000081) still listed her in the 119th Congress at review on December 22, 2026. Automatic selection changes to the 120th Congress on **January 3, 2027 at noon Eastern**. State Assembly and Senate terms begin **January 1 at midnight Eastern**. Samantha Kattan succeeds Valdez in the Assembly District 37 results.
 
-| Legislative level | Districts | Highest count in NYC | Recorded empty |
-|---|---:|---:|---:|
-| City Council | 51 | District 27 | 7,525 |
-| State Assembly | 65 | District 33 | 7,011 |
-| State Senate | 28 | District 24 | 11,598 |
-| U.S. House | 13 | District 5 | 23,307 |
+| Layer | NYC districts | Changed seats |
+|---|---:|---:|
+| City Council | 51 | 0 |
+| State Assembly | 65 | 16 |
+| State Senate | 28 | 3 |
+| U.S. House | 13 | 4 |
 
-Council District 6 ranks 50th with 806 of 8,216 (9.81%). District 50 ranks third with 5,440 of 44,007 (12.36%). Brooklyn contributes 214 of 1,640 and Staten Island contributes 5,226 of 42,367.
+The 106 state and House winners match the [certified workbook](https://elections.ny.gov/certified-november-3-2026-general-election-results), including combined ballot lines and counties outside NYC. The Council continues through 2029. Its sole November contest returned Carl Wilson in District 3. No result in scope was unresolved at review. The register records election outcomes. Recheck oaths, vacancies, contact information and boundaries with each chamber at transition and before publishing.
 
-## Coverage and reuse
+All 157 profiles remain searchable. The 2027 snapshot includes 134 portraits and 59 dated ages. The four new photographs carry individual Commons attribution and CC BY or BY-SA terms. Four people changing offices retain only verified biographical details. The 134 same-seat incumbents retain their December office information, including 125 emails and 83 phones. Changed seats link to official directories until individual contacts can be confirmed. The House's transition listing is explicitly provisional. No officials were contacted.
 
-As of 22 December 2026 in New York, all 157 districts had a listed serving member, party, official site and public contact. There are 144 office emails and 106 phones. All official site URLs matched the relevant directory. We did not test delivery, contact an office or individually crawl every target. The [register notes](OFFICES.md) document source dates, geographic checks and refresh steps. Recheck before release, especially at the state and federal transitions on 1 and 3 January 2027. No automatic refresh runs.
+District ranks, street inventory and source data are unchanged. NY-7 remains fifth of 13 with 11,096 recorded-empty NYC street spaces out of 70,084 (15.83%). The figures describe October 22, 2026 records. They cannot establish current vacancy or personal responsibility.
 
-There are 76 ages supported by matching full dates across two public compilations. The other 81, including all Council ages, are unavailable. No birth dates are stored. We checked 149 unchanged image files against their sources and reviewed the thumbnail sheet. The 136 Commons images carry individual credits and terms, and 13 federal images use the United States Project's public-domain collection. Eight entries use initials. Preserve credit links and per-file licenses. No project-wide license is added.
+## Technical verification
 
-## Verification
+* Node 26.15.1, TypeScript 7.1.2 and Vite 8.4.5. One direct runtime package and five development packages. No manifest, lockfile, service or workflow changes.
+* Checked every result against the workbook and all profile pages against the original benchmark. Eight Python tests, type checks, five map modes, CSV, browser navigation, keyboard and time-boundary tests passed. Chromium reported no automated violations in 23 map and 30 profile/directory axe scans. The tests included a page open through the House switch and 320 px phone layouts.
+* Five fresh Chromium contexts on loopback yielded median load events of 149 ms for the directory and 36 ms for Council 50. Lazy portraits, actual network latency and production hosting are outside these measurements.
+* 602 static files, 32,635,578 bytes, up from 597 files and 31,998,873 bytes. The largest asset remains 1,171,640 bytes. The term script is 3,274 bytes. All are within Pages Free limits.
+* No live deployment, remote push, physical-device, assistive-technology or new live-basemap test. The browser suite deliberately blocked external tiles. Office contacts were not tested by sending messages or calling. The device clock must be accurate for Auto. Without scripts the dated December snapshot is visible.
 
-* Node 26.15.1, TypeScript 7.1.2, Vite 8.4.5. No new dependencies or changes to the lockfile. One runtime and five development packages. The browser loads a 2,416-byte script for directory controls and no script for an individual profile.
-* Eight Python tests, TypeScript and JavaScript checks, rank and benchmark parity for all 157 profiles, all five map views, CSV, keyboard, geographic filters and offline fallback passed. Chromium with SwiftShader reported no violations in 23 map and 19 directory/profile axe scans of WCAG 2 A/AA and 2.1 AA rules. Automated checks exclude real assistive-technology and physical-device testing.
-* Five fresh desktop Chromium contexts on local HTTP gave median load events of 103 ms for the directory and 41 ms for Council 50. This excludes later lazy portraits, internet transfer and production conditions. No public host or live basemap was tested for this release.
-* Static output increased from 287 files and 26,373,034 bytes to 597 files and 31,998,873 bytes. Portraits account for 4,690,308 bytes. Largest asset remains 1,171,640 bytes, under the Pages Free limits of 25 MiB per file and 20,000 files.
-* Review of additions found only official office contact fields, published credits and public facts. No project credentials, private email or path, GPS tags, workflow, generated report logs or raw research files were included. This is a technical review, with no guarantee of future source accuracy or third-party rights.
-
-To use the static ZIP, extract it and run `python3 -m http.server 4173 --bind 127.0.0.1` from its root. Open http://127.0.0.1:4173/ and select **Representatives**. The source ZIP includes README.md, OFFICES.md and TESTING.md.
+To open locally, extract the static ZIP and run `python3 -m http.server 4173 --bind 127.0.0.1` from the extracted root. Visit http://127.0.0.1:4173/. The source includes OFFICES.md with provenance, photo terms and January recheck steps.

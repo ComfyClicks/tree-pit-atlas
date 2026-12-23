@@ -28,7 +28,7 @@ type Photo = {
   terms?: string;
 };
 type Person = {
-  status: "serving" | "vacant" | "unknown";
+  status: "elected" | "serving" | "vacant" | "unknown";
   name?: string;
   party?: string;
   email?: string;
@@ -47,6 +47,82 @@ const {
 }: { verified: string; offices: Record<string, Person> } = JSON.parse(
   read("data/offices.json", "utf8"),
 );
+type Result = {
+  winner: string;
+  votes: number;
+  lines: string[];
+  person?: string;
+  photo?: Photo;
+};
+const election: {
+  source: string;
+  reviewed: string;
+  districts: Record<string, Result>;
+  council: { district: number; winner: string; source: string; votes: number };
+} = JSON.parse(read("data/election-2026.json", "utf8"));
+const ballot: Record<string, string> = {
+  DEM: "Democratic",
+  REP: "Republican",
+  WOR: "Working Families",
+  CON: "Conservative",
+};
+const transition = "https://clerk.house.gov/member_info/UTTD-120.pdf";
+const retire =
+  "https://velazquez.house.gov/media-center/press-releases/velazquez-decision-not-seek-re-election-2026";
+const picker = `<div class="termPicker" role="radiogroup" aria-label="Representative roster" hidden>
+${[
+  ["", "Auto"],
+  ["2026", "Dec 2026"],
+  ["2027", "2027"],
+]
+  .map(
+    ([value, label]) =>
+      `<label><input type="radio" name="year" value="${value}"><span>${label}</span></label>`,
+  )
+  .join("")}</div>`;
+const statusLine =
+  '<div id="termStatus" role="status">Dec 22, 2026 roster · enable JavaScript for term switching</div>';
+const incoming: Record<string, Person> = {};
+for (const [key, p] of Object.entries(people)) {
+  if (key.startsWith("13-")) {
+    incoming[key] = p;
+    continue;
+  }
+  const result = election.districts[key];
+  assert(result?.winner && result.votes > 0 && result.lines.length, key);
+  const bio = result.person ? people[result.person] : undefined;
+  if (result.person) assert(bio?.name, key);
+  // Office contacts only survive a verified return to the very same seat.
+  if (result.person === key) {
+    incoming[key] = p;
+    continue;
+  }
+  if (result.photo)
+    assert(
+      result.photo.file.startsWith("2027-" + key + ".") &&
+        result.photo.terms?.startsWith("https://creativecommons.org/") &&
+        result.photo.author &&
+        result.photo.url.startsWith("https://commons.wikimedia.org/"),
+      key,
+    );
+  incoming[key] = {
+    name: bio?.name ?? result.winner,
+    status: "elected",
+    party: result.lines.map((line) => ballot[line] ?? line).join(" / "),
+    photo: bio?.photo ?? result.photo,
+    age: bio?.age,
+    wikidata: bio?.wikidata,
+  };
+}
+assert.equal(election.reviewed, verified);
+assert.equal(Object.keys(election.districts).length, 106);
+assert.equal(
+  people["13-" + election.council.district].name,
+  election.council.winner,
+);
+assert.equal(new Set(Object.values(incoming).map((p) => p.name)).size, 157);
+const nextCoverage = (k: keyof Person) =>
+  Object.values(incoming).filter((p) => p[k] != null).length;
 const meta: {
   layers: DistrictLayer[];
   sources: Record<string, { updated: string; version: string }>;
@@ -117,6 +193,7 @@ function shell(title: string, body: string, profile = false) {
  <body><header><nav aria-label="Atlas"><a class="brand" href="${root}"><img src="${root}tree.svg" alt="" width="34" height="34">Tree Pit Atlas</a><a href="${root}">Explore map →</a></nav></header>
  <main class="${profile ? "detail" : "rankings"}">${body}</main>
  <footer>Independent project · ${link("https://data.cityofnewyork.us/d/82zj-84is", "NYC Open Data")} · ${link((profile ? "../" : "") + "#method", "Sources & method")}</footer>
+ <script type="module" src="${profile ? "../" : ""}term.js"></script>
  ${profile ? "" : '<script type="module" src="directory.js"></script>'}</body></html>`;
 }
 type Polygon = number[][][];
@@ -149,6 +226,10 @@ write(
   out + "directory.js",
   (await transformWithOxc(read("src/directory.ts", "utf8"), "src/directory.ts"))
     .code,
+);
+write(
+  out + "term.js",
+  (await transformWithOxc(read("src/term.ts", "utf8"), "src/term.ts")).code,
 );
 const boroughs = JSON.parse(read("public/data/boroughs.json", "utf8"));
 write(
@@ -223,39 +304,80 @@ for (const layer of meta.layers) {
       );
       const display = esc(name(p)),
         boroughs = layer.areas[r.id].map((n) => meta.boros[n]).join(" + ");
-      const contact = [
-        p.email && link("mailto:" + p.email, p.email),
-        p.phone && link("tel:+1" + p.phone.replaceAll("-", ""), p.phone),
-        p.site && link(p.site, "Official website →"),
-      ]
-        .filter(Boolean)
-        .join("");
-      const image = p.photo;
-      const credits = image
-        ? `<p>Portrait · ${esc(image.author)} · ${link(image.url, image.title)} · ${image.terms ? link(image.terms, image.license) : esc(image.license)}.${portraitSource(image.file)}</p>`
-        : "";
-      const cv = p.bioguide
-        ? link(
-            "https://bioguide.congress.gov/search/bio/" + p.bioguide,
-            "Congressional biography",
-          )
-        : col === 15 && p.site
-          ? link(p.site + "/contact", "Office contacts")
+      const result = election.districts[key];
+      const turnover = incoming[key] !== p;
+      const isCD3 = col === 13 && r.id === election.council.district;
+      function biography(person: Person, next: boolean) {
+        const p = person;
+        const display = esc(name(p));
+        const attrs =
+          col === 13
+            ? ""
+            : next
+              ? 'data-cycle="2027" hidden'
+              : 'data-cycle="2026"';
+        const term = next
+          ? col === 16
+            ? "120th Congress"
+            : "2027–28 Legislature"
+          : office.term;
+        const transfer = turnover
+          ? next
+            ? "Dec 2026 · " + esc(name(people[key]))
+            : "Elected for 2027 · " + esc(name(incoming[key]))
           : "";
-      const age =
-        p.age != null
-          ? `<p>Age at review · ${p.age}. ${link(p.bioguide ? "https://unitedstates.github.io/congress-legislators/legislators-current.json" : "https://data.openstates.org/people/current/ny.csv", p.bioguide ? "Congress Legislators" : "Open States")} and ${link("https://www.wikidata.org/wiki/" + p.wikidata + "#P569", "Wikidata")}.</p>`
+        const directory =
+          link(office.source, "Office directory →") +
+          (col === 16 ? link(transition, "Provisional House directory →") : "");
+        const proof = result
+          ? `<p>${link(election.source, "Certified NY results (XLSX)")} · Nov 3, 2026 · ${["AD", "SD", "CD"][col - 14]} ${r.id} · ${esc(result.winner)} · ${fmt(result.votes)} votes districtwide (${result.lines.join(" + ")}). ${col === 16 ? link(transition, "House transition directory") : ""}</p>`
+          : isCD3
+            ? `<p>${link(election.council.source, "NYC election return")} · Nov 3, 2026 · Carl Wilson · ${fmt(election.council.votes)} votes.</p>`
+            : "";
+        const contact = [
+          p.email && link("mailto:" + p.email, p.email),
+          p.phone && link("tel:+1" + p.phone.replaceAll("-", ""), p.phone),
+          p.site && link(p.site, "Official website →"),
+        ]
+          .filter(Boolean)
+          .join("");
+        const image = p.photo;
+        const credits = image
+          ? `<p>Portrait · ${esc(image.author)} · ${link(image.url, image.title)} · ${image.terms ? link(image.terms, image.license) : esc(image.license)}.${portraitSource(image.file)}</p>`
           : "";
+        const cv = p.bioguide
+          ? link(
+              "https://bioguide.congress.gov/search/bio/" + p.bioguide,
+              "Congressional biography",
+            )
+          : col === 15 && p.site
+            ? link(p.site + "/contact", "Office contacts")
+            : "";
+        const age =
+          p.age != null
+            ? `<p>Age at review · ${p.age}. ${link(p.bioguide ? "https://unitedstates.github.io/congress-legislators/legislators-current.json" : "https://data.openstates.org/people/current/ny.csv", p.bioguide ? "Congress Legislators" : "Open States")} and ${link("https://www.wikidata.org/wiki/" + p.wikidata + "#P569", "Wikidata")}.</p>`
+            : "";
+
+        const identity = `<section class="identity" ${attrs}>${photo(p, "../../")}<div><div class="kicker">${label} · District ${r.id}</div>
+          <h1>${display}</h1><p>${p.status === "elected" ? "Ballot lines · " : ""}${esc(p.party || "Party unavailable")} <span>·</span> Age ${p.age ?? "unavailable"}${next && p.age ? " (Dec 2026)" : ""} <span>·</span> ${term}</p>
+          ${transfer ? '<p class="transition">' + transfer + "</p>" : ""}
+          ${p.status === "elected" ? '<p class="transition">New office contacts unverified</p>' : ""}
+          <div class="contact">${contact || directory}</div></div></section>`;
+        const details = `<div ${attrs}><p>${link(office.source, label + " directory")} · Reviewed ${dateLabel} ${cv ? "· " + cv : ""} ${p.statusSource ? link(p.statusSource, "Seat status") : ""}${col === 14 && p.status !== "elected" ? " · " + link("https://data.openstates.org/people/current/ny.csv", "Party source") : ""}</p>${age}${credits}${proof}${key === "16-7" ? "<p>" + link(retire, "Velázquez’s decision not to seek reelection") + " · " + link("https://clerk.house.gov/members/V000081", "119th Congress record") + "</p>" : ""}
+        <p>Age and retained office contacts reflect ${dateLabel}. Election results do not confirm swearing-in or later vacancies.</p></div>`;
+        const member = `<span class="member" ${turnover ? attrs : ""}>${photo(p, "../", true)}<span><strong>${display}</strong><small>District ${r.id} · ${boroughs}</small></span></span>`;
+        return { identity, details, member };
+      }
+      const current = biography(p, false),
+        future = col !== 13 ? biography(incoming[key], true) : null;
       const bar = (title: string, value: number | null) =>
         `<div class="bar"><span>${title}</span><div><i style="width:${value ?? 0}%"></i></div><b>${percent(value)}</b></div>`;
       const path = paths(outlines[r.id]);
       assert(path);
       const portions = meta.benchmarks[col - 11][r.id] ?? [];
       const areaName = label + " " + r.id;
-      const profile = `<div class="line"><a href="../?office=${office.slug}">← ${label} rankings</a><span>As of ${dateLabel}</span></div>
-  <section class="identity">${photo(p, "../../")}<div><div class="kicker">${label} · District ${r.id}</div>
-   <h1>${display}</h1><p>${esc(p.party || "Party unavailable")} <span>·</span> Age ${p.age ?? "unavailable"} <span>·</span> ${office.term}</p>
-   <div class="contact">${contact || link(office.source, "Office directory")}</div></div></section>
+      const profile = `<div data-profile="${office.slug}" data-area="${areaName}"><div class="line"><a href="../?office=${office.slug}">← ${label} rankings</a>${picker}</div>${statusLine}
+  ${current.identity}${future?.identity ?? ""}
   <section class="snapshot"><div class="stats"><div class="kicker">NYC portion · ${planDate}</div><h2>${areaName}</h2>
    <p>${boroughs}</p><div class="figures"><div><strong>${fmt(r.empty)}</strong>Recorded empty</div><div><strong>${fmt(r.total)}</strong>Street inventory</div><div><strong>#${r.rank}<small> / ${rows.length}</small></strong>Count rank</div></div>
    <h3>Recorded-empty share</h3>${bar("District", r.rate)}${bar(r.boroughs.length > 1 ? "Borough blend" : "Borough", r.reference)}${bar("NYC", city.rate)}
@@ -267,21 +389,21 @@ for (const layer of meta.layers) {
    <p>Rank by recorded-empty count within ${label}. Street records marked Empty ÷ (Empty + Populated). ${fmt(r.emptyApprox)} Empty and ${fmt(r.approx)} inventory records use approximate locations.</p>
    ${portions.map((part) => `<p>${meta.boros[part[0]]} · ${fmt(part[1])} of ${fmt(part[2])} (${percent(totals([part]).rate)})</p>`).join("")}
    <p>${link(sourceUrl, "DCP " + boundary.version)} · ${boundary.updated} · ${office.plan}. NYC portions only.</p>
-   <p>${link(office.source, label + " directory")} · ${dateLabel} ${cv ? "· " + cv : ""} ${p.statusSource ? link(p.statusSource, "Seat status") : ""}${col === 14 ? " · " + link("https://data.openstates.org/people/current/ny.csv", "Party source") : ""}</p>${age}${credits}</details>`;
+   ${current.details}${future?.details ?? ""}</details></div>`;
       mkdirSync(out + slug, { recursive: true });
       write(
         out + slug + "/index.html",
         shell(name(p) + " · " + areaName, profile, true),
       );
-      return `<li data-id="${r.id}" data-name="${display}" data-count="${r.empty}" data-total="${r.total}" data-share="${r.rate ?? -1}" data-search="${display} ${label} ${office.slug} district ${r.id} ${boroughs}"><a href="./${slug}/" class="entry">
+      return `<li data-id="${r.id}" data-name="${display}" data-count="${r.empty}" data-total="${r.total}" data-share="${r.rate ?? -1}" data-search="${label} ${office.slug} district ${r.id} ${boroughs}"><a href="./${slug}/" class="entry">
   <span class="rank"><span class="sr">Count rank </span>${r.rank}</span>
-  <span class="member">${photo(p, "../", true)}<span><strong>${display}</strong><small>District ${r.id} · ${boroughs}</small></span></span>
+  ${turnover ? current.member + (future?.member ?? "") : current.member}
   <span class="quantity"><i aria-hidden="true"><b style="width:${(100 * r.empty) / Math.max(1, sorted[0].empty)}%"></b></i><span class="sr">Empty </span>${fmt(r.empty)}</span>
   <span class="rate"><span class="sr">Share </span>${percent(r.rate)}</span><span class="total"><span class="sr">Inventory </span>${fmt(r.total)}</span><span class="arrow" aria-hidden="true">›</span></a></li>`;
     })
     .join("");
   sections.push(
-    `<section data-office="${office.slug}"><h2>${label} <small>${rows.length} districts</small></h2><div class="head entry" aria-hidden="true"><span>Rank</span><span>Representative</span><span>Empty</span><span class="rate">Share</span><span class="total">Inventory</span></div><ol>${list}</ol></section>`,
+    `<section data-office="${office.slug}"><h2>${label} <small>${rows.length} districts</small><span class="period"></span></h2><div class="head entry" aria-hidden="true"><span>Rank</span><span>Representative</span><span>Empty</span><span class="rate">Share</span><span class="total">Inventory</span></div><ol>${list}</ol></section>`,
   );
 }
 assert.equal(seen.size, records.length);
@@ -290,12 +412,13 @@ const method = `<details id="method"><summary>Sources & method</summary>
  <p>Inventory counts mapped, unambiguous Empty and Populated street records. Share divides Empty by this inventory. Borough blends weight each borough’s share by its inventory in the district. These figures are independent of map filters. Approximate points may cross boundaries. A recorded status does not establish vacancy, suitability or a plan.</p>
  <p>As of ${dateLabel} · ${coverage("name")} serving members across ${seen.size} districts. ${coverage("email")} office emails, ${coverage("phone")} office phones, ${coverage("site")} official websites, ${coverage("photo")} credited portraits and ${coverage("age")} ages. Initials indicate no verified reusable portrait. Age is calculated at review only when full birth dates agree across two sources. Unverified fields are omitted or labeled unavailable.</p>
  <p>${offices.map((o) => link(o.source, o.label)).join(" · ")}. Assembly party uses ${link("https://data.openstates.org/people/current/ny.csv", "Open States")} primary affiliation. Senate preserves all listed affiliations. Contacts and portraits are sourced on each page. ${militaryNotice}</p>
- <p>The 2025–26 state term and 119th Congress turn over in January 2027. Verify serving names and boundaries with each office before relying on this snapshot. ${link("https://www.house.gov/representatives/find-your-representative", "House district lookup")}</p></details>`;
+ <p>2027 combines the continuing Council with ${link(election.source, "certified state and federal results (XLSX)")} from Nov 3, 2026. ${link(election.council.source, "Council District 3")} returned Carl Wilson. New members show ballot lines, which may differ from party registration. ${nextCoverage("photo")} portraits, ${nextCoverage("age")} ages, ${nextCoverage("site")} retained official sites, ${nextCoverage("email")} emails and ${nextCoverage("phone")} phones. Age and contacts reflect ${dateLabel}. Changed seats use directory links.</p>
+ <p>Automatic follows New York time. ${link("https://www.nysenate.gov/legislation/laws/CNS/A13S4", "State terms")} start Jan 1, 2027 and ${link("https://www.archives.gov/founding-docs/amendments-11-27", "House terms")} start Jan 3 at noon. Verify seating and subsequent vacancies with the official directories.</p></details>`;
 write(
   out + "index.html",
   shell(
     "Representatives",
-    `<div class="line"><span class="kicker">New York City</span><span>Roster · ${dateLabel}</span></div><h1>Representatives</h1>
+    `<div class="line"><span class="kicker">New York City</span>${picker}</div><h1>Representatives</h1>${statusLine}
 <p class="intro">Ranked by recorded-empty street spaces within each office · NYC portions · ${planDate}</p>
 <div class="filters"><label>Search<input type="search" id="person" placeholder="Name, district or borough"></label>
 <label>Office<select id="office"><option value="">All offices</option>${offices.map((o) => `<option value="${o.slug}">${o.label}</option>`).join("")}</select></label>

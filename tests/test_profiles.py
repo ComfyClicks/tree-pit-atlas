@@ -67,5 +67,31 @@ class Profiles(unittest.TestCase):
                 else:
                     self.assertIn("portrait placeholder",page)
         self.assertEqual(routes,{x.name for x in directory.iterdir() if x.is_dir()})
+        results = json.loads(Path("data/election-2026.json").read_text())["districts"]
+        self.assertEqual(set(results), {k for k in people if not k.startswith("13-")})
+        self.assertEqual(results["16-7"]["votes"],151437)
+        self.assertEqual(results["16-7"]["person"],"14-37")
+        self.assertEqual(len({v["winner"] for v in results.values()}),106)
+        self.assertEqual(sum(k != v.get("person") for k,v in results.items()),23)
+        for k,v in results.items():
+            col, num = k.split("-")
+            slug = {"14":"assembly","15":"senate","16":"house"}[col]
+            page=html.unescape((directory / f"{slug}-{num}" / "index.html").read_text())
+            self.assertIn(v["winner"],page)
+            self.assertIn(f'{v["votes"]:,} votes districtwide',page)
+            incoming=page.split('class="identity" data-cycle="2027" hidden>')[1].split("</section>")[0]
+            bio=people.get(v.get("person"),{})
+            self.assertIn("<h1>"+bio.get("name",v["winner"])+"</h1>",incoming)
+            if k != v.get("person"):
+                self.assertNotRegex(incoming,r'mailto:|tel:|Official website')
+                self.assertIn("New office contacts unverified",incoming)
+            else:
+                self.assertIn(people[k]["site"],incoming)
+            if "photo" in v:
+                photos.add(v["photo"]["file"])
+                for value in v["photo"].values():
+                    self.assertIn(value,page)
+            elif "photo" in bio:
+                self.assertIn(bio["photo"]["file"],incoming)
         self.assertEqual(photos,{x.name for x in (root/"portraits").iterdir()})
         self.assertEqual(len(routes),len(people))

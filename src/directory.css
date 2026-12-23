@@ -215,7 +215,8 @@ ol {
   text-align: right;
 }
 .entry > :first-child,
-.entry > :nth-child(2) {
+.entry > :nth-child(2),
+.entry > .member {
   text-align: left;
 }
 .head {
@@ -657,5 +658,116 @@ footer {
   }
   .figures strong {
     font-size: 24px;
+  }
+}
+
+.termPicker {
+  display: flex;
+  align-items: center;
+  background: #e4eee7;
+  border-radius: 22px;
+  padding: 3px;
+}
+.termPicker label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.termPicker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  height: 100%;
+  width: 100%;
+}
+.termPicker span {
+  display: block;
+  color: #285749;
+  font:
+    600 14px/1.3 Arial,
+    sans-serif;
+  padding: 9px 16px;
+  border-radius: 20px;
+}
+.termPicker input:checked + span {
+  background: var(--green);
+  color: white;
+}
+.termPicker input:focus-visible + span {
+  outline: 3px solid #1169b5;
+  outline-offset: 2px;
+}
+.termPicker input:hover:not(:checked) + span {
+  background: #d4e5d9;
+}
+#termStatus {
+  font-size: 14px;
+  color: var(--green);
+  font-weight: 600;
+  margin-top: 10px;
+}
+.detail #termStatus {
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+.period {
+  font:
+    600 12px Arial,
+    sans-serif;
+  color: var(--green);
+  background: #e2eee5;
+  border-radius: 4px;
+  padding: 4px 7px;
+  margin-left: auto;
+}
+.identity .transition {
+  font-size: 14px;
+  color: var(--green);
+  margin-top: 8px;
+}
+@media (max-width: 620px) {
+  .termPicker span {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+  #termStatus {
+    font-size: 13px;
+  }
+  .rankings h2 {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .rankings h2 small {
+    font-size: 12px;
+  }
+  .period {
+    font-size: 11px;
+  }
+  .detail .line {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .identity .transition {
+    font-size: 13px;
+  }
+}
+@media (max-width: 410px) {
+  .rankings h2 small {
+    display: none;
+  }
+  .detail .line a {
+    font-size: 13px;
+  }
+  .termPicker span {
+    font-size: 12px;
+    padding: 9px 8px;
+  }
+}
+@media (max-width: 375px) {
+  .detail .line {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

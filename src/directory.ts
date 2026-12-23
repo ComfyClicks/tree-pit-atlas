@@ -20,6 +20,7 @@ const normalize = (s: string) =>
     .replace(/[\u0300-\u036f.]/g, "")
     .toLowerCase();
 function update() {
+  const url = new URL(location.href);
   document.body.classList.toggle("inventory", order.value === "total");
   const terms = normalize(query.value).replace(/#/g, "").trim().split(/\s+/);
   let count = 0;
@@ -38,7 +39,7 @@ function update() {
     });
     let found = 0;
     for (const row of rows) {
-      const matches = normalize(row.dataset.search!);
+      const matches = normalize(row.dataset.name! + " " + row.dataset.search!);
       row.hidden =
         (chamber.value !== "" && group.dataset.office !== chamber.value) ||
         !terms.every((t) =>
@@ -71,6 +72,7 @@ field("clear").onclick = () => {
   update();
   query.focus();
 };
+document.addEventListener("rosterchange", update);
 update();
 function method() {
   if (location.hash === "#method")

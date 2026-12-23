@@ -137,6 +137,119 @@ try {
   console.log(
     "Invalid and conflicting URLs, city, zero, district and NTA exports, tied observations and Back passed",
   );
+  // Hold one partition until all filter changes have reached the UI.
+  const expectTrees = (rows, count, label) => {
+    assert.equal(rows.length, count + 1);
+    const ids = new Set();
+    for (const row of rows.slice(1)) {
+      const match = /^"Tree (\d+)","\d+","([^"]+)"/.exec(row);
+      assert.ok(match && match[2] === label);
+      ids.add(match[1]);
+    }
+    assert.equal(ids.size, count);
+  };
+  const detail = "**/forest/1.bin";
+  let release;
+  const gate = new Promise((resolve) => {
+    release = () => resolve(true);
+  });
+  await p.route(
+    detail,
+    async (route) => {
+      await gate;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  await go("species");
+  await q("#taxon").selectOption("109");
+  assert.match(await q(".keys").innerText(), /13,583/);
+  const pending = download();
+  await q("#detailStatus").filter({ hasText: "Loading" }).waitFor();
+  assert.ok(await q("#download").isDisabled());
+  await q("#taxon").selectOption("213");
+  await q("[data-species]").first().press("Enter");
+  await q("#records").selectOption("empty");
+  await q("#records").selectOption("living");
+  await q("#taxon").selectOption("213");
+  assert.match(await q(".keys").innerText(), /12,631/);
+  release();
+  expectTrees(await pending, 13583, "Fraxinus pennsylvanica · Green ash");
+  assert.equal(await q("#taxon").inputValue(), "213");
+  expectTrees(await download(), 12631, "Quercus bicolor · swamp white oak");
+
+  let emitted = 0;
+  const countDownloads = () => {
+    emitted++;
+  };
+  p.on("download", countDownloads);
+  await p.route(detail, (route) => route.abort(), { times: 1 });
+  await go("species&taxon=205");
+  await q("#download").press("Enter");
+  await q("#detailStatus").filter({ hasText: "retry" }).waitFor();
+  assert.ok(await q("#download").isEnabled());
+  await q("#loadRecords").press("Enter");
+  await q(".pager").waitFor();
+  assert.equal(emitted, 0);
+  p.off("download", countDownloads);
+  expectTrees(await download(), 1879, "Prunus × yedoensis · Yoshino cherry");
+
+  const tab = async (name) => {
+    await q(`#views a[href*="view=${name}"]`).press("Enter");
+    await q(`body[data-ready="${name}"]`).waitFor();
+  };
+  await tab("map");
+  await q("#inspect").selectOption("6");
+  await tab("species");
+  const council = async () => {
+    await q('body[data-ready="species"]').waitFor();
+    assert.equal(await q("#scope").inputValue(), "13-6");
+    assert.equal(await q("#taxon").inputValue(), "");
+    assert.match(await q("#summary").innerText(), /7,106/);
+  };
+  await council();
+  await p.goBack();
+  await q('body[data-ready="map"]').waitFor();
+  await p.goBack();
+  await q('body[data-ready="species"]').waitFor();
+  assert.equal(await q("#taxon").inputValue(), "205");
+  await p.goForward();
+  await q('body[data-ready="map"]').waitFor();
+  await p.goForward();
+  await council();
+  for (const link of [
+    "species&taxon=9999",
+    "species&scope=13-6&taxon=205",
+    "species&taxon=109&taxon=213",
+    "species&records=invalid",
+    "species&scope=13-999",
+    "health&ids=999&office=house",
+  ]) {
+    await go(link, "invalid");
+    assert.ok(await q("#download").isDisabled());
+  }
+  await go("health&ids=3&office=house");
+  await tab("quality");
+  assert.equal(await q("#scope").inputValue(), "16-3");
+  const house = await download();
+  assert.equal(house.length, 435);
+  assert.ok(house.slice(1).every((r) => r.includes("scope=16-3")));
+  // Synthetic changed total for the source note only, never written to dist.
+  await p.route(
+    "**/data/manifest.json",
+    async (r) => {
+      const manifest = await (await r.fetch()).json();
+      manifest.inventory.mappedPopulated++;
+      await r.fulfill({ json: manifest });
+    },
+    { times: 1 },
+  );
+  await go("activity");
+  assert.match(await q("#sources").textContent(), /908,340 comparable/);
+  console.log(
+    "Species export intent, retry, district history and source total passed",
+  );
+
   requests.length = 0;
   await go("species");
   assert.match(await q("#summary").innerText(), /707,303/);

@@ -1,4 +1,8 @@
-# Verification · v11.1
+# Verification · v11.2
+
+The Species cases in `tests/remediation.mjs` hold one detail partition while changing species, leading buttons and layers. They check downloaded IDs, labels, counts, retry after a failed partition, district navigation, Back and Forward, invalid links and Health → Data quality. A changed denominator is tested only in an intercepted manifest response. Run against a stable build. Do not rebuild the directory while serving it.
+
+## v11.1 checks
 
 Use the locked toolchain, install with npm ci and run `npm run build` followed by `OFFLINE=1 npm test`. Set CHROMIUM to a local executable. Keep Python assertions enabled. Run `TEST_DIR=path/to/unpacked/site node tests/remediation.mjs` to repeat the CSV, stale neighborhood, overview, failed tiles and recovery checks on an extracted static tree. See tests/test_refresh.py for synthetic date and archive corruption cases. No fixture is an inventory.
 

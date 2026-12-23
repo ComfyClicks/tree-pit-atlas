@@ -19,6 +19,7 @@ export const views = {
 };
 export type View = keyof typeof views;
 export type Meta = {
+  inventory: { mappedEmpty: number; mappedPopulated: number };
   sources: Record<string, { updated: string }>;
   boros: string[];
   neighborhoods: Geography;

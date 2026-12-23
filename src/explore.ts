@@ -82,6 +82,12 @@ const year = params.get("year");
 const isDistrict = view === "map" || view === "scatter" || view === "compare";
 function address(values: Record<string, string>) {
   const u = new URL(location.href);
+  // Area-specific choices must never leak into a newly selected geography.
+  if (
+    values.scope !== undefined &&
+    values.scope !== (u.searchParams.get("scope") ?? "")
+  )
+    u.searchParams.delete("taxon");
   for (const [k, v] of Object.entries(values))
     if (v) u.searchParams.set(k, v);
     else u.searchParams.delete(k);
@@ -467,7 +473,12 @@ async function start() {
       (params.get("area") === "-1" && !region) ||
         region === "12-" + params.get("area"),
     );
-  localRegion = region;
+  // Health accepts legacy links with a validated legislative selection but
+  // displays community districts. Carry the first political ID on exit only.
+  if (view === "health" && params.has("ids") && !districtScope) {
+    if (region) update({ ids: "", scope: region });
+    else update({ scope: 13 + level + "-" + params.get("ids")!.split(",")[0] });
+  } else localRegion = region;
   const titles = {
     map: "District patterns",
     scatter: "Empty share by district",
@@ -564,7 +575,7 @@ async function start() {
   nav();
   if (!el("sources").dataset.custom)
     el("sources").innerHTML = `<summary>Definitions & sources</summary>
- <p>${num(s.counts.empty)} Empty street spaces ÷ 908,339 comparable records (Empty + Populated) citywide. This fixed record status cannot establish physical vacancy, plantability or a plan. Assignment uses space coordinates including approximate fallbacks.</p>
+ <p>${num(meta.inventory.mappedEmpty)} Empty street spaces ÷ ${num(meta.inventory.mappedEmpty + meta.inventory.mappedPopulated)} comparable records (Empty + Populated) citywide. This fixed record status cannot establish physical vacancy, plantability or a plan. Assignment uses space coordinates including approximate fallbacks.</p>
  <p>${num(s.counts.living)} distinct linked Full trees in Excellent through Critical condition, excluding Dead, Unknown and later qualifying removals. ${num(s.counts.approxLiving)} approximate locations. ${num(s.counts.sharedSpaces)} Empty spaces also have a living tree record. The layers count different things. Conditions can be stale.</p>
  <p>Species groups use recorded scientific names, pooling cultivars and separating unresolved labels. Richness counts distinct resolved labels. Street density counts living records on selected constructed street segments at least 60 m long with four or more linked spaces. Unshown streets lack sufficient evidence. This does not measure canopy.</p>
  <p>Activity uses Tree Points’ PlantedDate or one uncancelled Closed tree removal with ActualFinishDate linked by tree ID directly or through inspection. Both series use trees linked to the current comparable street inventory. Missing dates, retirements and reporting changes limit coverage. Only ${num(s.audit.finished)} of ${num(s.audit.closed)} closed removal orders have finish dates citywide across all sites.</p>

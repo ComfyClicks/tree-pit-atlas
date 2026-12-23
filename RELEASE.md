@@ -1,4 +1,10 @@
-# Tree Pit Atlas v11.1 · Field evidence and export checks
+# Tree Pit Atlas v11.2 · Species downloads and navigation
+
+December 23, 2026 · Local update based on v11.1. A pending CSV keeps the species and layers chosen when you requested it. The visible map can change independently. A failed transfer creates no file. Retry with Load records, then choose CSV again.
+
+Changing geography clears the previous species selection. For example, going from citywide Yoshino cherry to Council 6 via District map opens all 7,106 linked living records for that district. Explicit invalid links still stop. Legacy Health links with legislative IDs now preserve district context when opening Data quality. The citywide denominator in Definitions comes from the same inventory as its numerator. No data, dependency or hosting change.
+
+## Previous v11.1 · Field evidence and export checks
 
 December 23, 2026 · Local release candidate based on v11 c41595f. Open Map → Explore.
 

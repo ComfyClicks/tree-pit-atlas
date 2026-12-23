@@ -691,7 +691,10 @@ async function species(
       : extent([]),
     paint,
     async ([x, y]) => {
+      const selection = choice.value,
+        records = mode.value;
       if (coarse && !(await details())) return;
+      if (selection !== choice.value || records !== mode.value) return;
       let best = Infinity,
         pick = -1;
       const px = longitude(x),
@@ -719,15 +722,16 @@ async function species(
       approx = 0,
       conflicts = 0;
     const chosen = choice.value === "" ? -1 : Number(choice.value);
-    multicolor = mode.value === "living" && chosen < 0;
-    choice.disabled = mode.value === "empty";
+    // This render's CSV handler retains these values across the detail fetch.
+    const records = mode.value;
+    const included = (i: number) =>
+      id[i]
+        ? records !== "empty" && (chosen < 0 || taxon[i] === chosen)
+        : records !== "living";
+    multicolor = records === "living" && chosen < 0;
+    choice.disabled = records === "empty";
     for (let i = 0; i < n; i++) {
-      if (
-        id[i]
-          ? choice.disabled || (chosen >= 0 && taxon[i] !== chosen)
-          : mode.value === "living"
-      )
-        continue;
+      if (!included(i)) continue;
       matches[size++] = i;
       total += weights[i];
       if (id[i]) live += weights[i];
@@ -771,8 +775,7 @@ async function species(
       "Location",
       "Conflict",
     ];
-    function row(j: number) {
-      const i = matches[j];
+    function row(i: number) {
       return [
         id[i] ? "Tree " + id[i] : "Empty " + bed[i],
         bed[i],
@@ -790,32 +793,52 @@ async function species(
       el("loadRecords").onclick = async () => {
         if (await details()) el("values").focus();
       };
-      el("download").onclick = async () => {
-        const button = el("download") as HTMLButtonElement;
-        button.disabled = true;
-        const ok = await details();
-        button.disabled = false;
-        if (ok) button.click();
-      };
-      return;
+    } else {
+      list(
+        size,
+        "Matching records",
+        headers,
+        (j) => row(matches[j]),
+        (j) => see(matches[j], true),
+      );
     }
-    list(size, "Matching records", headers, row, (j) => see(matches[j], true));
-    el("download").onclick = () => {
+    const button = el("download") as HTMLButtonElement;
+    button.onclick = async () => {
+      if (coarse) {
+        let left = false;
+        const cancel = () => {
+          left = true;
+        };
+        window.addEventListener("pagehide", cancel);
+        button.disabled = true;
+        try {
+          if (!(await details()) || left) return;
+        } finally {
+          button.disabled = false;
+          window.removeEventListener("pagehide", cancel);
+        }
+      }
+      // The live matches array may now represent another selection. Filter
+      // the exact records with the original predicate, never re-click CSV.
       // Keep peak memory bounded even for Both citywide.
       const parts: BlobPart[] = [headers.join(",") + ",Longitude,Latitude\r\n"];
-      for (let i = 0; i < size; i += 4000) {
-        const chunk = [];
-        for (let j = i; j < Math.min(size, i + 4000); j++)
-          chunk.push(
-            row(j).map(quote).join(",") +
-              "," +
-              xy(matches[j])
-                .map((q) => q.toFixed(6))
-                .join(",") +
-              "\r\n",
-          );
-        parts.push(chunk.join(""));
+      const chunk: string[] = [];
+      for (let i = 0; i < n; i++) {
+        if (!included(i)) continue;
+        chunk.push(
+          row(i).map(quote).join(",") +
+            "," +
+            xy(i)
+              .map((q) => q.toFixed(6))
+              .join(",") +
+            "\r\n",
+        );
+        if (chunk.length === 4000) {
+          parts.push(chunk.join(""));
+          chunk.length = 0;
+        }
       }
+      if (chunk.length) parts.push(chunk.join(""));
       const link = document.createElement("a");
       link.href = URL.createObjectURL(
         new Blob(parts, { type: "text/csv;charset=utf-8" }),

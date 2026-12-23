@@ -153,6 +153,10 @@ snapshot = json.loads((field / "changes.json").read_bytes())
 review = json.loads((field / "review.json").read_bytes())
 forest = json.loads((root / "forest/summary.json").read_bytes())
 now = snapshot["now"]
+assert all(forest["cutoff"] == meta["sources"][key]["updated"] for key in ("hn5i-inap","4pt5-3vv4","bdjm-n7q4"))
+assert review["inspectionSource"]["updated"]==forest["cutoff"]
+from overview import encode
+assert encode(root/"forest")==gzip.decompress((root/"forest/overview.bin").read_bytes())
 assert bool(snapshot["prior"]) == bool(snapshot["delta"])
 assert all(meta["sources"][k][f] == v for k,s in now["sources"].items() for f,v in s.items())
 assert all(forest["digests"][k] == v for k,v in now["forestInputs"].items())
@@ -170,8 +174,10 @@ linked = set()
 for b in range(1,6):
     evidence = read(field / f"review-{b}.bin")
     rows = (r for r in read(data / f"{b}.bin") if r[4] == 0)
-    for r, (oid, inspected, trees) in zip(rows, evidence, strict=True):
+    for r, (oid, inspected, trees, observations) in zip(rows, evidence, strict=True):
         assert oid == r[0] and inspected <= meta["sources"]["4pt5-3vv4"]["updated"]
+        assert bool(inspected) == bool(observations)
+        assert len({i[0] for i in observations}) == len(observations)
         for tid, edited in trees:
             assert tid not in linked and r[3] == 0 and r[5] & 16
             linked.add(tid)

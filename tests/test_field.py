@@ -36,7 +36,7 @@ class Field(TestCase):
                 return json.loads(gzip.decompress(file.read_bytes()))
             rows = load(Path(f"public/data/{b}.bin"))
             evidence = load(ROOT/f"review-{b}.bin")
-            for r,(oid,when,live) in zip((r for r in rows if r[4]==0),evidence,strict=True):
+            for r,(oid,when,live,facts) in zip((r for r in rows if r[4]==0),evidence,strict=True):
                 self.assertEqual(oid,r[0])
                 self.assertNotIn(oid,ids)
                 ids.add(oid)
@@ -51,8 +51,13 @@ class Field(TestCase):
                 if (not r[9] and not r[5]&19 and when>="2022-01-01"
                     and now["totals"][k][0]>=500 and cover is not None and cover<=20 and (hvi or 0)>=4):
                     self.assertFalse(live)
+                    self.assertTrue(facts)
+                    totals["tied"]+=len(facts)>1
+                    totals["observed"]+=any(t in ("Full","Shaft","Shaft- Uprooted","Stump") for _,_,t,_ in facts)
+                    totals["full"]+=any(t=="Full" and c in ("Excellent","Good","Fair","Poor","Critical") for _,_,t,c in facts)
                     places.add(k)
                     totals[-1]+=1
+        self.assertEqual([totals[k] for k in ("tied","observed","full")],[33,195,43])
         self.assertEqual((len(trees),len(places),totals.pop(-1)),(26438,34,2087))
         self.assertEqual([totals[i] for i in range(len(now["codes"]))],[n[0] for n in now["totals"]])
 

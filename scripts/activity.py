@@ -16,7 +16,7 @@ def rows(key, fields):
             yield tuple(row[i] for i in ix)
     assert count == META[key]["rows"]
 
-def removals():
+def removals(cutoff=CUTOFF):
     orders, inspections, summary = {}, {}, Counter()
     for w, typ, status, dt, cancel, reason, tree, inspection in rows(
             "bdjm-n7q4", "GlobalID WOType WOStatus ActualFinishDate CancelDate CancelReason TreePointGlobalID InspectionGlobalID"):
@@ -26,7 +26,7 @@ def removals():
         if not dt:
             continue
         summary["finished"] += 1
-        if cancel or reason or date.fromisoformat(dt[:10]) > CUTOFF:
+        if cancel or reason or date.fromisoformat(dt[:10]) > cutoff:
             continue
         assert gid(w) and gid(w) not in orders
         orders[gid(w)] = gid(tree), gid(inspection), dt[:10]

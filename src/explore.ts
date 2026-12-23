@@ -1,6 +1,8 @@
 import { districtPath, offices } from "./office";
 import {
   views,
+  InvalidSelection,
+  requireChoice,
   num,
   pct,
   esc,
@@ -109,11 +111,12 @@ function nav() {
   el("views").innerHTML = Object.entries(views)
     .map(
       ([k, v]) =>
-        `<a class="${["inspect", "quality", "health", "changes"].includes(k) ? "fieldTab" : "chartTab"}" href="${esc(address({ view: k }))}" ${view === k ? 'aria-current="page"' : ""}>${v}</a>`,
+        `<a class="${["inspect", "quality", "health", "changes"].includes(k) ? "fieldTab" : "chartTab"}" href="${esc(address({ view: k, ...(k !== "changes" ? { area: "" } : {}), ...(isDistrict && params.has("ids") && selected.length && !localRegion ? { scope: level + 13 + "-" + selected[0] } : {}) }))}" ${view === k ? 'aria-current="page"' : ""}>${v}</a>`,
     )
     .join("");
 }
 function update(values: Record<string, string>) {
+  if (values.scope !== undefined) localRegion = values.scope;
   history.replaceState(null, "", address(values));
   nav();
 }
@@ -379,9 +382,16 @@ function compare(rows: District[]) {
 }
 async function activity(area: ReturnType<typeof scope>) {
   const events: number[][] = await (await packed("forest/activity.bin")).json();
-  const data = Array.from({ length: 12 }, (_, i) => [2015 + i, 0, 0, 0, 0]);
+  const last = Number(s.cutoff.slice(0, 4));
+  const data = Array.from({ length: last - 2015 + 1 }, (_, i) => [
+    2015 + i,
+    0,
+    0,
+    0,
+    0,
+  ]);
   for (const r of events)
-    if (area.match(r) && r[6] >= 2015 && r[6] <= 2026) {
+    if (area.match(r) && r[6] >= 2015 && r[6] <= last) {
       const v = data[r[6] - 2015];
       v[1 + r[7]] += r[9];
       if (r[8]) v[3 + r[7]] += r[9];
@@ -389,10 +399,10 @@ async function activity(area: ReturnType<typeof scope>) {
   function bars(i: number, title: string, color: string) {
     const max = Math.max(...data.map((r) => r[i]));
     return `<section><div class="chartTitle"><h2>${title}</h2><span>${num(data.reduce((a, r) => a + r[i], 0))} records</span></div>
- <div class="timeline">${data.map((r) => `<div><span>${r[i] ? num(r[i]) : "—"}</span><i style="--size:${(r[i] * 100) / (max || 1)}%;height:${(r[i] * 88) / (max || 1)}%;background:${color}"></i><b>${r[0]}${r[0] === 2026 ? "*" : ""}</b></div>`).join("")}</div></section>`;
+ <div class="timeline">${data.map((r) => `<div><span>${r[i] ? num(r[i]) : "—"}</span><i style="--size:${(r[i] * 100) / (max || 1)}%;height:${(r[i] * 88) / (max || 1)}%;background:${color}"></i><b>${r[0]}${r[0] === last ? "*" : ""}</b></div>`).join("")}</div></section>`;
   }
   el("display").innerHTML =
-    `<div class="events">${bars(1, "Recorded plantings", "#087968")}${bars(2, "Completed removals", "#855187")}</div><p>Separate scales · — no qualifying record · * through Dec 10. Sparse finish dates, especially before 2025, limit comparisons. No net-change or survival estimate.</p>`;
+    `<div class="events">${bars(1, "Recorded plantings", "#087968")}${bars(2, "Completed removals", "#855187")}</div><p>Separate scales · — no qualifying record · * through ${s.cutoff}. Sparse finish dates, especially before 2025, limit comparisons. No net-change or survival estimate.</p>`;
   const headers = [
     "Year",
     "Planted",
@@ -422,6 +432,42 @@ async function start() {
       ? get<Record<string, Census>>("districts/" + office.slug + ".json")
       : {},
   ]);
+  const places = geographicOptions(meta);
+  const region = params.get("scope") ?? "";
+  const resolved = places.find(([key]) => key === region);
+  const accepted = new Set(
+    "view scope office ids measure year area outcome cd street density taxon records issue inspectPrecision qualityPrecision minimum cover hvi inspected follow observation".split(
+      " ",
+    ),
+  );
+  for (const key of params.keys())
+    requireChoice(accepted.has(key) && params.getAll(key).length === 1);
+  requireChoice(!!resolved && Object.hasOwn(views, requested));
+  if (params.has("office")) requireChoice(params.get("office") === office.slug);
+  if (params.has("measure")) requireChoice(metric[0] === params.get("measure"));
+  if (params.has("year")) requireChoice(year === "2026" || year === "2027");
+  if (districtScope && params.has("office"))
+    requireChoice(Number(districtScope[1]) === level + 13);
+  if (params.has("ids")) {
+    if (!isDistrict && view !== "changes" && view !== "health")
+      requireChoice(!!districtScope);
+    const ids = params.get("ids")!.split(",");
+    requireChoice(
+      ids.length <= 4 &&
+        new Set(ids).size === ids.length &&
+        ids.every((k) => Object.hasOwn(meta.layers[level].areas, k)),
+    );
+    if (districtScope)
+      requireChoice(
+        districtScope[2] === ids[0] && +districtScope[1] === level + 13,
+      );
+  }
+  if (params.has("area") && view !== "changes")
+    requireChoice(
+      (params.get("area") === "-1" && !region) ||
+        region === "12-" + params.get("area"),
+    );
+  localRegion = region;
   const titles = {
     map: "District patterns",
     scatter: "Empty share by district",
@@ -459,14 +505,14 @@ async function start() {
       office.slug,
     );
     change("office", (office) =>
-      location.assign(address({ office, ids: "", scope: "" })),
+      location.assign(address({ office, ids: "", scope: "", area: "" })),
     );
     el("context").textContent =
       "NYC portions · " +
       (level ? "ACS estimates" : "Modeled ACS estimates") +
       " 2020–24" +
       (view === "compare" || metric[0] === "income" ? " · 2024 dollars" : "") +
-      " · Spaces Oct 22, 2026 · Trees Dec 10, 2026";
+      ` · Spaces ${meta.sources["82zj-84is"].updated} · Trees ${s.cutoff}`;
     if (view === "compare") compare(rows);
     else {
       el("controls").insertAdjacentHTML(
@@ -482,9 +528,6 @@ async function start() {
       await graph(rows);
     }
   } else {
-    const places = geographicOptions(meta);
-    const region = places.find(([k]) => k === params.get("scope"))?.[0] ?? "";
-    localRegion = region;
     const area = scope(meta, region);
     el("controls").innerHTML =
       select("scope", "Geography", places, region) +
@@ -496,16 +539,22 @@ async function start() {
       location.assign(
         address({
           scope,
+          office: "",
+          ids: "",
+          area: "",
+          taxon: "",
           ...(Number(k) >= 13 ? { office: offices[+k - 13].slug, ids: n } : {}),
         }),
       );
     });
     el("context").textContent =
-      "NYC Parks · Dec 10, 2026 · Street spaces Oct 22, 2026" +
-      (view === "gaps" ? " · Centerline Dec 20, 2026" : "");
+      `NYC Parks · ${s.cutoff} · Street spaces ${meta.sources["82zj-84is"].updated}` +
+      (view === "gaps"
+        ? " · Centerline " + meta.sources["inkn-q76z"].updated
+        : "");
     if (view === "quality" || view === "inspect") {
       const { review } = await import("./review");
-      await review(view, meta, area, params, update);
+      await review(view, meta, area, params, update, resolved![1]);
     } else if (view === "activity") await activity(area);
     else {
       const module = await import("./street-map");
@@ -525,7 +574,7 @@ async function start() {
    ["hn5i-inap", "Tree Points"],
    ["bdjm-n7q4", "Work orders"],
    ["4pt5-3vv4", "Inspections"],
-   ["inkn-q76z", "Centerline · Dec 20, 2026"],
+   ["inkn-q76z", "Centerline · " + meta.sources["inkn-q76z"].updated],
    [meta.layers[level].source, "DCP districts"],
  ]
    .map(([k, n]) => `<a href="https://data.cityofnewyork.us/d/${k}">${n}</a>`)
@@ -537,6 +586,18 @@ async function start() {
   document.body.dataset.ready = view;
 }
 start().catch((e) => {
+  if (e instanceof InvalidSelection) {
+    el("controls").replaceChildren();
+    el("display").replaceChildren();
+    el("values").replaceChildren();
+    el("download").setAttribute("disabled", "");
+    el("download").onclick = null;
+    el("sources").hidden = true;
+    el("loading").innerHTML =
+      `This link has an invalid or conflicting selection. No records were exported. <a href="./explore.html?view=${view}">${isDistrict || view === "health" ? "Open default view" : "Use New York City"}</a>`;
+    document.body.dataset.ready = "invalid";
+    return;
+  }
   console.error(e);
   for (const id of ["display", "controls", "values", "sources"])
     el(id).hidden = true;

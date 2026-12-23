@@ -1,3 +1,4 @@
+import { streets } from "./basemap";
 import {
   Map as GLMap,
   NavigationControl,
@@ -5,10 +6,12 @@ import {
   setWorkerUrl,
   type StyleSpecification,
 } from "maplibre-gl";
+import { quote } from "./csv";
 import workerURL from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   packed,
+  requireChoice,
   num,
   esc,
   el,
@@ -196,28 +199,7 @@ export async function surface(
     map.on("move", render);
     map.on("resize", render);
     map.on("click", (e) => inspect(e.point.x, e.point.y));
-    let fallback = false;
-    map.on("error", (e) => {
-      if (
-        !fallback &&
-        map &&
-        "sourceId" in e &&
-        e.sourceId === "openmaptiles"
-      ) {
-        fallback = true;
-        map.setStyle(local, { diff: false });
-      }
-    });
-    fetch("https://tiles.openfreemap.org/styles/positron", {
-      signal: AbortSignal.timeout(12000),
-    })
-      .then(async (r) => {
-        if (!r.ok) return;
-        const style: StyleSpecification = await r.json();
-        style.layers = style.layers.filter((l) => !l.id.includes("shield"));
-        if (!fallback) map?.setStyle(style, { diff: false });
-      })
-      .catch(() => {});
+    streets(map, local, el("baseStatus"));
   } catch {
     map = undefined;
     host.replaceChildren();
@@ -239,7 +221,7 @@ export async function surface(
 }
 export function frame() {
   el("display").innerHTML =
-    `<div class="duo"><div class="canvas"><div id="streetMap"></div><button id="fit">Fit area</button></div><aside><div id="summary" aria-live="polite"></div><div id="picked" aria-live="polite"></div><p id="limited" hidden>Static overview · interactive WebGL unavailable</p></aside></div>`;
+    `<div class="duo"><div class="canvas"><div id="streetMap"></div><button id="fit">Fit area</button><div hidden role="status" id="baseStatus"></div></div><aside><div id="summary" aria-live="polite"></div><div id="picked" aria-live="polite"></div><p id="limited" hidden>Static overview · interactive WebGL unavailable</p></aside></div>`;
 }
 export function list(
   n: number,
@@ -301,6 +283,8 @@ async function gaps(
     `<label>Segment density<select id="density">${options(opts, params.get("density") || "")}</select></label><label>Street name<input type="search" id="street" placeholder="e.g. Broadway"></label>`,
   );
   const input = el("street") as HTMLInputElement;
+  if (params.has("density"))
+    requireChoice(field("density").value === params.get("density"));
   input.value = params.get("street") ?? "";
   let ids: number[] = [];
   function paint(
@@ -434,15 +418,25 @@ async function species(
   params: URLSearchParams,
   update: (v: Record<string, string>) => void,
 ) {
-  const parts = await Promise.all(
-    area.boroughs.map(
-      async (b) =>
-        new DataView(
-          await (await packed("forest/" + b + ".bin")).arrayBuffer(),
-        ),
-    ),
-  );
-  const max = parts.reduce((a, p) => a + p.byteLength / 26, 0);
+  // A citywide overview never substitutes grid centers for record coordinates.
+  const exact = () =>
+    Promise.all(
+      area.boroughs.map(
+        async (b) =>
+          new DataView(
+            await (await packed("forest/" + b + ".bin")).arrayBuffer(),
+          ),
+      ),
+    );
+  let coarse = !area.column;
+  const overview = coarse
+    ? new DataView(await (await packed("forest/overview.bin")).arrayBuffer())
+    : null;
+  const parts = coarse ? [] : await exact();
+  const max = coarse
+    ? s.counts.living + s.counts.empty
+    : parts.reduce((a, p) => a + p.byteLength / 26, 0);
+  const weights = new Uint16Array(max);
   const gx = new Float64Array(max),
     gy = new Float64Array(max),
     id = new Uint32Array(max),
@@ -457,34 +451,105 @@ async function species(
     b = 90,
     c = -180,
     d = -90;
-  for (const buf of parts) {
-    if (buf.byteLength % 26) throw Error("Invalid tree partition");
-    for (let r = 0; r < buf.byteLength; r += 26) {
-      if (
-        area.column >= 12 &&
-        !area.members.includes(
-          area.column === 12
-            ? buf.getUint16(r + 18, true)
-            : buf.getUint8(r + area.column + 7),
+  function add(
+    lon: number,
+    lat: number,
+    tree: number,
+    space: number,
+    kind: number,
+    evidence: number,
+    condition: number,
+    weight: number,
+  ) {
+    if (n >= max || kind >= counts.length || !weight)
+      throw Error("Invalid point");
+    a = Math.min(a, lon);
+    b = Math.min(b, lat);
+    c = Math.max(c, lon);
+    d = Math.max(d, lat);
+    gx[n] = longitude(lon);
+    gy[n] = latitude(lat);
+    id[n] = tree;
+    bed[n] = space;
+    taxon[n] = kind;
+    flags[n] = evidence;
+    health[n] = condition;
+    if (tree) counts[kind] += weight;
+    weights[n++] = weight;
+  }
+  function index(buffers: DataView[]) {
+    for (const buf of buffers) {
+      if (buf.byteLength % 26) throw Error("Invalid tree partition");
+      for (let r = 0; r < buf.byteLength; r += 26) {
+        if (
+          area.column >= 12 &&
+          !area.members.includes(
+            area.column === 12
+              ? buf.getUint16(r + 18, true)
+              : buf.getUint8(r + area.column + 7),
+          )
         )
-      )
-        continue;
-      const lon = buf.getInt32(r, true) / 1e6,
-        lat = buf.getInt32(r + 4, true) / 1e6;
-      a = Math.min(a, lon);
-      b = Math.min(b, lat);
-      c = Math.max(c, lon);
-      d = Math.max(d, lat);
-      gx[n] = longitude(lon);
-      gy[n] = latitude(lat);
-      id[n] = buf.getUint32(r + 12, true);
-      bed[n] = buf.getUint32(r + 8, true);
-      taxon[n] = buf.getUint16(r + 16, true);
-      flags[n] = buf.getUint8(r + 24);
-      health[n] = buf.getUint8(r + 25);
-      if (id[n]) counts[taxon[n]]++;
-      n++;
+          continue;
+        const lon = buf.getInt32(r, true) / 1e6,
+          lat = buf.getInt32(r + 4, true) / 1e6;
+        add(
+          lon,
+          lat,
+          buf.getUint32(r + 12, true),
+          buf.getUint32(r + 8, true),
+          buf.getUint16(r + 16, true),
+          buf.getUint8(r + 24),
+          buf.getUint8(r + 25),
+          1,
+        );
+      }
     }
+  }
+  if (overview) {
+    let total = 0;
+    for (let i = 0; i < overview.byteLength; i += 6) {
+      const key = overview.getUint16(i + 2, true),
+        weight = overview.getUint16(i + 4, true);
+      add(
+        -74.28 + (overview.getUint8(i) + 0.5) * 0.0025,
+        40.48 + (overview.getUint8(i + 1) + 0.5) * 0.0025,
+        key >>> 15,
+        0,
+        key & 4095,
+        (key >>> 12) & 7,
+        0,
+        weight,
+      );
+      total += weight;
+    }
+    if (total !== max) throw Error("Overview size mismatch");
+  } else index(parts);
+  let loading: Promise<void> | undefined,
+    failed = false;
+  async function details() {
+    if (!coarse) return true;
+    if (!loading) {
+      failed = false;
+      el("detailStatus").textContent = "Loading individual records…";
+      loading = exact()
+        .then((buffers) => {
+          if (buffers.reduce((k, b) => k + b.byteLength, 0) !== max * 26)
+            throw Error("Incomplete detail");
+          n = 0;
+          counts.fill(0);
+          index(buffers);
+          coarse = false;
+          filter();
+        })
+        .catch(() => {
+          failed = true;
+          loading = undefined;
+          el("detailStatus").textContent =
+            "Details unavailable. Use Load records to retry.";
+        });
+    }
+    await loading;
+    return !coarse;
   }
   function xy(i: number): XY {
     return [
@@ -533,7 +598,15 @@ async function species(
       h = ctx.canvas.clientHeight;
     // Split each occupied screen cell by the actual mix of matching records.
     // This avoids painting all Empty records over the living layer at city scale.
-    if (size > 35000 && z < 12.5) {
+    if (
+      coarse &&
+      z >= 11.5 &&
+      !loading &&
+      !failed &&
+      document.getElementById("detailStatus")
+    )
+      void details();
+    if (coarse || (size > 35000 && z < 12.5)) {
       const step = 5,
         cols = Math.ceil(w / step),
         rows = Math.ceil(h / step);
@@ -549,7 +622,7 @@ async function species(
         const cat = !id[i] ? 6 : multicolor ? category[taxon[i]] : 0;
         bins[
           stride * (Math.floor(py / step) * cols + Math.floor(px / step)) + cat
-        ]++;
+        ] += weights[i];
       }
       const paints = multicolor
         ? [...speciesColor, "#718783", orange]
@@ -617,7 +690,8 @@ async function species(
         ]
       : extent([]),
     paint,
-    ([x, y]) => {
+    async ([x, y]) => {
+      if (coarse && !(await details())) return;
       let best = Infinity,
         pick = -1;
       const px = longitude(x),
@@ -635,9 +709,13 @@ async function species(
   );
   const mode = field("records"),
     choice = field("taxon");
+  if (params.has("records"))
+    requireChoice(mode.value === params.get("records"));
+  if (params.has("taxon")) requireChoice(choice.value === params.get("taxon"));
   function filter() {
     size = 0;
     let live = 0,
+      total = 0,
       approx = 0,
       conflicts = 0;
     const chosen = choice.value === "" ? -1 : Number(choice.value);
@@ -651,14 +729,15 @@ async function species(
       )
         continue;
       matches[size++] = i;
-      if (id[i]) live++;
-      approx += flags[i] & 1;
-      if (id[i] && flags[i] & 2) conflicts++;
+      total += weights[i];
+      if (id[i]) live += weights[i];
+      approx += (flags[i] & 1) * weights[i];
+      if (id[i] && flags[i] & 2) conflicts += weights[i];
     }
     update({ records: mode.value, taxon: choice.value });
     el("summary").innerHTML =
-      `<div class="keys">${mode.value === "empty" ? "" : multicolor ? `<strong>${num(live)} living trees</strong>` : dot(green, num(live) + " living trees")}${mode.value === "living" ? "" : dot(orange, num(size - live) + " empty spaces")}</div>
- <p>${num(approx)} approximate · nearest record on tap</p>${size > 35000 ? "<p>Wide views split 5 px cells by record mix. Zoom for individual marks.</p>" : ""}
+      `<div class="keys">${mode.value === "empty" ? "" : multicolor ? `<strong>${num(live)} living trees</strong>` : dot(green, num(live) + " living trees")}${mode.value === "living" ? "" : dot(orange, num(total - live) + " empty spaces")}</div>
+ <p>${num(approx)} approximate · ${coarse ? "Overview · 0.0025° cells. Tap or zoom for records." : "nearest record on tap"}</p>${!coarse && size > 35000 ? "<p>Wide views split 5 px cells by record mix. Zoom for individual marks.</p>" : ""}
  ${
    choice.disabled
      ? ""
@@ -703,6 +782,23 @@ async function species(
         (flags[i] & 6) === 6 ? "Yes" : "No",
       ];
     }
+    if (coarse) {
+      el("values").innerHTML =
+        '<button id="loadRecords">Load records</button> <span role="status" id="detailStatus">Individual locations and full CSV · 10 MB</span>';
+      if (loading)
+        el("detailStatus").textContent = "Loading individual records…";
+      el("loadRecords").onclick = async () => {
+        if (await details()) el("values").focus();
+      };
+      el("download").onclick = async () => {
+        const button = el("download") as HTMLButtonElement;
+        button.disabled = true;
+        const ok = await details();
+        button.disabled = false;
+        if (ok) button.click();
+      };
+      return;
+    }
     list(size, "Matching records", headers, row, (j) => see(matches[j], true));
     el("download").onclick = () => {
       // Keep peak memory bounded even for Both citywide.
@@ -711,9 +807,7 @@ async function species(
         const chunk = [];
         for (let j = i; j < Math.min(size, i + 4000); j++)
           chunk.push(
-            row(j)
-              .map((x) => '"' + String(x).replaceAll('"', '""') + '"')
-              .join(",") +
+            row(j).map(quote).join(",") +
               "," +
               xy(matches[j])
                 .map((q) => q.toFixed(6))

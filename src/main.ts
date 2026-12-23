@@ -1,3 +1,5 @@
+import { streets } from "./basemap";
+import { quote } from "./csv";
 import { offices, districtPath } from "./office";
 import { updateSurface, columnHit, type Surface } from "./surface";
 import workerURL from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
@@ -1167,42 +1169,8 @@ async function startMap() {
     maxPitch: 0,
   });
 
-  let fallback = false;
-  map.on("error", (e) => {
-    console.warn("Map data", e.error.message);
-    if (
-      "sourceId" in e &&
-      e.sourceId === "openmaptiles" &&
-      !("tile" in e) &&
-      !!map.getSource("openmaptiles") &&
-      !fallback &&
-      !map.isSourceLoaded("openmaptiles")
-    ) {
-      fallback = true;
-      styleReady = false;
-      map.setStyle(style, { diff: false });
-      message("Basemap unavailable · local outlines");
-    }
-  });
-  async function streets() {
-    const response = await fetch(
-      "https://tiles.openfreemap.org/styles/positron",
-      { signal: AbortSignal.timeout(20000) },
-    );
-    if (!response.ok) throw Error("Style HTTP " + response.status);
-    const remote: StyleSpecification = await response.json();
-    // Highway shield filters in the upstream style can fail on null route numbers.
-    remote.layers = remote.layers.filter((l) => !l.id.includes("shield"));
-    for (const layer of remote.layers) {
-      if (layer.type === "fill" && layer.id === "water")
-        layer.paint = { ...layer.paint, "fill-color": "#bfdde4" };
-    }
+  streets(map, style, el("notice"), () => {
     styleReady = false;
-    map.setStyle(remote, { diff: false });
-  }
-  streets().catch((e) => {
-    console.warn(e);
-    message("Offline · borough outlines");
   });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
@@ -1492,12 +1460,6 @@ async function inspect(r: Row) {
         "History unavailable. Return to the list and retry.";
   }
 }
-const quote = (v: string | number) =>
-  '"' +
-  (typeof v === "number"
-    ? String(v)
-    : v.replace(/^(\s*[=+@-])/, "'$1").replaceAll('"', '""')) +
-  '"';
 function download(data: string[], filename: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(

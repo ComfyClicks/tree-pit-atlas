@@ -1,3 +1,4 @@
+import { quote } from "../src/csv.ts";
 import { byCount } from "../src/office.ts";
 import { surfaceData } from "../src/surface.ts";
 import assert from "node:assert/strict";
@@ -12,6 +13,9 @@ import {
   scale,
   thresholds,
 } from "../src/analysis.ts";
+for (const value of ["  =1", "\t+1", " @A", "-12"])
+  assert.equal(quote(value), '"' + String.fromCharCode(39) + value + '"');
+assert.equal(quote(-74.15), '"-74.15"');
 const meta = JSON.parse(readFileSync("dist/data/manifest.json", "utf8"));
 const rows: Row[] = [];
 for (let b = 1; b <= 5; b++) {

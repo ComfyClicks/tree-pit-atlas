@@ -1,3 +1,8 @@
+import { quote } from "./csv";
+export class InvalidSelection extends Error {}
+export function requireChoice(ok: boolean) {
+  if (!ok) throw new InvalidSelection();
+}
 import { offices, districtPath } from "./office";
 import type { Geography } from "./places";
 export const views = {
@@ -14,11 +19,13 @@ export const views = {
 };
 export type View = keyof typeof views;
 export type Meta = {
+  sources: Record<string, { updated: string }>;
   boros: string[];
   neighborhoods: Geography;
   layers: { source: string; areas: Record<string, number[]> }[];
 };
 export type Summary = {
+  cutoff: string;
   audit: Record<string, number>;
   conditions: string[];
   names: string[][];
@@ -58,20 +65,7 @@ export async function packed(path: string) {
   return new Response(r.body.pipeThrough(new DecompressionStream("gzip")));
 }
 export function csv(name: string, rows: (number | string)[][]) {
-  const data = rows
-    .map((r) =>
-      r
-        .map(
-          (n) =>
-            '"' +
-            String(n)
-              .replace(/^[=@+\-]/, (c) => (typeof n === "number" ? c : "'" + c))
-              .replaceAll('"', '""') +
-            '"',
-        )
-        .join(","),
-    )
-    .join("\r\n");
+  const data = rows.map((r) => r.map(quote).join(",")).join("\r\n");
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
     new Blob([data], { type: "text/csv;charset=utf-8" }),
@@ -124,6 +118,7 @@ export function scope(m: Meta, value: string) {
             ].filter(Boolean)
           : [];
   return {
+    key: value,
     column,
     members,
     profile,

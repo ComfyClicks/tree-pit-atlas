@@ -101,6 +101,7 @@ for (const [key, p] of Object.entries(people)) {
   if (result.photo)
     assert(
       result.photo.file.startsWith("2027-" + key + ".") &&
+        /^2027-\d+-\d+\.(jpg|png|webp)$/.test(result.photo.file) &&
         result.photo.terms?.startsWith("https://creativecommons.org/") &&
         result.photo.author &&
         result.photo.url.startsWith("https://commons.wikimedia.org/"),
@@ -142,8 +143,15 @@ const esc = (v: string) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const link = (url: string, label: string) =>
-  `<a href="${esc(url)}">${esc(label)}</a>`;
+const link = (url: string, label: string) => {
+  assert(
+    url === "#method" ||
+      url === "../#method" ||
+      (/^(https:\/\/|mailto:|tel:)/.test(url) && !/[\r\n]/.test(url)),
+    "Invalid public link",
+  );
+  return `<a href="${esc(url)}">${esc(label)}</a>`;
+};
 const name = (p: Person) =>
   p.status === "vacant"
     ? "Vacant seat"
@@ -313,7 +321,8 @@ for (const layer of meta.layers) {
           p.photo.author &&
             p.photo.title &&
             p.photo.license &&
-            p.photo.url.startsWith("https://"),
+            new URL(p.photo.url).protocol === "https:" &&
+            (!p.photo.terms || new URL(p.photo.terms).protocol === "https:"),
           key,
         );
       }
@@ -365,7 +374,7 @@ for (const layer of meta.layers) {
           .join("");
         const image = p.photo;
         const credits = image
-          ? `<p>Portrait · ${esc(image.author)} · ${link(image.url, image.title)} · ${image.terms ? link(image.terms, image.license) : esc(image.license)}.${portraitSource(image.file)}</p>`
+          ? `<p>Portrait · ${esc(image.author)} · ${link(image.url, image.title)} · ${image.terms ? link(image.terms, image.license) : esc(image.license)}.${["16-11.jpg", "16-14.jpg", "16-16.jpg"].includes(image.file) ? " Creator contact metadata removed." : portraitSource(image.file)}</p>`
           : "";
         const cv = p.bioguide
           ? link(

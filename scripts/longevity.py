@@ -6,9 +6,15 @@ from pathlib import Path
 import hashlib
 import json
 
-CUTOFF = date(2026, 12, 10)
+def cutoff(sources):
+    days={date.fromisoformat(sources[k]["updated"]) for k in ("hn5i-inap","bdjm-n7q4","4pt5-3vv4")}
+    if len(days)!=1:
+        raise ValueError("Reconcile different forestry dates before publishing")
+    return days.pop()
+
 FIRST = date(2015, 1, 1)
 META = json.loads(Path("public/data/manifest.json").read_text())["sources"]
+CUTOFF = cutoff(META)
 
 
 def records(key):

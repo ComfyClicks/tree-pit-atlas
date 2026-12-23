@@ -7,6 +7,7 @@ from shapely.geometry import shape
 import numpy as np
 from districts import features, inventory, unique, classify
 from forest import PACK
+from longevity import cutoff
 
 # Retain exact GlobalIDs privately. Code 0 means present outside the comparable
 # universe, 1 Empty/living, 2 Populated, 3 ambiguous. No missing-as-zero.
@@ -72,7 +73,8 @@ def snapshot(path):
         totals[n][status-1]+=1
     for _,n in living.values():
         totals[n][2]+=1
-    info={"rule":RULE,"sources":{k:{v:sources[k][v] for v in ["updated","sha256","rows"]} for k in INPUTS+BOUNDARIES},
+    assert forest["cutoff"]==cutoff(sources).isoformat()
+    info={"rule":RULE,"cutoff":forest["cutoff"],"sources":{k:{v:sources[k][v] for v in ["updated","sha256","rows"]} for k in INPUTS+BOUNDARIES},
           "codes":codes,"totals":totals,"ambiguous":{},"entries":{}}
     # Separate same-day exports for orders and inspections. The forest
     # files determine living status. Preserve both digests.
@@ -132,7 +134,11 @@ def read_info(path):
     with zipfile.ZipFile(path) as z:
         if z.testzip():raise ValueError("Archive integrity error")
         info=json.loads(z.read("manifest.json"))
+    day=cutoff(info["sources"]).isoformat()
+    # Baseline predates the cutoff field. Only allow that exact reviewed archive.
     info["digest"]=digest(path)
+    if info.get("cutoff")!=day and info["digest"]!="b0966809f5bbd6a002287b7537a6aa749efc8d2b3c4767db17245412325efb04":
+        raise ValueError("Archive cutoff mismatch")
     return info
 
 def records(path,info,name):
@@ -141,25 +147,32 @@ def records(path,info,name):
     out={k:(s,n) for k,s,n in ROW.iter_unpack(buf)}
     if len(out)*ROW.size!=len(buf) or len(out)!=info["entries"][name]:
         raise ValueError("Missing or duplicate IDs")
+    valid={0,1,3} if name=="trees" else {0,1,2,3}
+    if any(s not in valid or i>=len(info["codes"]) or (s in (0,3) and i) for s,i in out.values()):
+        raise ValueError("Invalid status or NTA index")
+    observed=Counter(out.values())
+    if len(info["totals"])!=len(info["codes"]) or observed[3,0]!=info["ambiguous"][name]:
+        raise ValueError("Archive coverage mismatch")
+    for i,row in enumerate(info["totals"]):
+        actual=[observed[1,i]] if name=="trees" else [observed[1,i],observed[2,i]]
+        if actual!=(row[2:] if name=="trees" else row[:2]):
+            raise ValueError("Inventory totals mismatch")
     return out
 
-def publish(current,previous=None):
+def publish(current,previous=None,previous_sha=None):
     now=read_info(current)
     if now["rule"]!=RULE:raise ValueError("Unknown snapshot rules")
     prior=read_info(previous) if previous else None
-    if prior: compatible(prior,now)
+    if prior:
+        if prior["digest"]!=previous_sha:
+            raise ValueError("Supply previous archive SHA-256 from the retained release manifest")
+        compatible(prior,now)
     meta=json.loads(Path("public/data/manifest.json").read_bytes())
     assert all(all(meta["sources"][k][f]==v for f,v in s.items()) for k,s in now["sources"].items())
     assert now["codes"]==[a["code"] for a in meta["neighborhoods"]["areas"]]
     diff=[{} for _ in now["codes"]]
     for name in NAMES:
         rows=records(current,now,name)
-        observed=Counter(rows.values())
-        for i,t in enumerate(now["totals"]):
-            if name=="trees":
-                assert observed[(1,i)]==t[2]
-            else:
-                assert (observed[(1,i)],observed[(2,i)])==tuple(t[:2])
         if previous:
             for i,r in delta(records(previous,prior,name),rows,name=="trees").items():
                 diff[i].update(r)
@@ -172,6 +185,7 @@ if __name__=="__main__":
     parser.add_argument("archive",type=Path)
     parser.add_argument("--create",action="store_true")
     parser.add_argument("--previous",type=Path)
+    parser.add_argument("--previous-sha256")
     args=parser.parse_args()
     if args.create:snapshot(args.archive)
-    publish(args.archive,args.previous)
+    publish(args.archive,args.previous,args.previous_sha256)

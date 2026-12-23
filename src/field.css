@@ -71,7 +71,7 @@
   #controls:has(#precision) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #controls:has(#precision) label:has(:is(#scope, #follow, #issue)) {
+  #controls:has(#precision) label:has(:is(#scope, #issue)) {
     grid-column: 1/-1;
   }
   #controls:has(#precision) label {
@@ -175,4 +175,35 @@ aside:has(#picked:not(:empty)) .queues {
   #controls:has(#precision) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+#baseStatus {
+  position: absolute;
+  left: 12px;
+  bottom: 38px;
+  background: white;
+  color: #193d37;
+  z-index: 2;
+  padding: 5px 9px;
+  font-size: 13px;
+  border-radius: 8px;
+  max-width: 88%;
+}
+#baseStatus button,
+#notice button {
+  background: white;
+  color: #114e40;
+  text-decoration: underline;
+  border: none;
+  cursor: pointer;
+  font-size: inherit;
+  padding: 6px;
+}
+.recheck {
+  border-left: 3px solid #a85c21;
+  padding-left: 10px;
+  color: #633819;
+}
+.attribution {
+  font-size: 13px;
 }

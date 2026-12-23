@@ -436,7 +436,7 @@ tbody tr:hover {
 }
 .timeline div {
   position: relative;
-  width: 8.333%;
+  flex: 1 1 0;
   height: 100%;
   display: flex;
   align-items: center;

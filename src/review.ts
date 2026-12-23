@@ -1,5 +1,6 @@
 import {
   csv,
+  requireChoice,
   el,
   esc,
   get,
@@ -20,7 +21,26 @@ import {
 } from "./street-map";
 import type { Row } from "./analysis";
 type Live = [number, string][];
+type Observation = [number, string, string, string];
+const observed = (b: Bed) =>
+  b.facts.some((f) =>
+    ["Full", "Shaft", "Shaft- Uprooted", "Stump", "Stump - Uprooted"].includes(
+      f[2],
+    ),
+  );
+const full = (b: Bed) =>
+  b.facts.some(
+    (f) =>
+      f[2] === "Full" &&
+      ["Excellent", "Good", "Fair", "Poor", "Critical"].includes(f[3]),
+  );
+const describe = (b: Bed) =>
+  b.facts.map(
+    ([id, kind, form, condition]) =>
+      `#${id} · ${kind || "Type unknown"} · ${form || "Structure unreported"} / ${condition || "Condition unreported"}`,
+  );
 type Bed = {
+  facts: Observation[];
   row: Row;
   inspection: string;
   trees: Live;
@@ -65,7 +85,7 @@ const flagText = (r: Row) =>
     .filter(Boolean)
     .join(" · ") || "Other history";
 const site = "https://data.cityofnewyork.us/d/";
-const sources = `<summary>Methods & sources</summary><p>Each row is a street planting space. Candidates require literal Empty status. The initial screen uses source geometry, a dated closed inspection since 2022, and no linked Full tree, stump, shaft, open work or planting evidence. The date is the latest linked closed inspection’s inspection date, regardless of inspection type. It cannot verify current vacancy. The year cutoffs are adjustable review criteria, not Parks standards. No open order in these files does not rule out a plan.</p>
+const sources = `<summary>Methods & sources</summary><p>Each row is a street planting space. Candidates require literal Empty status. The initial screen uses source geometry, a dated closed inspection since 2022, and no linked Full tree, stump, shaft, open work or planting evidence. The date is the latest linked closed inspection’s inspection date, regardless of inspection type. It cannot verify current vacancy. All observations tied on that date are retained. Full, Shaft, uprooted Shaft or Stump are review flags. Full with a living condition means Excellent through Critical at inspection. A later edit, retirement or removal may supersede that observation. Missing structure does not establish vacancy. Shared coordinates can represent distinct IDs. The year cutoffs are adjustable review criteria, not Parks standards. No open order in these files does not rule out a plan.</p>
 <p>Living links use distinct Full Tree Points in Excellent through Critical condition without a qualifying later completed removal. One space can have multiple trees. The broader conflict flag also includes shafts, stumps and Full records outside that definition. An approximate point uses an address fallback. Space and tree edits are separate from inspection dates. DNP means Do Not Plant. Retired and DNP records are shown separately and never enter candidate lists. Unmapped and ambiguous records are excluded.</p>
 <p>Neighborhood counts use all mapped Empty street records across each whole 2020 NTA before other filters. Canopy is percent of land, from 2017–21 LiDAR. HVI is NYC Health’s 2023 Heat Vulnerability Index, 1–5. Green space contributes to HVI. The filters overlap and are never added into a score. 197 of 262 NTA codes have an HVI. Unknowns only pass an unrestricted filter. These area measures do not describe individual sites.</p><p>
 <a href="${site}82zj-84is">Planting spaces</a> · <a href="${site}hn5i-inap">Tree Points</a> · <a href="${site}4pt5-3vv4">Inspections</a> · <a href="${site}bdjm-n7q4">Work orders</a> · <a href="${site}9nt8-h7nd">DCP areas</a> · <a href="https://www.arcgis.com/home/item.html?id=33f084d23bb540259f53e6c25d2cd4e7">NYC Parks, University of Vermont & The Nature Conservancy</a> · <a href="https://github.com/nychealth/EHDP-data/blob/production/indicators/data/2411.json">NYC Health HVI</a> · <a href="./field/Health-LICENSE.txt">License</a></p>`;
@@ -75,6 +95,7 @@ export async function review(
   area: Area,
   params: URLSearchParams,
   update: (values: Record<string, string>) => void,
+  geography: string,
 ) {
   const candidates = view === "inspect";
   const [context, audit, parts] = await Promise.all([
@@ -87,7 +108,7 @@ export async function review(
         Promise.all([
           packed("data/" + b + ".bin").then((r) => r.json() as Promise<Row[]>),
           packed("field/review-" + b + ".bin").then(
-            (r) => r.json() as Promise<[number, string, Live][]>,
+            (r) => r.json() as Promise<[number, string, Live, Observation[]][]>,
           ),
         ]),
       ),
@@ -98,8 +119,13 @@ export async function review(
     let i = 0;
     for (const row of rows) {
       if (row[4] !== 0) continue;
-      const [oid, inspection, trees] = extras[i++];
-      if (row[0] !== oid) throw Error("Evidence index mismatch");
+      const [oid, inspection, trees, facts] = extras[i++];
+      if (
+        !facts ||
+        Boolean(inspection) !== Boolean(facts.length) ||
+        row[0] !== oid
+      )
+        throw Error("Evidence index mismatch");
       if (
         (candidates && row[3]) ||
         (area.column && !area.members.includes(Number(row[area.column])))
@@ -112,6 +138,7 @@ export async function review(
         row,
         inspection,
         trees,
+        facts,
         cover,
         hvi,
         total: audit.totals[row[12]] ?? 0,
@@ -132,12 +159,25 @@ export async function review(
   ) {
     defaults[key] = initial;
     const v = params.get(key === "precision" ? view + "Precision" : key);
+    requireChoice(v === null || values.some(([k]) => k === v));
     controls.insertAdjacentHTML(
       "beforeend",
       `<label>${title}<select id="${key}">${options(values as [string, string][], values.some(([k]) => k === v) ? v! : initial)}</select></label>`,
     );
   }
   if (candidates) {
+    field(
+      "observation",
+      "Observed structure",
+      [
+        ["all", "All observations"],
+        ["structure", "Structure recorded"],
+        ["full", "Full · living condition"],
+        ["ties", "Multiple on same date"],
+        ["clear", "No structure flag"],
+      ],
+      "all",
+    );
     field("minimum", "Empty in whole NTA", minimum, "500");
     field(
       "cover",
@@ -163,7 +203,7 @@ export async function review(
     );
     field(
       "inspected",
-      "Last closed inspection",
+      "Closed inspection date",
       [
         ["2024", "Since 2024"],
         ["2022", "Since 2022"],
@@ -199,7 +239,7 @@ export async function review(
   );
   const value = (k: string) => (el(k) as HTMLSelectElement).value;
   el("context").textContent =
-    "Spaces Oct 22, 2026 · Forestry Dec 10, 2026" +
+    `Spaces ${meta.sources["82zj-84is"].updated} · Trees, orders & inspections ${meta.sources["hn5i-inap"].updated}` +
     (candidates
       ? " · Canopy 2017–21 · HVI 2023"
       : " · Last dated closed inspection");
@@ -260,12 +300,15 @@ export async function review(
     b.trees
       .map(([id, date]) => "#" + id + " · edited " + (date || "unknown"))
       .join(", ");
+  const duplicates = new Map<string, number>();
+  const countAt = (b: Bed) => duplicates.get(b.point.join()) ?? 1;
   const cols = [
     "Address",
     "Space ID",
     "Status",
     "Neighborhood",
     "Inspection",
+    "Latest observations",
     "Living links",
     "Location",
     "NTA empty",
@@ -279,6 +322,19 @@ export async function review(
     states[b.row[3]],
     nta(b).name,
     b.inspection || "Unknown",
+    [
+      observed(b)
+        ? full(b)
+          ? "Full · living condition"
+          : "Structure recorded"
+        : b.facts.length
+          ? "No structure flag"
+          : "Unknown",
+      b.facts.length > 1 ? "Tied date" : "",
+      countAt(b) > 1 ? countAt(b) + " at point" : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
     b.trees.length,
     b.row[9] ? "Approximate" : "Source",
     b.total,
@@ -290,6 +346,8 @@ export async function review(
     const r = b.row;
     el("picked").innerHTML =
       `<div class="eyebrow">Space #${r[0]} · ${states[r[3]]}</div><h2>${esc(r[7])}</h2><p>${esc(nta(b).name)} · ${r[9] ? "Approximate" : "Source geometry"}<br>${r[2]}, ${r[1]}</p>
+ ${b.facts.length ? `<p><b>${b.facts.length > 1 ? "Tied inspections" : "Inspection"} · ${b.inspection}</b><br>${describe(b).map(esc).join("<br>")}<br>${observed(b) ? "Structure observed then. Verify current conditions." : ""}</p>` : ""}
+ ${countAt(b) > 1 ? `<p>${countAt(b)} matches share this point. Check IDs before visiting.</p>` : ""}
  <p>${flagText(r)}<br>${liveText(b) || "No qualifying living link"}</p><dl>${[
    ["Space edit", r[6] || "Unknown"],
    ["Inspection", b.inspection || "Unknown"],
@@ -315,6 +373,14 @@ export async function review(
         return false;
       if (candidates)
         return (
+          (state.observation === "all" ||
+            (state.observation === "ties"
+              ? b.facts.length > 1
+              : state.observation === "full"
+                ? full(b)
+                : state.observation === "structure"
+                  ? observed(b)
+                  : !observed(b))) &&
           !(f & 16) &&
           !b.trees.length &&
           b.total >= +minimum &&
@@ -342,19 +408,29 @@ export async function review(
       }
     });
     const areas = new Set(matches.map((b) => b.row[12])).size;
+    duplicates.clear();
+    let structures = 0,
+      livingConditions = 0,
+      ties = 0;
     let live = 0,
       approx = 0,
       missing = 0;
     for (const b of matches) {
+      const point = b.point.join();
+      duplicates.set(point, (duplicates.get(point) ?? 0) + 1);
+      if (observed(b)) structures++;
+      if (full(b)) livingConditions++;
+      if (b.facts.length > 1) ties++;
       live += b.trees.length;
       approx += b.row[9];
       if (!b.inspection) missing++;
     }
     el("compactCount").textContent = matches.length
-      ? `${num(matches.length)} ${candidates ? "candidates" : "spaces"} · ${num(areas)} neighborhoods`
+      ? `${num(matches.length)} ${candidates ? "candidates" : "spaces"} · ${num(areas)} neighborhoods${candidates && structures ? ` · ${num(structures)} with structure evidence` : ""}`
       : "No matches. Adjust the criteria or geography.";
     el("summary").innerHTML =
       `<div class="reviewCount"><strong>${num(matches.length)}</strong> ${candidates ? "candidates" : "spaces"}<small>${num(areas)} neighborhoods${candidates ? "" : " · " + num(live) + " living links"}</small></div>
+ ${candidates ? `<p class="recheck"><b>${num(structures)} with structure evidence</b> on the latest inspection date, including ${num(livingConditions)} Full with a living condition. ${num(ties)} tied dates · ${num(duplicates.size)} unique points.</p>` : ""}
  <p>${matches.length ? "Select a point for the nearest matching record." : "No matches. Adjust the criteria or geography."}</p>
  <div class="keys"><span>● Source</span><span>■ Approximate</span></div>
  <p>${num(approx)} approximate · ${num(missing)} without a dated inspection${live ? "<br>Plum marks indicate a living link." : ""}</p>`;
@@ -387,7 +463,7 @@ export async function review(
     );
     const criteria = new URLSearchParams({
       ...state,
-      scope: params.get("scope") || "citywide",
+      scope: area.key || "citywide",
     }).toString();
     const button = el("download") as HTMLButtonElement;
     button.disabled = !matches.length;
@@ -396,6 +472,12 @@ export async function review(
           csv("atlas-" + view, [
             [
               ...cols,
+              "Geography",
+              "Scope",
+              "Latest closed inspections (ID, type, structure, condition)",
+              "Tied date",
+              "Matching IDs at point",
+              "Inspection source",
               "NTA code",
               "Borough",
               "Longitude",
@@ -403,7 +485,9 @@ export async function review(
               "Space edit",
               "Tree IDs and edits",
               "Space snapshot",
-              "Forestry snapshot",
+              "Trees snapshot",
+              "Inspections snapshot",
+              "Orders snapshot",
               "Source",
               "Context",
               "Criteria",
@@ -411,14 +495,22 @@ export async function review(
             ],
             ...matches.map((b) => [
               ...row(b),
+              geography,
+              area.key || "citywide",
+              describe(b).join(" | ") || "Unknown",
+              b.facts.length > 1 ? "Yes" : "No",
+              countAt(b),
+              site + "4pt5-3vv4",
               nta(b).code,
               meta.boros[b.row[11]],
               b.row[1],
               b.row[2],
               b.row[6],
               liveText(b),
-              "2026-10-22",
-              "2026-12-10",
+              meta.sources["82zj-84is"].updated,
+              meta.sources["hn5i-inap"].updated,
+              meta.sources["4pt5-3vv4"].updated,
+              meta.sources["bdjm-n7q4"].updated,
               site + "82zj-84is",
               "NTA · NYC Parks / UVM / TNC canopy 2017–21 / Health HVI 2023",
               criteria,

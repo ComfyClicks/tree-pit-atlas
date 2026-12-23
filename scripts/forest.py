@@ -82,8 +82,8 @@ def parents(oid,b,meta):
     return space, street
 
 
-def trees(space, empty, approx):
-    removed, audit = removals()
+def trees(space, empty, approx, cutoff=CUTOFF):
+    removed, audit = removals(cutoff)
     live, events, labels = [], [], defaultdict(Counter)
     counts = Counter()
     ids, objects = set(), set()
@@ -98,7 +98,7 @@ def trees(space, empty, approx):
         counts["linked"]+=1
         planted = pl[:10]
         finished = removed.get(key)
-        if planted and FIRST<=planted<=CUTOFF.isoformat():
+        if planted and FIRST<=planted<=cutoff.isoformat():
             events.append((i,date.fromisoformat(planted).year,0))
         if finished and (not planted or planted < finished):
             events.append((i,date.fromisoformat(finished).year,1))
@@ -219,10 +219,12 @@ def build():
             parts = meta["benchmarks"][j+2][key]
             assert [e,total] == [sum(p[j] for p in parts) for j in (1,2)]
             summaries[f"{j+13}-{key}"] = [int(living[select].sum()),e,total]
-    report = dict(digests=checks,conditions=CONDITIONS,names=names,counts=counts,audit=audit,
+    report = dict(cutoff=CUTOFF.isoformat(),digests=checks,conditions=CONDITIONS,names=names,counts=counts,audit=audit,
                   sizes=sizes,areas=areas,districts=summaries,streets=len(lines),
                   annual={str(t):dict(sorted(Counter(y for _,y,k in events if k==t).items())) for t in [0,1]})
     (OUT/"summary.json").write_text(json.dumps(report,separators=(",",":"),ensure_ascii=False)+"\n")
+    from overview import write
+    write(OUT)
     target = Path("public/forest")
     if target.exists():
         shutil.rmtree(target)

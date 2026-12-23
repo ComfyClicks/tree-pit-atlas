@@ -1,5 +1,6 @@
 import {
   get,
+  requireChoice,
   el,
   num,
   pct,
@@ -46,6 +47,10 @@ function sources(html: string) {
 }
 async function health(params: URLSearchParams, update: Update) {
   const { cd } = await get<{ cd: CD[] }>("field/context.json");
+  if (params.has("cd"))
+    requireChoice(cd.some((d) => String(d.id) === params.get("cd")));
+  if (params.has("outcome"))
+    requireChoice(["heat", "asthma"].includes(params.get("outcome")!));
   let chosen =
     cd.find((d) => String(d.id) === params.get("cd")) ??
     cd.find((d) => d.id === 301)!;
@@ -86,10 +91,10 @@ async function health(params: URLSearchParams, update: Update) {
       esc(`${d.id} · ${d.name}, ${pct(d.canopy)} canopy, ${rate(d)} ${unit}`);
     el("display").innerHTML =
       `<div class="duo healthPanel"><div class="graphic">
-<svg viewBox="0 0 610 447" role="group" aria-label="Canopy and ${name.toLowerCase()} visits by community district">
+<a class="skip" href="#values">Skip points to data table</a><svg viewBox="0 0 610 447" role="group" aria-label="Canopy and ${name.toLowerCase()} visits by community district">
 <text x="50" y="26">${name} visits ${unit}</text>${grid}
 <text x="305" y="431" text-anchor="middle">Land with tree canopy</text>
-${reported.map((d) => `<a role="button" tabindex="0" data-cd="${d.id}" aria-label="${desc(d)}"><title>${desc(d)}</title><circle cx="${50 + d.canopy * 10.2}" cy="${355 - d[field]! * (heat ? 12.2 : 0.61)}" r="8" fill="#116456" fill-opacity=".8"/></a>`).join("")}</svg>
+${reported.map((d) => `<a role="button" tabindex="0" data-cd="${d.id}" aria-label="${desc(d)}"><title>${desc(d)}</title><circle pointer-events="all" cx="${50 + d.canopy * 10.2}" cy="${355 - d[field]! * (heat ? 12.2 : 0.61)}" r="8" fill="#116456" fill-opacity=".8"/></a>`).join("")}</svg>
 <p>Each point represents one community district. ${heat ? "Two suppressed rates are omitted from the plot. " : ""}Area-level patterns cannot establish causes or individual risk.</p></div>
 <aside><div id="cdInfo" aria-live="polite"></div>
 <svg class="cdMap" viewBox="0 0 702 704" aria-hidden="true">${cd.map((d) => `<path data-cd="${d.id}" fill-rule="evenodd" d="${d.path}"><title>${desc(d)}</title></path>`).join("")}</svg>
@@ -215,6 +220,7 @@ async function changes(meta: Meta, params: URLSearchParams, update: Update) {
   const scope = params.get("scope") ?? "";
   const pre =
     params.get("area") ?? (/^12-\d+$/.test(scope) ? scope.slice(3) : "-1");
+  requireChoice(opts.some(([k]) => k === pre));
   const dates = (s: Snapshot) =>
     `Spaces ${s.sources["82zj-84is"].updated} · Trees ${s.sources["hn5i-inap"].updated}`;
   el("context").textContent = (prior ? dates(prior) + " → " : "") + dates(now);
@@ -303,7 +309,13 @@ async function changes(meta: Meta, params: URLSearchParams, update: Update) {
             : []),
         ]),
       ]);
-    update({ area: String(i) });
+    update({
+      area: String(i),
+      scope: i > 0 ? "12-" + i : "",
+      office: "",
+      ids: "",
+      taxon: "",
+    });
   }
   control("area").onchange = draw;
   draw();

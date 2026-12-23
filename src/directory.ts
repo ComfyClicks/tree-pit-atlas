@@ -28,6 +28,7 @@ function update() {
     const list = group.querySelector("ol")!;
     const rows = Array.from(list.querySelectorAll<HTMLLIElement>("li"));
     const key = order.value;
+    const original = rows.slice();
     rows.sort((a, b) => {
       const diff =
         key === "name"
@@ -49,7 +50,8 @@ function update() {
         );
       if (!row.hidden) found++;
     }
-    list.replaceChildren(...rows);
+    if (rows.some((row, i) => row !== original[i]))
+      list.replaceChildren(...rows);
     group.hidden = !found;
     count += found;
   }

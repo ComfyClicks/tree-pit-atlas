@@ -313,17 +313,31 @@ td:last-child {
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 550px) {
+  .mast .contact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .mast > div:first-child {
+    width: 100%;
+  }
   .contact a {
-    font-size: 12px;
-    padding: 8px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 7px 4px;
+    font-size: 13px;
   }
-  .contact a:last-child {
-    border: none;
-    background: none;
+  .controls label {
+    min-height: 36px;
   }
-  .contact {
-    gap: 4px;
+  .controls select {
+    font-size: 16px;
+    max-width: 44vw;
+    padding-inline: 6px;
   }
 }
 @media (min-width: 761px) {

@@ -311,7 +311,14 @@ try {
   for (const width of [320, 390, 768, 1360]) {
     await p.setViewportSize({ width, height: width < 500 ? 890 : 1040 });
     await p.goto(home + "house-3/?year=2027");
-    await $(".districtJump a").press("Enter");
+    const toComparison = new URL(
+      await $(".districtJump a[href*=explore]").getAttribute("href"),
+      p.url(),
+    );
+    assert.equal(toComparison.searchParams.get("ids"), "3");
+    assert.equal(toComparison.searchParams.get("year"), "2027");
+    assert.equal(toComparison.searchParams.get("scope"), "16-3");
+    await $(".districtJump a[href*=districts]").press("Enter");
     await p.waitForURL(base + "districts/house-3/?year=2027");
     assert.deepEqual(await $("#reference option").allTextContents(), [
       "NYC",
@@ -320,6 +327,11 @@ try {
     assert.equal(await $("dl dd").first().innerText(), "184,209");
     await inspect(width === 390 ? "Mobile-District" : "");
     await $("#margins").press("Space");
+    assert.match(await $("dl dd").first().innerText(), /±4,249/);
+    await $("#reference").selectOption("1");
+    await p.reload();
+    assert.equal(await $("#reference").inputValue(), "1");
+    assert.ok(await $("#margins").isChecked());
     assert.match(await $("dl dd").first().innerText(), /±4,249/);
     await inspect(width === 1360 ? "NY3-Margins" : "");
     await $(".contact a[href*=representatives]").press("Enter");

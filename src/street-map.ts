@@ -509,13 +509,14 @@ async function species(
   );
   const speciesColor = ["#087562", "#6442a2", "#1370af", "#b04c72", "#956508"];
   const color = names.map(() => "#718783");
-  ranked
-    .filter(Boolean)
-    .slice(0, 5)
-    .forEach((t, i) => (color[t] = speciesColor[i]));
+  const resolved = ranked.filter(Boolean),
+    leaders = resolved.slice(0, 5);
+  leaders.forEach((t, i) => (color[t] = speciesColor[i]));
   const category = color.map((c) =>
     c === "#718783" ? 5 : speciesColor.indexOf(c),
   );
+  // Reuse one screen grid across pan/zoom frames.
+  let bins = new Uint32Array(0);
   let multicolor = false;
   let size = 0;
   function paint(
@@ -533,7 +534,9 @@ async function species(
         cols = Math.ceil(w / step),
         rows = Math.ceil(h / step);
       const stride = 7,
-        bins = new Uint32Array(cols * rows * stride);
+        length = cols * rows * stride;
+      if (bins.length !== length) bins = new Uint32Array(length);
+      else bins.fill(0);
       for (let j = 0; j < size; j++) {
         const i = matches[j],
           px = x(gx[i]),
@@ -655,16 +658,14 @@ async function species(
  ${
    choice.disabled
      ? ""
-     : `<div class="eyebrow">All species in area</div><h2>${ranked.filter(Boolean).length} resolved labels</h2><p>${num(counts[0])} unresolved trees</p><div class="popular">${ranked
-         .filter(Boolean)
-         .slice(0, 5)
+     : `<div class="eyebrow">All species in area</div><h2>${resolved.length} resolved labels</h2><p>${num(counts[0])} unresolved trees</p><div class="popular" role="group" aria-label="Leading species by count, relative to the largest">${leaders
          .map(
            (i) =>
-             `<button data-species="${i}" aria-pressed="${chosen === i}"><span>${multicolor ? dot(color[i], esc(s.names[i][1] || names[i])) : esc(s.names[i][1] || names[i])}</span> ${num(counts[i])}</button>`,
+             `<button style="--portion:${(counts[i] * 100) / counts[leaders[0]]}%" data-species="${i}" aria-pressed="${chosen === i}"><span>${multicolor ? dot(color[i], esc(s.names[i][1] || names[i])) : esc(s.names[i][1] || names[i])}</span> ${num(counts[i])}</button>`,
          )
          .join(
            "",
-         )}${multicolor ? dot("#718783", "Other & unresolved") : ""}</div><p>${num(conflicts)} shown trees also link to Empty spaces.</p>`
+         )}${multicolor ? dot("#718783", "Other & unresolved") : ""}</div><p>${num(conflicts)} shown trees link to spaces marked Empty. Snapshots can disagree.</p>`
  }`;
     for (const e of document.querySelectorAll<HTMLButtonElement>(
       "[data-species]",

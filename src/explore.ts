@@ -19,7 +19,7 @@ import {
   type Summary,
   type View,
 } from "./explorer-tools";
-import population from "../data/population.json";
+import "./header.css";
 import "./explore.css";
 
 type Census = Record<string, [number, number | null]>;
@@ -57,15 +57,22 @@ const requested = params.get("view") || "map";
 const view: View = Object.hasOwn(views, requested)
   ? (requested as View)
   : "map";
-const level = Math.max(
-  0,
-  offices.findIndex((o) => o.slug === params.get("office")),
-);
+const districtScope = /^(13|14|15|16)-(\d+)$/.exec(params.get("scope") ?? "");
+const level = params.has("office")
+  ? Math.max(
+      0,
+      offices.findIndex((o) => o.slug === params.get("office")),
+    )
+  : districtScope
+    ? Number(districtScope[1]) - 13
+    : 0;
 const office = offices[level];
 const metric =
   measures.find((m) => m[0] === params.get("measure")) ?? measures[0];
 let meta: Meta, s: Summary;
+let population: Record<string, Census> = {};
 let selected: number[] = [];
+let localRegion = "";
 const label = (id: number) => office.label + " " + id;
 const link = (id: number) => profile(districtPath(level + 13, id));
 const year = params.get("year");
@@ -78,6 +85,26 @@ function address(values: Record<string, string>) {
   return u.pathname + u.search;
 }
 function nav() {
+  const root = new URL("./", location.href),
+    rankings = new URL("./representatives/", root);
+  if (year === "2026" || year === "2027") {
+    root.searchParams.set("year", year);
+    rankings.searchParams.set("year", year);
+    el("home").setAttribute("href", "./?year=" + year);
+  }
+  const region = localRegion;
+  if (meta) {
+    const district =
+      isDistrict && selected.length
+        ? districtPath(13 + level, selected[0])
+        : scope(meta, region).profile;
+    if (district) {
+      root.searchParams.set("district", district);
+      rankings.searchParams.set("office", district.split("-")[0]);
+    } else if (region) root.searchParams.set("scope", region);
+  }
+  el("mapLink").setAttribute("href", root.href);
+  el("rankings").setAttribute("href", rankings.href);
   el("views").innerHTML = Object.entries(views)
     .map(
       ([k, v]) =>
@@ -104,7 +131,7 @@ type District = {
 function district(id: number): District {
   const k = level + 13 + "-" + id;
   const [living, empty, total] = s.districts[k];
-  const p = (population.profiles as unknown as Record<string, Census>)[k];
+  const p = population[k];
   const data: Record<string, number> = {
     living,
     empty,
@@ -140,7 +167,7 @@ function download(h: string[], r: (string | number)[][]) {
 function cards(d: District) {
   const v = d.data,
     [key, n, f] = metric;
-  return `<div class="eyebrow">NYC portion</div><h2>${label(d.id)}</h2><a href="${link(d.id)}">District profile →</a>
+  return `<div class="cardActions"><a href="${link(d.id)}">District profile →</a><a class="pill" href="${esc(address({ view: "compare", scope: level + 13 + "-" + d.id, ids: [d.id, ...selected.filter((i) => i !== d.id)].slice(0, 4).join(",") }))}">Compare →</a></div>
  <dl>${[
    [n, f(v[key])],
    ["Recorded empty", num(v.empty)],
@@ -149,8 +176,7 @@ function cards(d: District) {
    ["Living trees", num(v.living)],
  ]
    .map(([l, x]) => `<div><dt>${l}</dt><dd>${x}</dd></div>`)
-   .join("")}</dl>
- <a class="pill" href="${esc(address({ view: "compare", ids: [d.id, ...selected.filter((i) => i !== d.id)].slice(0, 4).join(",") }))}">Compare districts →</a>`;
+   .join("")}</dl>`;
 }
 function plot(rows: District[]) {
   const [k, n, f] = metric;
@@ -223,10 +249,10 @@ async function graph(rows: District[]) {
     " / " +
     ["Low", "Mid", "High"][tier(d.data.share, y)];
   const legend = map
-    ? `<div class="matrix"><strong>Empty share ↑</strong><div>${[6, 7, 8, 3, 4, 5, 0, 1, 2].map((i) => `<i style="background:${palette[i]};color:${[2, 5, 7, 8].includes(i) ? "white" : "#0d221f"}">${["L", "M", "H"][i % 3]}/${["L", "M", "H"][Math.floor(i / 3)]}</i>`).join("")}</div><strong>${n} →</strong></div><p>Low, mid and high thirds · upper limits for low and mid</p><p>${n} · ${x.map(f).join(" / ")}<br>Empty share · ${y.map(pct).join(" / ")}</p>`
-    : `<p>One point per district. Select a point to inspect the two measures.</p>`;
+    ? `<div class="matrix"><strong>Empty share ↑</strong><div>${[6, 7, 8, 3, 4, 5, 0, 1, 2].map((i) => `<i data-band="${i}" style="background:${palette[i]};color:${[2, 5, 7, 8].includes(i) ? "white" : "#0d221f"}">${["L", "M", "H"][i % 3]}/${["L", "M", "H"][Math.floor(i / 3)]}</i>`).join("")}</div><strong>${n} →</strong><p>Horizontal / vertical thirds<br>Low · mid · high</p><p>Upper limits for low and mid<br>${n} · ${x.map(f).join(" / ")}<br>Empty share · ${y.map(pct).join(" / ")}</p></div>`
+    : `<p>One point per district. Select a point to inspect it.</p>`;
   el("display").innerHTML =
-    `<div class="duo"><div class="graphic">${svg}</div><aside><label>Inspect<select id="inspect">${options(
+    `<div class="duo"><div class="graphic"><a class="skip" href="#inspect">Use district selector</a>${svg}<div id="selection"></div></div><aside><label>Inspect district<select id="inspect">${options(
       rows.map((r) => [String(r.id), label(r.id)]),
       "",
     )}</select></label><div id="inspectCard" aria-live="polite"></div>${legend}</aside></div>`;
@@ -235,6 +261,11 @@ async function graph(rows: District[]) {
     selected = [id, ...selected.filter((i) => i !== id)].slice(0, 4);
     (el("inspect") as HTMLSelectElement).value = String(id);
     el("inspectCard").innerHTML = cards(d);
+    const [horizontal, vertical] = group(d).split(" / ");
+    el("selection").innerHTML =
+      `<strong>${label(id)}</strong><span>${n} ${f(d.data[k])}${map ? " (" + horizontal + ")" : ""}</span><span>${pct(d.data.share)} empty${map ? " (" + vertical + ")" : ""}</span>`;
+    for (const cell of document.querySelectorAll<HTMLElement>("[data-band]"))
+      cell.classList.toggle("current", Number(cell.dataset.band) === index(d));
     for (const a of document.querySelectorAll<SVGAElement>("[data-pick]"))
       a.setAttribute("aria-pressed", String(Number(a.dataset.pick) === id));
     if (setScope)
@@ -300,7 +331,7 @@ function compare(rows: District[]) {
   (el("add") as HTMLSelectElement).disabled = selected.length >= 4;
   const updateRows = (ids: number[]) => {
     selected = ids;
-    update({ ids: ids.join(",") });
+    update({ ids: ids.join(","), scope: level + 13 + "-" + ids[0] });
     el("add").parentElement!.remove();
     compare(rows);
     (ids.length === 4
@@ -383,9 +414,12 @@ async function activity(area: ReturnType<typeof scope>) {
 }
 async function start() {
   nav();
-  [meta, s] = await Promise.all([
+  [meta, s, population] = await Promise.all([
     get<Meta>("data/manifest.json"),
     get<Summary>("forest/summary.json"),
+    isDistrict
+      ? get<Record<string, Census>>("districts/" + office.slug + ".json")
+      : {},
   ]);
   const titles = {
     map: "District patterns",
@@ -397,15 +431,18 @@ async function start() {
   };
   el("title").textContent = titles[view];
   document.title = titles[view] + " · Tree Pit Atlas";
-  if (year === "2026" || year === "2027")
-    el("home").setAttribute("href", "./?year=" + year);
   if (isDistrict) {
     const rows = Object.keys(meta.layers[level].areas).map((k) =>
       district(Number(k)),
     );
     selected = picks(
       rows.map((d) => d.id),
-      params.get("ids") ?? (level === 0 ? "6,50" : null),
+      params.get("ids") ??
+        (districtScope && Number(districtScope[1]) === 13 + level
+          ? districtScope[2]
+          : level === 0
+            ? "6,50"
+            : null),
     );
     el("controls").innerHTML = select(
       "office",
@@ -419,7 +456,9 @@ async function start() {
     el("context").textContent =
       "NYC portions · " +
       (level ? "ACS estimates" : "Modeled ACS estimates") +
-      " 2020–24 · Income in 2024 dollars · Street inventory Oct 22, 2026";
+      " 2020–24" +
+      (view === "compare" || metric[0] === "income" ? " · 2024 dollars" : "") +
+      " · Spaces Oct 22, 2026 · Trees Dec 10, 2026";
     if (view === "compare") compare(rows);
     else {
       el("controls").insertAdjacentHTML(
@@ -437,11 +476,12 @@ async function start() {
   } else {
     const places = geographicOptions(meta);
     const region = places.find(([k]) => k === params.get("scope"))?.[0] ?? "";
+    localRegion = region;
     const area = scope(meta, region);
     el("controls").innerHTML =
       select("scope", "Geography", places, region) +
       (area.profile
-        ? `<a href="${profile(area.profile)}">District profile →</a>`
+        ? `<a class="toProfile" href="${profile(area.profile)}">District profile →</a>`
         : "");
     change("scope", (scope) => {
       const [k, n] = scope.split("-");
@@ -453,13 +493,15 @@ async function start() {
       );
     });
     el("context").textContent =
-      "NYC Parks · Dec 10, 2026 · Linked street spaces from Oct 22, 2026";
+      "NYC Parks · Dec 10, 2026 · Street spaces Oct 22, 2026" +
+      (view === "gaps" ? " · Centerline Dec 20, 2026" : "");
     if (view === "activity") await activity(area);
     else {
       const module = await import("./street-map");
       await module.streetMap(view, area, s, params, update);
     }
   }
+  nav();
   el("sources").innerHTML = `<summary>Definitions & sources</summary>
  <p>${num(s.counts.empty)} Empty street spaces ÷ 908,339 comparable records (Empty + Populated) citywide. This fixed record status cannot establish physical vacancy, plantability or a plan. Assignment uses space coordinates including approximate fallbacks.</p>
  <p>${num(s.counts.living)} distinct linked Full trees in Excellent through Critical condition, excluding Dead, Unknown and later qualifying removals. ${num(s.counts.approxLiving)} approximate locations. ${num(s.counts.sharedSpaces)} Empty spaces also have a living tree record. The layers count different things. Conditions can be stale.</p>
@@ -484,5 +526,9 @@ async function start() {
 }
 start().catch((e) => {
   console.error(e);
-  el("loading").textContent = "Couldn’t load this view. Reload to try again.";
+  for (const id of ["display", "controls", "values", "sources"])
+    el(id).hidden = true;
+  el("loading").innerHTML =
+    'This view couldn’t load. <button id="retry">Retry</button>';
+  el("retry").onclick = () => location.reload();
 });

@@ -115,6 +115,13 @@ try {
   );
   await q('[data-pick="6"]').press("Enter");
   assert.equal(await q("#inspect").inputValue(), "6");
+  assert.equal(await q(".matrix .current").innerText(), "H/L");
+  assert.match(
+    await q("#mapLink").getAttribute("href"),
+    /year=2027&district=council-6/,
+  );
+  await q(".graphic .skip").press("Enter");
+  await p.waitForFunction(() => document.activeElement?.id === "inspect");
   await check("Districts");
   assert.match(await download(52), /City Council 50/);
   await q("nav a").nth(1).press("Enter");
@@ -143,6 +150,19 @@ try {
   await ready("compare");
   assert.equal(await q("[data-remove]").count(), 3);
   await check("Compare");
+  await q('[data-remove="50"]').press("Enter");
+  assert.match(await q("#mapLink").getAttribute("href"), /district=council-6/);
+  await q("#views a").nth(3).press("Enter");
+  await ready("activity");
+  assert.equal(await q("#scope").inputValue(), "13-6");
+  assert.equal(
+    await p.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .some((r) => r.name.includes("/districts/")),
+    ),
+    false,
+  );
   for (const [office, count] of [
     ["assembly", 65],
     ["senate", 28],
@@ -163,6 +183,9 @@ try {
       );
     }
   }
+  await goto("map", "&scope=16-3");
+  assert.equal(await q("#office").inputValue(), "house");
+  assert.equal(await q("#inspect").inputValue(), "3");
   await goto("activity");
   assert.match(await q(".events").innerText(), /126,327/);
   assert.match(await q(".events").innerText(), /3,089/);
@@ -221,6 +244,34 @@ try {
   await q("#records").selectOption("both");
   assert.match(await q(".keys").innerText(), /135,993/);
   await check("Citywide");
+  // Geography and roster survive a round trip through the public entry points.
+  await home.locator("#clearPlace").press("Enter");
+  await home.locator("#adjust").press("Enter");
+  await home.locator("#boro").selectOption("1");
+  const borough = await home.locator("#explore").getAttribute("href");
+  assert.match(borough, /scope=11-1/);
+  await p.goto(borough);
+  await ready("species");
+  assert.equal(await q("#scope").inputValue(), "11-1");
+  await q("#mapLink").press("Enter");
+  await q("#count strong").waitFor();
+  assert.equal(await q("#boro").inputValue(), "1");
+  assert.equal(await q("#count strong").innerText(), "12,702");
+  assert.match(await q("#directory").getAttribute("href"), /year=2027/);
+  await goto("activity", "&scope=group-0");
+  await q("#mapLink").press("Enter");
+  await q("#count strong").waitFor();
+  assert.equal(await q("#count strong").innerText(), "965");
+  assert.match(await q("#explore").getAttribute("href"), /scope=group-0/);
+  await p.route("**/districts/council.json", (route) => route.abort(), {
+    times: 1,
+  });
+  await p.goto(base + "explore.html");
+  await q("#retry").waitFor();
+  assert.ok(await q("#download").isDisabled());
+  await check();
+  await q("#retry").press("Enter");
+  await ready("map");
   await p.addInitScript(() => {
     const old = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {

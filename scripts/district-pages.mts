@@ -13,6 +13,23 @@ const {
 }: { profiles: Record<string, RecordData>; period: string } = JSON.parse(
   readFileSync("data/population.json", "utf8"),
 );
+// Only the six ACS series used by Explore. Profiles retain the full published detail.
+export function comparisonData(keys: string[]) {
+  return Object.fromEntries(
+    keys.map((key) => [
+      key,
+      Object.fromEntries(
+        ["population", "income", "age", "college", "poverty", "renter"].map(
+          (field) => {
+            const pair = profiles[key][field];
+            assert(Number.isFinite(pair[0]), key + " " + field);
+            return [field, pair];
+          },
+        ),
+      ),
+    ]),
+  );
+}
 const groups: [string, string, string[][]][] = [
   [
     "Age",
@@ -154,7 +171,7 @@ export function districtPage(
     ? `This district draws ${d.split[0].toFixed(1)}% of residents and ${d.split[1].toFixed(1)}% of households from split block groups. Within those groups, 2020 block population allocates people and housing units allocate households and homes. Where a base is zero we use the other weight. This assumes similar distributions within each group. Medians interpolate grouped counts. Counts and income round to hundreds and thousands respectively. No district margin captures this modeling uncertainty. <a href="https://www.nyc.gov/site/districting/maps/maps.page">Council plan</a>`
     : `Census geography ${d.geo}. ${d.geo?.startsWith("510") || d.geo?.startsWith("612") ? "Only the published NYC county portion is included." : "The full district falls within NYC."} Age and income medians are published estimates.`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} · District profile · Tree Pit Atlas</title><link rel="icon" href="../../tree.svg"><link rel="stylesheet" href="../../representatives/directory.css"><link rel="stylesheet" href="../district.css"></head>
- <body><header><nav aria-label="Atlas"><a class="brand" href="../../"><img src="../../tree.svg" alt="" width="34" height="34">Tree Pit Atlas</a><a href="../../representatives/?office=${office}">Rankings →</a></nav></header>
+ <body><header><nav aria-label="Atlas"><a class="brand" href="../../"><img src="../../tree.svg" alt="" width="34" height="34">Tree Pit Atlas</a><div class="atlasLinks"><a href="../../?district=${slug}">Map</a><a href="../../explore.html?office=${office}&amp;ids=${key.split("-")[1]}&amp;scope=${key}">Explore</a><a href="../../representatives/?office=${office}">Rankings</a></div></nav></header>
  <main><div class="mast"><div><div class="kicker">District profile · NYC portion</div><h1>${name}</h1><p>${titles.slice(1).join(" + ")}</p><div class="contact"><a class="primary" href="../../?district=${slug}">Explore map →</a><a href="../../representatives/${slug}/">Representative →</a><a href="#trees">Tree records ↓</a><a href="../../explore.html?view=compare&amp;office=${office}&amp;ids=${slug.split("-")[1]}&amp;scope=${key}">Compare →</a></div></div>
  <div class="locator">${map}</div></div>
  <div class="controls"><div>${d.split ? "Modeled ACS estimates" : "ACS estimates"} · ${period} · 2024 dollars</div><a href="#method" id="learn">Method</a>

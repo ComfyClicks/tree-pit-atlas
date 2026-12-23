@@ -83,7 +83,7 @@ button {
 }
 .aboutLink {
   justify-self: end;
-  gap: 16px;
+  gap: 12px;
   font-size: 12px;
   color: var(--muted);
 }
@@ -220,22 +220,40 @@ select {
   margin-top: 10px;
 }
 #scope {
-  padding: 19px 20px 17px;
+  padding: 14px 18px 17px;
   border-bottom: 1px solid var(--line);
 }
 #count strong {
-  font-size: 39px;
-  letter-spacing: -1.6px;
-  color: var(--green);
+  font-size: 38px;
+  letter-spacing: -1.2px;
+  color: white;
   margin-right: 5px;
 }
+#count {
+  line-height: 1.3;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: #093f37;
+  color: white;
+}
+#count button {
+  color: white;
+  text-decoration: underline;
+}
+#count > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 #count span {
+  max-width: 12em;
+  line-height: 1.25;
   font-size: 14px;
   font-weight: 500;
 }
 #count small {
   display: block;
-  color: var(--muted);
+  color: #d2e9dd;
   font-size: 12px;
   margin-top: 4px;
 }
@@ -320,7 +338,7 @@ i {
 .entry em {
   float: right;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   font-style: normal;
   margin: 4px 0 0 3px;
@@ -693,6 +711,9 @@ dialog h3 {
   #scope {
     padding: 10px 16px 13px;
   }
+  #count {
+    padding: 9px 12px;
+  }
   #count strong {
     font-size: 30px;
   }
@@ -713,8 +734,10 @@ dialog h3 {
     margin-bottom: 20px;
   }
   #notice {
-    bottom: 50px;
+    bottom: 14px;
     left: 10px;
+    max-width: calc(100% - 148px);
+    padding: 5px 8px;
   }
 }
 @media (max-width: 370px) {
@@ -1477,6 +1500,10 @@ dialog h3 {
 }
 
 #explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
   background: #e4f1e9;
   color: #07564a;
   font-size: 14px;
@@ -1501,8 +1528,7 @@ dialog h3 {
   }
 }
 @media (min-width: 761px) and (max-width: 1160px) {
-  header .modes svg,
-  .wordmark img {
+  header .modes svg {
     display: none;
   }
   header {
@@ -1517,7 +1543,11 @@ dialog h3 {
   }
 }
 @media (max-width: 540px) {
-  .wordmark img,
+  .wordmark img {
+    height: 24px;
+    width: 24px;
+  }
+
   #directory span {
     display: none;
   }
@@ -1527,6 +1557,17 @@ dialog h3 {
   #explore {
     font-size: 13px;
     padding: 6px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1160px) {
+  .wordmark img {
+    width: 27px;
+    height: 27px;
+  }
+}
+@media (max-width: 354px) {
+  .wordmark img {
+    display: none;
   }
 }
 @media (max-width: 380px) {

@@ -66,7 +66,7 @@ footer {
   margin: auto;
 }
 nav {
-  height: 68px;
+  height: 64px;
 }
 nav a,
 .line a,
@@ -90,7 +90,7 @@ h2,
   gap: 9px;
 }
 main {
-  padding: 36px 0;
+  padding: 24px 0 36px;
 }
 .line,
 .intro,
@@ -300,7 +300,7 @@ li a:hover strong {
   display: flex;
   align-items: center;
   gap: 30px;
-  padding: 32px 0;
+  padding: 26px 0;
 }
 .identity h1 {
   font-size: clamp(32px, 4vw, 48px);
@@ -710,7 +710,36 @@ footer {
 }
 .detail #termStatus {
   padding-top: 13px;
-  border-top: 1px solid var(--border);
+  background: #e2eee5;
+  border-left: 3px solid #087261;
+  border-radius: 0 6px 6px 0;
+  padding: 9px 12px;
+}
+.rankings .filters {
+  margin-top: 18px;
+}
+.rankings .entry .rank {
+  color: #35584c;
+  font-weight: 600;
+}
+li a:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 620px) {
+  .districtJump {
+    font-size: 13px;
+  }
+  .districtJump a {
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+  }
+  .detail .line {
+    gap: 6px;
+  }
+  .detail .line a {
+    max-width: 43%;
+  }
 }
 .period {
   font:
@@ -772,6 +801,10 @@ footer {
   }
 }
 .districtJump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  justify-content: space-between;
   margin: 0 0 15px;
   font-weight: 600;
   font-size: 14px;
@@ -781,7 +814,7 @@ li a.entry {
 }
 li a.jump {
   display: inline-block;
-  margin-left: 80px;
+  margin-left: 136px;
   font-size: 13px;
   padding: 6px 6px 10px;
   color: var(--green);
@@ -789,12 +822,12 @@ li a.jump {
 }
 @media (max-width: 820px) {
   li a.jump {
-    margin-left: 54px;
+    margin-left: 112px;
   }
 }
 @media (max-width: 620px) {
   li a.jump {
-    margin-left: 34px;
+    margin-left: 36px;
     font-size: 12px;
   }
 }

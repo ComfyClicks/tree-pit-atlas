@@ -1,4 +1,4 @@
-import { districtPage } from "./district-pages.mts";
+import { districtPage, comparisonData } from "./district-pages.mts";
 // Compile stand-alone HTML. No MapLibre, city index or third-party calls on profile visits.
 import {
   readFileSync as read,
@@ -188,10 +188,15 @@ const dateLabel = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
   timeZone: "UTC",
 }).format(new Date(verified));
-function shell(title: string, body: string, profile = false) {
+function shell(title: string, body: string, slug = "", key = "") {
+  const profile = Boolean(slug);
+  const [office, number] = slug.split("-");
+  const area = profile
+    ? "?office=" + office + "&amp;ids=" + number + "&amp;scope=" + key
+    : "";
   const root = profile ? "../../" : "../";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Tree Pit Atlas</title><link rel="icon" href="${root}tree.svg"><link rel="stylesheet" href="${profile ? "../" : ""}directory.css"></head>
- <body><header><nav aria-label="Atlas"><a class="brand" href="${root}"><img src="${root}tree.svg" alt="" width="34" height="34">Tree Pit Atlas</a><a href="${root}">Explore map →</a></nav></header>
+ <body><header><nav aria-label="Atlas"><a class="brand" href="${root}"><img src="${root}tree.svg" alt="" width="34" height="34">Tree Pit Atlas</a><div class="atlasLinks"><a href="${root}${profile ? "?district=" + slug : ""}">Map</a><a href="${root}explore.html${area}">Explore</a>${profile ? `<a href="../?office=${office}">Rankings</a>` : '<a href="./" aria-current="page">Rankings</a>'}</div></nav></header>
  <main class="${profile ? "detail" : "rankings"}">${body}</main>
  <footer>Independent project · ${link("https://data.cityofnewyork.us/d/82zj-84is", "NYC Open Data")} · ${link((profile ? "../" : "") + "#method", "Sources & method")}</footer>
  <script type="module" src="${profile ? "../" : ""}term.js"></script>
@@ -222,7 +227,10 @@ const svg = (path: string, fill: string) =>
 // Generated output only. A changed district list must not retain stale profiles.
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-copyFileSync("src/directory.css", out + "directory.css");
+write(
+  out + "directory.css",
+  read("src/directory.css", "utf8") + read("src/header.css", "utf8"),
+);
 write(
   out + "directory.js",
   (await transformWithOxc(read("src/directory.ts", "utf8"), "src/directory.ts"))
@@ -273,6 +281,10 @@ for (const layer of meta.layers) {
     Object.keys(layer.areas).map(Number),
   );
   const sorted = byCount(rows);
+  write(
+    districts + office.slug + ".json",
+    JSON.stringify(comparisonData(rows.map((r) => col + "-" + r.id))),
+  );
   const list = sorted
     .map((r) => {
       const key = col + "-" + r.id,
@@ -417,15 +429,15 @@ for (const layer of meta.layers) {
             "<p>Tree longevity is unavailable. Too few planting and removal dates can be linked to the same tree.</p></details>",
         ),
       );
-      const profile = `<div data-profile="${office.slug}" data-area="${areaName}"><div class="line"><a href="../?office=${office.slug}">← ${label} rankings</a>${picker}</div>${statusLine}
+      const profile = `<div data-profile="${office.slug}" data-area="${areaName}"><div class="line"><a href="../../districts/${slug}/">${areaName} profile →</a>${picker}</div>${statusLine}
   ${current.identity}${future?.identity ?? ""}
-  <p class="districtJump"><a href="../../districts/${slug}/">District profile · Population, housing & income →</a></p>
+  <div class="districtJump"><a href="../../districts/${slug}/">Population, housing & income →</a><a href="../../explore.html?view=compare&amp;office=${office.slug}&amp;ids=${r.id}&amp;scope=${key}">Compare districts →</a></div>
    ${snapshot}
    ${current.details}${future?.details ?? ""}</details></div>`;
       mkdirSync(out + slug, { recursive: true });
       write(
         out + slug + "/index.html",
-        shell(name(p) + " · " + areaName, profile, true),
+        shell(name(p) + " · " + areaName, profile, slug, key),
       );
       return `<li data-id="${r.id}" data-name="${display}" data-count="${r.empty}" data-total="${r.total}" data-share="${r.rate ?? -1}" data-search="${label} ${office.slug} district ${r.id} ${boroughs}"><a href="./${slug}/" class="entry">
   <span class="rank"><span class="sr">Count rank </span>${r.rank}</span>

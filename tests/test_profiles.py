@@ -14,6 +14,8 @@ class Profiles(unittest.TestCase):
         index = (directory / "index.html").read_text()
         data = json.loads((root / "data/manifest.json").read_text())
         people = json.loads(Path("data/offices.json").read_text())["offices"]
+        profiles = json.loads(Path("data/population.json").read_text())["profiles"]
+        fields = ("population", "age", "income", "college", "poverty", "renter")
         routes, photos = set(), set()
         for layer, slug, size in zip(data["layers"], ("council", "assembly", "senate", "house"), (51,65,28,13), strict=True):
             col = layer["column"]
@@ -22,6 +24,8 @@ class Profiles(unittest.TestCase):
             order = [int(v) for v in re.findall(r'<li data-id="(\d+)"', group)]
             ids = list(map(int, layer["areas"]))
             self.assertEqual(len(ids),size)
+            metrics = json.loads((root / "districts" / f"{slug}.json").read_text())
+            self.assertEqual(set(metrics), {f"{col}-{i}" for i in ids})
             def sumfield(i, field):
                 return sum(p[field] for p in raw.get(str(i), []))
             self.assertEqual(order, sorted(ids, key=lambda i:(-sumfield(i,1),i)))
@@ -29,6 +33,7 @@ class Profiles(unittest.TestCase):
                 self.assertEqual(sum(sumfield(i,field) for i in [0,*ids]),city)
             for i in ids:
                 k = f"{col}-{i}"
+                self.assertEqual(metrics[k], {f: profiles[k][f] for f in fields})
                 p = people[k]
                 route = f"{slug}-{i}"
                 routes.add(route)

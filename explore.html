@@ -7,16 +7,22 @@
     <link rel="icon" href="./tree.svg" />
   </head>
   <body>
+    <a class="skip" href="#content">Skip to chart</a>
     <header>
       <div class="top">
         <a class="brand" id="home" href="./"
           ><img alt="" width="34" height="34" src="./tree.svg" />Tree Pit
           Atlas</a
-        ><a href="./">← Map</a>
+        >
+        <div class="atlasLinks">
+          <a id="mapLink" href="./">Map</a
+          ><a href="#views" aria-current="page">Explore</a
+          ><a id="rankings" href="./representatives/">Rankings</a>
+        </div>
       </div>
       <nav id="views" aria-label="Explore"></nav>
     </header>
-    <main>
+    <main id="content">
       <div class="row">
         <h1 id="title">Explore</h1>
         <button id="download" disabled>CSV ↓</button>

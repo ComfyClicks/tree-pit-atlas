@@ -298,23 +298,6 @@ function setPlace(c?: Choice) {
     ? profileLink(layerFor(c.column), c.members[0])
     : "";
   profile.hidden = !profile.innerHTML;
-  const analysis = new URL("./explore.html", location.href);
-  if (yearQuery) analysis.search = yearQuery;
-  if (c?.column && c.column >= 13) {
-    analysis.searchParams.set("office", offices[c.column - 13].slug);
-    analysis.searchParams.set("ids", String(c.members[0]));
-    analysis.searchParams.set("scope", c.column + "-" + c.members[0]);
-  } else if (c) {
-    const g = meta.neighborhoods.groups.findIndex(
-      (x) => x.members.join() === c.members.join(),
-    );
-    analysis.searchParams.set(
-      "scope",
-      g >= 0 ? "group-" + g : "12-" + c.members[0],
-    );
-    analysis.searchParams.set("view", "species");
-  }
-  el("explore").setAttribute("href", analysis.href);
   place = c;
   const group = c && c.members.length > 1;
   const label =
@@ -646,7 +629,7 @@ function legend() {
       "</div>";
   } else {
     info.innerHTML =
-      '<div class="key">' +
+      '<div class="key" role="group" aria-label="Evidence categories, conflicts take precedence over open work">' +
       [1, 2, 0, 3]
         .map(
           (k) =>
@@ -953,6 +936,52 @@ function active(id = "") {
   for (const name of ["home", "west"])
     el(name).classList.toggle("active", id === name);
 }
+// The source map can narrow a district to one borough. Explore always uses
+// the entire NYC portion for that district's fixed comparisons.
+function geographyLinks(b: number) {
+  const a = new URL("./explore.html", location.href),
+    current = new URL(location.href);
+  if (yearQuery) a.search = yearQuery;
+  for (const key of ["scope", "district", "borough"])
+    current.searchParams.delete(key);
+  const c = place;
+  if (c?.column) {
+    const id = c.members[0];
+    current.searchParams.set("district", districtPath(c.column, id));
+    if (id) {
+      a.searchParams.set("office", offices[c.column - 13].slug);
+      a.searchParams.set("ids", String(id));
+      a.searchParams.set("scope", c.column + "-" + id);
+    }
+  } else if (c || b) {
+    const g = c
+      ? meta.neighborhoods.groups.findIndex(
+          (x) => x.members.join() === c.members.join(),
+        )
+      : -1;
+    const region = c
+      ? g >= 0
+        ? "group-" + g
+        : "12-" + c.members[0]
+      : "11-" + b;
+    current.searchParams.set("scope", region);
+    if (!c || g >= 0 || c.members[0]) {
+      a.searchParams.set("scope", region);
+      a.searchParams.set("view", "species");
+    }
+  }
+  if (c && b) current.searchParams.set("borough", String(b));
+  if (current.href !== location.href) history.replaceState(null, "", current);
+  const entry = el("explore");
+  entry.setAttribute("href", a.href);
+  const mismatch = c && (!c.members[0] || b);
+  entry.title = mismatch
+    ? c.members[0]
+      ? "Explore the full area across boroughs"
+      : "Unassigned area · Explore starts citywide"
+    : "Explore charts and maps";
+  entry.setAttribute("aria-label", entry.title + ", opens in a new tab");
+}
 function filter(move = false) {
   if (!ready) return;
   const [b, s, t, f, p] = [
@@ -978,6 +1007,7 @@ function filter(move = false) {
     !layerFor(place.column)?.areas[place.members[0]].includes(b)
   )
     setPlace();
+  geographyLinks(b);
   const members = place?.members;
   const col = place?.column ?? 12;
   results = rows.filter(
@@ -1151,7 +1181,7 @@ async function startMap() {
       fallback = true;
       styleReady = false;
       map.setStyle(style, { diff: false });
-      message("Basemap unavailable · showing NYC borough outlines");
+      message("Basemap unavailable · local outlines");
     }
   });
   async function streets() {
@@ -1172,7 +1202,7 @@ async function startMap() {
   }
   streets().catch((e) => {
     console.warn(e);
-    message("Basemap offline · showing NYC borough outlines");
+    message("Offline · borough outlines");
   });
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
@@ -1342,25 +1372,42 @@ async function init() {
     ready = true;
     el("neighborhood").removeAttribute("disabled");
     el("district").removeAttribute("disabled");
-    const slug = new URLSearchParams(location.search).get("district");
+    const search = new URLSearchParams(location.search);
+    const slug = search.get("district"),
+      region = search.get("scope") ?? "";
+    const [kind, key] = region.split("-");
+    const id = Number(key);
+    const b = kind === "11" ? key : search.get("borough");
+    if (b && /^[1-5]$/.test(b)) (el("boro") as HTMLSelectElement).value = b;
+    const geo = meta.neighborhoods;
     const layer = meta.layers.find((l) =>
       slug?.startsWith(offices[l.column - 13].slug + "-"),
     );
     const number = Number(slug?.split("-")[1]);
     if (
       layer &&
-      layer.areas[number] &&
+      (layer.areas[number] || number === 0) &&
       slug === districtPath(layer.column, number)
     )
       choose(districtChoice(layer, number));
+    else if (region === "group-" + id && geo.groups[id]) {
+      const { name, members } = geo.groups[id];
+      choose({ name, members, borough: geo.areas[members[0]].borough });
+    } else if (region === "12-" + id && geo.areas[id]) {
+      const { name, borough } = geo.areas[id];
+      choose({ name, borough, members: [id] });
+    } else if (+val("boro")) filter(true);
     else {
       filter();
       active("home");
     }
   } catch (err) {
     console.error(err);
-    el("count").textContent =
-      "Records unavailable. Check the connection and reload in a current browser.";
+    el("count").textContent = "Records unavailable. Check the connection. ";
+    const retry = document.createElement("button");
+    retry.textContent = "Retry";
+    retry.onclick = () => location.reload();
+    el("count").append(retry);
   }
 }
 

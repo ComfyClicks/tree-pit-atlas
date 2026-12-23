@@ -1,38 +1,54 @@
-# Tree Pit Atlas v9 · Explore
+# Tree Pit Atlas v10 · Navigation and visual polish
 
-December 22, 2026 · private release
+Private review · December 22, 2026 · based on v9 5ae7a9d
 
-Open **Explore** on the main map. The new page supports shareable URLs, CSV and keyboard-accessible tables. The default map retains its five modes and downloads no new forest data. No new runtime or build dependencies.
+**Map** now separates the visible count from the evidence legend and gives the offline notice room beside attribution. **Explore** and **Rankings** sit together. District, neighborhood and borough links reopen the corresponding geography. A borough restriction on a cross-borough district survives a map reload. Profiles and district comparisons use the full NYC portion. Street searches, camera settings and evidence filters remain local to the map tab.
 
-* **District map and scatterplot** pair the fixed recorded-empty share with population density, income, median age, education, poverty, renter share or population. They cover all 157 NYC district portions. Compare one office at a time. The 3 × 3 map uses office-specific thirds. No individual or causal interpretation is supported.
-* **Compare** puts up to four same-office districts side by side. NY-3 uses Queens only. Council 50 includes both Brooklyn and Staten Island and shows 5,440 recorded Empty spaces of 44,007, plus 34,439 living tree records. Tree and space counts are different units.
-* **Species** maps 707,303 recorded living street trees, 285 resolved scientific labels and 29,541 unresolved records. Select living, Empty or both. Among living trees, 295,209 locations are approximate and 26,438 link to Empty spaces. Each layer retains its own identities. Wide views use small cells split by record mix to avoid overpainting.
-* **Street gaps** maps 26,101 qualifying constructed segments. Of those, 1,275 have fewer than two linked living trees per 100 m, including 225 with no qualifying linked living trees. Excluded streets are unassessed. Neither canopy absence nor planting suitability can be inferred.
-* **Activity** shows 126,327 dated planting records and 3,089 completed tree-specific removals through December 10, 2026. Only 4,161 of 97,680 closed removal orders across all sites have actual finish dates. Missing evidence, reporting changes and selection prevent interpreting these as net change or lifespan.
+**Explore** shows the selected values and their horizontal and vertical bands, highlights the matching legend cell, and offers a keyboard shortcut past the graphic. The species list compares counts with the most frequent resolved label in the area. A failed data request offers Retry. Removing a comparison’s first column now redirects area links to the next district.
 
-## Sources and limits
+**Profiles** share navigation, responsive actions and clearer term labels. District profile URLs preserve the comparison reference and margin choice. The 2027 switch continues to distinguish results from confirmed seating.
 
-NYC Parks street inventory October 22 and forestry data December 10, 2026. Street Centerline December 20, 2026. DCP 26c mapped area and 2020–24 ACS estimates use the NYC portions of the same districts. Council figures are modeled. The dates differ. Canopy and heat vulnerability are outside these comparisons because a common verified district measure was not established. Work order, inspection and centerline export digests differ from the earlier archive despite matching row counts and metadata dates. The new analysis records its own hashes. See FOREST.md and DEMOGRAPHICS.md in the source for definitions, links and refresh instructions.
+## Performance
 
-## Checks
+Local Chromium with software WebGL, blocked external tiles and unthrottled HTTP. These are page-readiness and interaction samples. Physical mobile devices, live basemap availability and CDN performance remain untested. The source includes raw samples and repeat commands.
 
-The default map and both profile types passed regression checks. The six Explore views passed keyboard, pointer, mobile, URL, CSV and WebGL fallback tests. All 13 Python tests passed. Axe reported zero violations under the tested rules across 23 map, 44 profile and 21 Explore scans. No physical device, assistive-technology, hosted network or live tile guarantee. Browser tests blocked remote tiles. The large MapLibre build advisory remains.
-
-Static output grew from 761 files and 36,351,833 bytes to 776 files and 47,472,049 bytes. Largest file 3,802,953 bytes. The five optional gzip tree shards total 10,140,446 bytes. A Council 6 selection requests only the 896,202-byte Manhattan shard. Street geometry needs 737,896 bytes and activity 39,086 bytes. No database, worker service or API key.
-
-| Median ms on loopback | Desktop 1440 | Mobile 390 |
+| Median ms · v9 → v10 | 1440 × 900 | 390 × 844 |
 |---|---:|---:|
-| Main map v8 → v9 | 1512 → 738 | 1312 → 946 |
-| Main filter v8 → v9 | 287 → 186 | 112 → 90 |
-| District map | 191 | 140 |
-| Scatterplot | 123 | 92 |
-| District comparison | 136 | 115 |
-| Activity | 172 | 130 |
-| Street gaps | 683 | 1025 |
-| Species citywide | 1149 | 792 |
-| Species Council 6 | 409 | 323 |
-| Citywide living → both | 145 | 95 |
+| Main map | 816 → 633 | 644 → 1074 |
+| Main filter | 164 → 130 | 161 → 125 |
+| 3D columns | 518 → 417 | 250 → 533 |
+| District patterns | 169 → 209 | 202 → 171 |
+| Scatterplot | 84 → 83 | 105 → 201 |
+| Compare districts | 92 → 95 | 89 → 87 |
+| Activity | 187 → 127 | 97 → 97 |
+| Street gaps | 696 → 613 | 922 → 552 |
+| Species, citywide | 946 → 797 | 877 → 656 |
+| Species, Council 6 | 412 → 284 | 493 → 229 |
+| Species, both layers | 102 → 103 | 106 → 70 |
 
-Five measured runs after warmup for the main entry and three per Explore view. The final optimization changed only the optional analysis assets. Browser caching, shared CPU and software rendering affect these timings. They describe this test environment only. See TESTING.md for replication.
+The main suite kept five fresh contexts after warmup and Explore kept three runs. Some later mobile timings were slower, especially map loading and 3D. A second mobile check alternated build order over eight pairs after warmup. Medians were 653 → 657.5 ms for the map, 125.5 → 130.5 ms for its filter and 83.5 → 102 ms for the scatterplot. Host scheduling and software rendering vary substantially. The bundle reduction is repeatable. The timings do not establish a general speedup.
 
-The new public-source preflight reviewed generated aggregates and record partitions. Existing portrait notices, dependency versions and license choices remain unchanged. No public push, deployment or automated refresh.
+| Local bytes · sample route | v9 | v10 |
+|---|---:|---:|
+| Main map | 5,221,414 | 5,223,001 |
+| Council map | 310,529 | 195,553 |
+| Scatter or comparison | 227,188 | 112,212 |
+| Activity | 266,574 | 143,588 |
+| Species · Council 6 | 2,924,120 | 2,801,285 |
+| District · Council 50 | 48,692 | 51,207 |
+
+Bytes sum Resource Timing transfer sizes at the tested state, including local headers, without CDN compression. Explore JavaScript fell from 143,610 to 17,695 bytes. Only the three district views load ACS data, one 1,852–9,297 byte file per office. Species reuses its screen grid, and ranking filters avoid rebuilding unchanged row order.
+
+## Hosting decision
+
+Keep the static architecture. This read-only snapshot already serves fixed comparisons and profiles without network queries to a database. The five optional tree shards total about 10 MB. Narrowing the area can skip unrelated boroughs. On slow connections, test smaller spatial partitions before introducing infrastructure. A database and query service would add maintenance and would still need to deliver citywide map data. Revisit for server-side editing, live updates or demonstrated data-transfer bottlenecks.
+
+Output changed from 776 files and 47,472,049 bytes to 780 and 47,442,652 bytes. Largest file 3,802,953 bytes. Both limits fit Cloudflare Pages free hosting (20,000 files, 25 MiB per file). No added dependencies. Node 26.15.1, TypeScript 7.1.2, Vite 8.4.5 and MapLibre GL JS 6.23.1. The existing large MapLibre chunk warning remains.
+
+## Verification and limits
+
+The release passed type checks, 13 Python tests, record and benchmark reconciliation, five main views, all six Explore views and the directory and profile suites. All 157 districts’ six compact ACS series and margins were checked against the full source. The five boroughs’ data, forest assets and portraits match v9 byte for byte. The comparison of six exported CSV files used Council 6 and 50 for Compare and Council 6 for area-specific views. All six matched v9 exactly. Touch emulation checked district selection, species, comparison and a 214-record Brooklyn portion of Council 50. Width checks spanned 320–1440 pixels. Automated axe checks found no violations in 89 scanned states. Manual screen-reader and other browser engine testing remain open.
+
+The underlying dates remain unchanged. NYC Parks street spaces use October 22, 2026, forestry records December 10, and Street Centerline December 20. ACS estimates cover 2020–24, including modeled Council results. The 135,993 recorded Empty street spaces are part of 908,339 comparable records. A conflicting linked tree can coexist with an Empty status. Neither vacancy, plantability, absence of a plan nor an official’s responsibility follows from a record.
+
+Before publication, recheck officeholders, terms and contacts, particularly around January 1 and January 3. Preserve the existing data and individual portrait notices. See OFFICES.md, FOREST.md and DEMOGRAPHICS.md in the source. The Claire Valdez preview uses the Metropolitan Transportation Authority’s [Commons thumbnail](https://commons.wikimedia.org/wiki/File:Queens_Bus_Network_Redesign_Claire_Valdez_(cropped).jpg), displayed to fit under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No new third-party assets, licensing choice, active workflow or hosted infrastructure.

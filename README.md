@@ -1,4 +1,4 @@
-# Tree Pit Atlas · NYC · v9
+# Tree Pit Atlas · NYC · v10
 
 Compare public NYC planting-space, tree, inspection and work-order records. Choose **Neighborhoods → UWS** and use **Filters** to look for open planting orders or conflicting records. Spaces, Density, Heatmap, 3D columns, In view, the sidebar count and the sidebar CSV use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
 
@@ -18,7 +18,7 @@ See [release notes](RELEASE.md) and [verification](TESTING.md) for the change su
 
 ## Explore
 
-The **Explore** link opens six optional views. Districts and neighborhoods selected on the main map carry through where applicable. Explore measures whole geographic areas independently of the original map window and evidence filters. The main map remains open. Share the address of any analysis to preserve its choices.
+The **Explore** link opens six optional views. Map links preserve the chosen borough, neighborhood or district and any pinned roster year. The map URL retains a borough restriction within a district. Explore and profiles use whole areas within NYC. Unassigned areas open Explore at the city level. Zoom, free-text search and evidence filters stay in the original map tab. Share the address of any analysis to preserve its choices.
 
 * **District map** uses a 3 × 3 legend. Read horizontal bands for a demographic measure and vertical bands for fixed recorded-empty share. Low, middle and high refer to thirds within one legislative level. Choose a district or use the values table.
 * **Scatterplot** links the same measures to selectable points. Use Inspect for overlapping points, or follow a profile link. These are geographic associations only.
@@ -31,13 +31,13 @@ The **Explore** link opens six optional views. Districts and neighborhoods selec
 
 ## District profiles
 
-Open **District profile** from a map district, Compare, a ranking row or an officeholder. Each of the 157 areas has a permanent page, for example `/districts/council-50/`. Choose NYC or a whole borough for comparison. The bars use 0–100% and the thin markers show the reference. Toggle **90% margins** for available sampling uncertainty. Follow **Representative** to choose a term. Year overrides survive navigation.
+Open **District profile** from a map district, Compare, a ranking row or an officeholder. Each of the 157 areas has a permanent page, for example `/districts/council-50/`. Choose NYC or a whole borough for comparison. The bars use 0–100% and the thin markers show the reference. Toggle **90% margins** for available sampling uncertainty. Follow **Representative** to choose a term. Copy the URL to share the reference and margin choices. Year overrides survive navigation.
 
 [District estimates](DEMOGRAPHICS.md) use the 2020–2024 American Community Survey, including modeled Council figures and four published county portions. These estimates are precomputed. The optional refresh command is `python3 scripts/population.py --fetch`. Keep the snapshot and the geographic definitions together. [Tree longevity audit](TREE-LIFE.md) explains why the data cannot establish average lifespan.
 
 ## Representative profiles
 
-Choose **Representatives** or use a district link in Compare or below the district picker. These open in a separate tab so the original map keeps its view and filters. Search by name, borough, office or number. Each office ranks districts from most recorded-empty street spaces to fewest. Zero counts remain in the ranking. Ties share rank and skip positions (1, 1, 3). Tied rows display in district order. Other sorts use exact share, street inventory, displayed name or district number. Count ranks stay fixed while searching and sorting.
+Choose **Rankings** or use a district link in Compare or below the district picker. These open in a separate tab so the original map keeps its view and filters. Search by name, borough, office or number. Each office ranks districts from most recorded-empty street spaces to fewest. Zero counts remain in the ranking. Ties share rank and skip positions (1, 1, 3). Tied rows display in district order. Other sorts use exact share, street inventory, displayed name or district number. Count ranks stay fixed while searching and sorting.
 
 Every profile has a shareable static URL such as `/representatives/council-50/`. Profile figures always use the full NYC portion and fixed inventory, independent of the map window and filters. The district map link starts a new default selection. Counts vary with district size, coverage and geography. NYC Parks manages street trees. The comparisons do not establish responsibility for conditions.
 

@@ -1,6 +1,23 @@
-# Verification · v9
+# Verification · v10
 
 Run the [build and browser tests](README.md#build-from-the-source-zip) with Node 26.15.1 from `.node-version`. The build checks strict TypeScript app source, then test code including JavaScript with checkJs and looser inference. Vite warns that the MapLibre bundle exceeds its default 500 kB advisory. The asset remains well inside the 25 MiB host limit.
+
+## Quality pass
+
+The v10 release compares a clean build of 5ae7a9d with the revised pages. To repeat locally, put the built v9 static tree in raw/v9. Set CHROMIUM to the browser executable and run these commands from the project after building.
+
+```sh
+OFFLINE=1 npm test
+TEST_DIR=raw/v9 node tests/explore-bench.mjs
+npm run bench -- raw/v9
+node tests/explore-bench.mjs
+npm run bench
+node tests/paired.mjs raw/v9 dist
+```
+
+See [sample timings](quality-samples.json) for every measured run, including slower samples. Each main-map series skips one warmup. Each Explore series keeps all three trials, in fixed route order. Timing ends at the next measured animation frame after the page signals readiness, without waiting for external tiles. These tests use loopback Chromium with software WebGL. They cannot predict a hosted mobile connection or GPU.
+
+The profile checks now compare every exported ACS estimate and margin with the six selected source series across all four offices. Explore tests include district and group round trips, council versus House deep links, the keyboard shortcut to bypass the graphic, selected legend band, removal of the first comparison column and retry after a failed data request. Profile tests check restoration of the reference and margin choices after a reload.
 
 ## Explore
 

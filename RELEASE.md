@@ -1,54 +1,22 @@
-# Tree Pit Atlas v10 · Navigation and visual polish
+# Tree Pit Atlas v11 · Inspection and environmental context
 
-Private review · December 22, 2026 · based on v9 5ae7a9d
+December 22, 2026 · Private build based on v10 8df3ca3. Open Map → Explore. Each new view has shareable filters, a table or list and CSV.
 
-**Map** now separates the visible count from the evidence legend and gives the offline notice room beside attribution. **Explore** and **Rankings** sit together. District, neighborhood and borough links reopen the corresponding geography. A borough restriction on a cross-borough district survives a map reload. Profiles and district comparisons use the full NYC portion. Street searches, camera settings and evidence filters remain local to the map tab.
+* **Inspection** returns 2,087 records in 34 neighborhoods with the default criteria. Adjust whole-neighborhood Empty count, canopy, Heat Vulnerability Index, inspection date, open work, planting evidence and coordinate quality. HVI already includes green space. This is an inspection list only. Verify vacancy, plans and suitability in the field.
+* **Data quality** finds 26,438 qualifying living tree links to 26,435 distinct Empty street spaces, including 10,885 spaces with approximate coordinates. Switch queues to inspect broader conflicts, approximate positions, old or missing inspections and excluded status records.
+* **Health** compares canopy with reported ED visits in 59 matched community districts. Heat stress has 57 reported rates per 100,000 residents for 2018–22. Districts 101 and 105 are suppressed. Asthma has 59 rates per 10,000 children ages 5–17 in 2023. No imputation, causal claims or individual risk estimates.
+* **Changes** retains a verified baseline of 135,993 Empty and 772,346 Populated street records from October 22 and 707,303 linked living records from December 10, 2026. No second comparable inventory was available. A future paired import distinguishes status, scope, identity and geography changes. Only synthetic tests exercise two periods. Preserve the separate 39,224,575-byte private ZIP with the source history.
 
-**Explore** shows the selected values and their horizontal and vertical bands, highlights the matching legend cell, and offers a keyboard shortcut past the graphic. The species list compares counts with the most frequent resolved label in the area. A failed data request offers Retry. Removing a comparison’s first column now redirects area links to the next district.
+See FIELD.md for definitions, scope, dates and the offline refresh. Canopy facts credit NYC Parks, University of Vermont and The Nature Conservancy. NYC Health data and adapted geographic outlines include the source Apache 2.0 terms. Retain all credits. Check roster transitions, source versions and applicable rights again before any public release. No new release of the roster or of the tree inventory is implied.
 
-**Profiles** share navigation, responsive actions and clearer term labels. District profile URLs preserve the comparison reference and margin choice. The 2027 switch continues to distinguish results from confirmed seating.
+## Verification
 
-## Performance
+* Node 26.15.1 and TypeScript 7.1.2. No dependency or lockfile changes. One runtime package, five development packages and two pinned Python packages. The browser uses static assets. No database, API key, paid service or background job.
+* Strict application and test checks, validated production build, 17 Python tests, view math, all five map modes, profile and roster tests, six previous Explore views and four new views passed. Automated axe checks reported no violations in 101 scans (23 map, 44 profile and ranking, 22 earlier Explore, 12 new). Keyboard, touch emulation, failed tile requests, suppression, zero matches, URL state, exports and narrow widths were exercised. No physical device, assistive technology user study, field validation, live-host or remote tile availability test.
+* v10 to v11 static output went from 780 to 792 files and 47,442,652 to 48,287,146 bytes. Largest file unchanged at 3,802,953 bytes. This fits 20,000 files and 25 MiB per file. The private archive is outside the website. Main map index.html, JS and CSS matched v10 byte for byte.
+* Alternating local Chromium trials at 390 × 844, median milliseconds over eight trials per revision after one warmup. Map readiness 745 → 708.5, evidence filter 182.5 → 123.5 and existing scatterplot 122 → 160. Host load varied. These observations do not establish a speedup or a consistent slowdown.
+* Three local runs per new view, median milliseconds to ready plus one frame, desktop / mobile widths. Inspection 798 / 698, Data quality 998 / 884, Health 262 / 189, Changes 146 / 149. The two citywide maps each transferred about 6.05 MB of local resources including renderer, index and evidence. Health used 161 KB and Changes 126 KB without the renderer. See field-samples.json and TESTING.md. Local loopback and software WebGL timings cannot predict hosted performance.
 
-Local Chromium with software WebGL, blocked external tiles and unthrottled HTTP. These are page-readiness and interaction samples. Physical mobile devices, live basemap availability and CDN performance remain untested. The source includes raw samples and repeat commands.
+## Local use
 
-| Median ms · v9 → v10 | 1440 × 900 | 390 × 844 |
-|---|---:|---:|
-| Main map | 816 → 633 | 644 → 1074 |
-| Main filter | 164 → 130 | 161 → 125 |
-| 3D columns | 518 → 417 | 250 → 533 |
-| District patterns | 169 → 209 | 202 → 171 |
-| Scatterplot | 84 → 83 | 105 → 201 |
-| Compare districts | 92 → 95 | 89 → 87 |
-| Activity | 187 → 127 | 97 → 97 |
-| Street gaps | 696 → 613 | 922 → 552 |
-| Species, citywide | 946 → 797 | 877 → 656 |
-| Species, Council 6 | 412 → 284 | 493 → 229 |
-| Species, both layers | 102 → 103 | 106 → 70 |
-
-The main suite kept five fresh contexts after warmup and Explore kept three runs. Some later mobile timings were slower, especially map loading and 3D. A second mobile check alternated build order over eight pairs after warmup. Medians were 653 → 657.5 ms for the map, 125.5 → 130.5 ms for its filter and 83.5 → 102 ms for the scatterplot. Host scheduling and software rendering vary substantially. The bundle reduction is repeatable. The timings do not establish a general speedup.
-
-| Local bytes · sample route | v9 | v10 |
-|---|---:|---:|
-| Main map | 5,221,414 | 5,223,001 |
-| Council map | 310,529 | 195,553 |
-| Scatter or comparison | 227,188 | 112,212 |
-| Activity | 266,574 | 143,588 |
-| Species · Council 6 | 2,924,120 | 2,801,285 |
-| District · Council 50 | 48,692 | 51,207 |
-
-Bytes sum Resource Timing transfer sizes at the tested state, including local headers, without CDN compression. Explore JavaScript fell from 143,610 to 17,695 bytes. Only the three district views load ACS data, one 1,852–9,297 byte file per office. Species reuses its screen grid, and ranking filters avoid rebuilding unchanged row order.
-
-## Hosting decision
-
-Keep the static architecture. This read-only snapshot already serves fixed comparisons and profiles without network queries to a database. The five optional tree shards total about 10 MB. Narrowing the area can skip unrelated boroughs. On slow connections, test smaller spatial partitions before introducing infrastructure. A database and query service would add maintenance and would still need to deliver citywide map data. Revisit for server-side editing, live updates or demonstrated data-transfer bottlenecks.
-
-Output changed from 776 files and 47,472,049 bytes to 780 and 47,442,652 bytes. Largest file 3,802,953 bytes. Both limits fit Cloudflare Pages free hosting (20,000 files, 25 MiB per file). No added dependencies. Node 26.15.1, TypeScript 7.1.2, Vite 8.4.5 and MapLibre GL JS 6.23.1. The existing large MapLibre chunk warning remains.
-
-## Verification and limits
-
-The release passed type checks, 13 Python tests, record and benchmark reconciliation, five main views, all six Explore views and the directory and profile suites. All 157 districts’ six compact ACS series and margins were checked against the full source. The five boroughs’ data, forest assets and portraits match v9 byte for byte. The comparison of six exported CSV files used Council 6 and 50 for Compare and Council 6 for area-specific views. All six matched v9 exactly. Touch emulation checked district selection, species, comparison and a 214-record Brooklyn portion of Council 50. Width checks spanned 320–1440 pixels. Automated axe checks found no violations in 89 scanned states. Manual screen-reader and other browser engine testing remain open.
-
-The underlying dates remain unchanged. NYC Parks street spaces use October 22, 2026, forestry records December 10, and Street Centerline December 20. ACS estimates cover 2020–24, including modeled Council results. The 135,993 recorded Empty street spaces are part of 908,339 comparable records. A conflicting linked tree can coexist with an Empty status. Neither vacancy, plantability, absence of a plan nor an official’s responsibility follows from a record.
-
-Before publication, recheck officeholders, terms and contacts, particularly around January 1 and January 3. Preserve the existing data and individual portrait notices. See OFFICES.md, FOREST.md and DEMOGRAPHICS.md in the source. The Claire Valdez preview uses the Metropolitan Transportation Authority’s [Commons thumbnail](https://commons.wikimedia.org/wiki/File:Queens_Bus_Network_Redesign_Claire_Valdez_(cropped).jpg), displayed to fit under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No new third-party assets, licensing choice, active workflow or hosted infrastructure.
+Extract the static ZIP to a new directory. Run `python3 -m http.server 4173 --bind 127.0.0.1` inside it, then open http://127.0.0.1:4173/. For source, use the pinned Node version, `npm ci` and `npm run build`. The source ZIP excludes Git history. Clone the verified private bundle for the full history including the four explicitly reconstructed early snapshots. No deployment or public repository operation was performed.

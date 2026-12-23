@@ -1,4 +1,4 @@
-# Tree Pit Atlas · NYC · v10
+# Tree Pit Atlas · NYC · v11
 
 Compare public NYC planting-space, tree, inspection and work-order records. Choose **Neighborhoods → UWS** and use **Filters** to look for open planting orders or conflicting records. Spaces, Density, Heatmap, 3D columns, In view, the sidebar count and the sidebar CSV use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
 
@@ -18,7 +18,7 @@ See [release notes](RELEASE.md) and [verification](TESTING.md) for the change su
 
 ## Explore
 
-The **Explore** link opens six optional views. Map links preserve the chosen borough, neighborhood or district and any pinned roster year. The map URL retains a borough restriction within a district. Explore and profiles use whole areas within NYC. Unassigned areas open Explore at the city level. Zoom, free-text search and evidence filters stay in the original map tab. Share the address of any analysis to preserve its choices.
+The **Explore** link opens ten optional views. Map links preserve the chosen borough, neighborhood or district and any pinned roster year. The map URL retains a borough restriction within a district. Explore and profiles use whole areas within NYC. Unassigned areas open Explore at the city level. Zoom, free-text search and evidence filters stay in the original map tab. Share the address of any analysis to preserve its choices.
 
 * **District map** uses a 3 × 3 legend. Read horizontal bands for a demographic measure and vertical bands for fixed recorded-empty share. Low, middle and high refer to thirds within one legislative level. Choose a district or use the values table.
 * **Scatterplot** links the same measures to selectable points. Use Inspect for overlapping points, or follow a profile link. These are geographic associations only.
@@ -26,6 +26,13 @@ The **Explore** link opens six optional views. Map links preserve the chosen bor
 * **Activity** distinguishes dated planting records and completed tree-specific removals. Gaps in evidence and different reporting periods make a net-change calculation inappropriate.
 * **Species** shows recorded living trees, Empty street spaces or both. Choose a species using the list or the five most frequent resolved labels. Counts and CSV cover the selected geography, even after zooming. Color ranks are local to the selection. For over 35,000 marks below zoom 12.5, each occupied 5 px cell splits horizontally by record mix. Cell size does not encode quantity. Zoom in to see individual marks.
 * **Street gaps** shows tree records per 100 m of selected constructed street segments. Search a centerline name or filter for low density. Tap the map for the nearest included segment or use the paginated records. Missing segments are unassessed.
+
+* **Inspection** screens field inspection candidates by neighborhood count, canopy, heat vulnerability, evidence, inspection date and precision. Filters are independent choices. Export the current matching set for verification.
+* **Data quality** keeps conflicts, old or missing inspections, approximate coordinates and retired or Do Not Plant records available in separate review queues.
+* **Health** links canopy to reported emergency department visit rates across 59 community districts. Select a point, district or table row. Suppressed rates remain unknown.
+* **Changes** shows the first dated baseline and a neighborhood CSV. Later verified snapshots enable comparisons by stable ID.
+
+[Field methods and snapshot refresh](FIELD.md) explains denominators, matching, limitations, NYC Parks / University of Vermont / The Nature Conservancy canopy data and NYC Health sources. The initial map loads none of the four new datasets.
 
 [Forest data and methods](FOREST.md) describes source dates, joins, species normalization, exclusions, uncertainty and regeneration. Existing public data and library credits apply. Explore is a secondary entry point at `/explore.html`. Keep the whole output directory together when hosting.
 
@@ -66,7 +73,7 @@ npm run build
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-For development use `npm run dev`. For the test suite stop the local preview first. The tests start a temporary loopback-only server on ports 4173 and 4196. Use an installed Chromium by setting CHROMIUM to the executable path or install Playwright's compatible Chromium.
+For development use `npm run dev`. For the test suite stop the local preview first. The tests start a temporary loopback-only server on local ports including 4173, 4196 and 4212. Use an installed Chromium by setting CHROMIUM to the executable path or install Playwright's compatible Chromium.
 
 ```sh
 python3 -m venv .venv
@@ -185,7 +192,7 @@ The conflict flag marks Empty or Empty - DNP with a linked Full, Stump, Stump - 
 
 1. In the activated Python environment with curl available, run `python3 scripts/fetch.py` from the repository root. This downloads full public v3 CSV exports, independent row counts, metadata, land, NTA and district GeoJSON to ignored raw/. Allow several GB of disk and memory. The job checks update stamps around each future download. NYC can update between datasets.
 2. Run `python3 scripts/ingest.py`. Header-based parsing, strict day parsing, source row-count checks, parent uniqueness rules and a staging directory guard the rebuild. Keep the last good snapshot in version control. Resolve source changes before accepting a failed or anomalous refresh.
-3. Run `python3 scripts/check_geography.py`, `npm run build` and `npm test`. Compare source dates, borough counts, fallback rates and join distributions to the previous manifest. Review the Upper West Side examples, especially after City revisions. Update the snapshot table before distribution.
+3. Rebuild the [forest assets](FOREST.md) and complete the [field and inventory refresh](FIELD.md#refresh). Keep private snapshots outside the project. Run `python3 scripts/check_geography.py`, `npm run build` and `npm test`. Compare source dates, borough counts, fallback rates and join distributions to the previous manifest. Review the Upper West Side examples, especially after City revisions. Update the snapshot table before distribution.
 4. For later automation, use a manually approved or fortnightly GitHub Actions job with read-only contents permission. Run those same commands on a sufficiently sized runner, check available free minutes, and keep candidate builds as short-lived artifacts for review. The project includes no workflow, credentials or deployment.
 5. If authorized later, create a Cloudflare Pages project from the source repository, set the build command to `npm run build` and output directory to `dist`. Keep `.node-version` in the project root. The [Pages build image](https://developers.cloudflare.com/pages/configuration/build-image/) supports this file to select Node. Avoid a conflicting `NODE_VERSION` override. Check the resolved version in the build log and use Python 3.12 for validation. Alternatively upload the tested dist folder with Pages Direct Upload. Check visibility before any upload and verify MIME types for .mjs, .bin downloads, root navigation, map tiles and attribution on the actual host. Only dist belongs on the host. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/) are 20,000 files on Free and 25 MiB per asset. A private source repository does not restrict access to the resulting site.
 

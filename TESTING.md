@@ -1,10 +1,16 @@
-# Verification · v10
+# Verification · v11
+
+Run `npm run build` and `OFFLINE=1 npm test` with the environment below. The v11 checks compare the public field index with space, inspection, tree, community district and NTA records. They exercise ID ambiguity, same-date and same-digest refusals, moves and status changes. The browser checks start at Map → Explore, cover keyboard and touch input, suppressed data, empty results, filtering, route persistence and exports, and run axe on all four new views at 1390, 320 and 390 CSS pixels. A two-period response exists only in an intercepted browser test. It is never written to public files.
+
+For performance, run `node tests/explore-bench.mjs` in each release's own checkout, then `node tests/paired.mjs raw/v10 dist` in v11 with the old build under raw/v10. See [local samples](field-samples.json). Timings include the browser's own scheduling, filesystem cache and host contention. The paired series includes one excluded warmup per release and eight recorded trials per release. See [field methodology](FIELD.md) for data refresh instructions.
+
+## Prior release checks
 
 Run the [build and browser tests](README.md#build-from-the-source-zip) with Node 26.15.1 from `.node-version`. The build checks strict TypeScript app source, then test code including JavaScript with checkJs and looser inference. Vite warns that the MapLibre bundle exceeds its default 500 kB advisory. The asset remains well inside the 25 MiB host limit.
 
 ## Quality pass
 
-The v10 release compares a clean build of 5ae7a9d with the revised pages. To repeat locally, put the built v9 static tree in raw/v9. Set CHROMIUM to the browser executable and run these commands from the project after building.
+Use the v10 checkout for the commands in this section. The v10 release compares a clean build of 5ae7a9d with the revised pages. To repeat locally, put the built v9 static tree in raw/v9. Set CHROMIUM to the browser executable and run these commands from the project after building.
 
 ```sh
 OFFLINE=1 npm test

@@ -1,0 +1,331 @@
+{
+  "unit": "ms",
+  "paired": [
+    {
+      "trial": 1,
+      "version": "v10",
+      "load": 946,
+      "filter": 262,
+      "scatter": 122
+    },
+    {
+      "trial": 1,
+      "version": "v11",
+      "load": 735,
+      "filter": 210,
+      "scatter": 375
+    },
+    {
+      "trial": 2,
+      "version": "v11",
+      "load": 724,
+      "filter": 108,
+      "scatter": 205
+    },
+    {
+      "trial": 2,
+      "version": "v10",
+      "load": 820,
+      "filter": 102,
+      "scatter": 138
+    },
+    {
+      "trial": 3,
+      "version": "v10",
+      "load": 936,
+      "filter": 338,
+      "scatter": 119
+    },
+    {
+      "trial": 3,
+      "version": "v11",
+      "load": 1067,
+      "filter": 215,
+      "scatter": 97
+    },
+    {
+      "trial": 4,
+      "version": "v11",
+      "load": 486,
+      "filter": 224,
+      "scatter": 215
+    },
+    {
+      "trial": 4,
+      "version": "v10",
+      "load": 603,
+      "filter": 192,
+      "scatter": 99
+    },
+    {
+      "trial": 5,
+      "version": "v10",
+      "load": 578,
+      "filter": 82,
+      "scatter": 152
+    },
+    {
+      "trial": 5,
+      "version": "v11",
+      "load": 693,
+      "filter": 124,
+      "scatter": 115
+    },
+    {
+      "trial": 6,
+      "version": "v11",
+      "load": 440,
+      "filter": 123,
+      "scatter": 91
+    },
+    {
+      "trial": 6,
+      "version": "v10",
+      "load": 726,
+      "filter": 174,
+      "scatter": 122
+    },
+    {
+      "trial": 7,
+      "version": "v10",
+      "load": 764,
+      "filter": 116,
+      "scatter": 177
+    },
+    {
+      "trial": 7,
+      "version": "v11",
+      "load": 788,
+      "filter": 103,
+      "scatter": 213
+    },
+    {
+      "trial": 8,
+      "version": "v11",
+      "load": 544,
+      "filter": 117,
+      "scatter": 104
+    },
+    {
+      "trial": 8,
+      "version": "v10",
+      "load": 623,
+      "filter": 191,
+      "scatter": 90
+    }
+  ],
+  "explore": {
+    "v10": {
+      "1440": {
+        "map": [
+          137,
+          216,
+          111
+        ],
+        "scatter": [
+          62,
+          93,
+          74
+        ],
+        "compare": [
+          71,
+          136,
+          72
+        ],
+        "activity": [
+          92,
+          137,
+          99
+        ],
+        "gaps": [
+          569,
+          617,
+          650
+        ],
+        "species": [
+          624,
+          791,
+          933
+        ],
+        "filter": [
+          111,
+          71,
+          86
+        ],
+        "species&scope=13-6": [
+          309,
+          262,
+          245
+        ]
+      },
+      "390": {
+        "map": [
+          131,
+          149,
+          126
+        ],
+        "scatter": [
+          77,
+          74,
+          220
+        ],
+        "compare": [
+          78,
+          60,
+          79
+        ],
+        "activity": [
+          79,
+          226,
+          85
+        ],
+        "gaps": [
+          630,
+          500,
+          750
+        ],
+        "species": [
+          677,
+          731,
+          989
+        ],
+        "filter": [
+          74,
+          64,
+          81
+        ],
+        "species&scope=13-6": [
+          291,
+          275,
+          362
+        ]
+      }
+    },
+    "v11": {
+      "1440": {
+        "map": [
+          159,
+          150,
+          168
+        ],
+        "scatter": [
+          60,
+          122,
+          89
+        ],
+        "compare": [
+          113,
+          99,
+          106
+        ],
+        "activity": [
+          576,
+          128,
+          206
+        ],
+        "gaps": [
+          900,
+          686,
+          897
+        ],
+        "species": [
+          892,
+          977,
+          784
+        ],
+        "filter": [
+          244,
+          82,
+          116
+        ],
+        "species&scope=13-6": [
+          252,
+          286,
+          530
+        ],
+        "inspect": [
+          798,
+          639,
+          1179
+        ],
+        "quality": [
+          1049,
+          874,
+          998
+        ],
+        "health": [
+          159,
+          262,
+          394
+        ],
+        "changes": [
+          146,
+          180,
+          125
+        ]
+      },
+      "390": {
+        "map": [
+          142,
+          206,
+          180
+        ],
+        "scatter": [
+          128,
+          81,
+          94
+        ],
+        "compare": [
+          136,
+          81,
+          96
+        ],
+        "activity": [
+          87,
+          148,
+          111
+        ],
+        "gaps": [
+          463,
+          662,
+          506
+        ],
+        "species": [
+          488,
+          709,
+          750
+        ],
+        "filter": [
+          86,
+          66,
+          68
+        ],
+        "species&scope=13-6": [
+          440,
+          333,
+          335
+        ],
+        "inspect": [
+          666,
+          929,
+          698
+        ],
+        "quality": [
+          978,
+          884,
+          821
+        ],
+        "health": [
+          189,
+          193,
+          158
+        ],
+        "changes": [
+          313,
+          149,
+          143
+        ]
+      }
+    }
+  }
+}

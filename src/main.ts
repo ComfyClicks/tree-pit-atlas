@@ -298,6 +298,23 @@ function setPlace(c?: Choice) {
     ? profileLink(layerFor(c.column), c.members[0])
     : "";
   profile.hidden = !profile.innerHTML;
+  const analysis = new URL("./explore.html", location.href);
+  if (yearQuery) analysis.search = yearQuery;
+  if (c?.column && c.column >= 13) {
+    analysis.searchParams.set("office", offices[c.column - 13].slug);
+    analysis.searchParams.set("ids", String(c.members[0]));
+    analysis.searchParams.set("scope", c.column + "-" + c.members[0]);
+  } else if (c) {
+    const g = meta.neighborhoods.groups.findIndex(
+      (x) => x.members.join() === c.members.join(),
+    );
+    analysis.searchParams.set(
+      "scope",
+      g >= 0 ? "group-" + g : "12-" + c.members[0],
+    );
+    analysis.searchParams.set("view", "species");
+  }
+  el("explore").setAttribute("href", analysis.href);
   place = c;
   const group = c && c.members.length > 1;
   const label =

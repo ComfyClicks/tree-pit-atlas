@@ -1,4 +1,4 @@
-# Tree Pit Atlas · NYC · v8
+# Tree Pit Atlas · NYC · v9
 
 Compare public NYC planting-space, tree, inspection and work-order records. Choose **Neighborhoods → UWS** and use **Filters** to look for open planting orders or conflicting records. Spaces, Density, Heatmap, 3D columns, In view, the sidebar count and the sidebar CSV use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
 
@@ -15,6 +15,19 @@ Use Tab and Enter or Space for controls, arrow keys within select menus, and Esc
 
 See [release notes](RELEASE.md) and [verification](TESTING.md) for the change summary and measurements.
 
+
+## Explore
+
+The **Explore** link opens six optional views. Districts and neighborhoods selected on the main map carry through where applicable. Explore measures whole geographic areas independently of the original map window and evidence filters. The main map remains open. Share the address of any analysis to preserve its choices.
+
+* **District map** uses a 3 × 3 legend. Read horizontal bands for a demographic measure and vertical bands for fixed recorded-empty share. Low, middle and high refer to thirds within one legislative level. Choose a district or use the values table.
+* **Scatterplot** links the same measures to selectable points. Use Inspect for overlapping points, or follow a profile link. These are geographic associations only.
+* **Compare** shows one to four NYC district portions within one office. Add or remove columns, then share the URL. Each profile also links to Compare.
+* **Activity** distinguishes dated planting records and completed tree-specific removals. Gaps in evidence and different reporting periods make a net-change calculation inappropriate.
+* **Species** shows recorded living trees, Empty street spaces or both. Choose a species using the list or the five most frequent resolved labels. Counts and CSV cover the selected geography, even after zooming. Color ranks are local to the selection. For over 35,000 marks below zoom 12.5, each occupied 5 px cell splits horizontally by record mix. Cell size does not encode quantity. Zoom in to see individual marks.
+* **Street gaps** shows tree records per 100 m of selected constructed street segments. Search a centerline name or filter for low density. Tap the map for the nearest included segment or use the paginated records. Missing segments are unassessed.
+
+[Forest data and methods](FOREST.md) describes source dates, joins, species normalization, exclusions, uncertainty and regeneration. Existing public data and library credits apply. Explore is a secondary entry point at `/explore.html`. Keep the whole output directory together when hosting.
 
 ## District profiles
 

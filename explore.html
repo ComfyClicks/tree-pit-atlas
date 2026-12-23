@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Explore · Tree Pit Atlas</title>
+    <link rel="icon" href="./tree.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <a class="brand" id="home" href="./"
+          ><img alt="" width="34" height="34" src="./tree.svg" />Tree Pit
+          Atlas</a
+        ><a href="./">← Map</a>
+      </div>
+      <nav id="views" aria-label="Explore"></nav>
+    </header>
+    <main>
+      <div class="row">
+        <h1 id="title">Explore</h1>
+        <button id="download" disabled>CSV ↓</button>
+      </div>
+      <div id="controls"></div>
+      <p id="context"></p>
+      <div id="loading" role="status">Loading records…</div>
+      <div id="display"></div>
+      <div id="values"></div>
+      <details id="sources">
+        <summary>Definitions &amp; sources</summary>
+      </details>
+    </main>
+    <script type="module" src="/src/explore.ts"></script>
+  </body>
+</html>

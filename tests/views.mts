@@ -1,3 +1,4 @@
+import { byCount } from "../src/office.ts";
 import { surfaceData } from "../src/surface.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -180,4 +181,19 @@ assert.deepEqual(
 );
 console.log(
   "Fixed reference PASS · all borough portions, weighting, precision, empty and total counts",
+);
+
+assert.deepEqual(
+  byCount([
+    { id: 4, empty: 0 },
+    { id: 3, empty: 12 },
+    { id: 2, empty: 12 },
+    { id: 1, empty: 2 },
+  ]).map(({ id, rank }) => [id, rank]),
+  [
+    [2, 1],
+    [3, 1],
+    [1, 3],
+    [4, 4],
+  ],
 );

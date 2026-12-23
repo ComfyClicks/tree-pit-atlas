@@ -98,8 +98,16 @@
         </button>
       </div>
       <div class="aboutLink">
+        <a
+          href="./representatives/"
+          id="directory"
+          target="_blank"
+          rel="noopener"
+          aria-label="Representatives, opens in a new tab"
+          >Representatives <span aria-hidden="true">→</span></a
+        >
         <span id="stamp"></span
-        ><button id="notes" class="light">
+        ><button id="notes" class="light" aria-label="Data notes">
           <svg
             aria-hidden="true"
             width="18"
@@ -114,7 +122,7 @@
             <circle cx="12" cy="12" r="9" />
             <path d="M12 11v5M12 7.5v.1" />
           </svg>
-          Data notes
+          <span>Data notes</span>
         </button>
       </div>
     </header>
@@ -207,6 +215,7 @@
               ×
             </button>
           </div>
+          <div id="districtPage" hidden></div>
           <details id="members" hidden></details>
           <section id="filters" hidden aria-label="Filters">
             <div class="grid">

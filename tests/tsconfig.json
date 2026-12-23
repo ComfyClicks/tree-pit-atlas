@@ -7,5 +7,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node", "axe-core"]
   },
-  "include": ["*.mjs", "*.mts", "globals.d.ts"]
+  "include": ["*.mjs", "*.mts", "globals.d.ts", "../scripts/profiles.mts"]
 }

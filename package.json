@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prebuild": "node scripts/profiles.mts",
+    "predev": "node scripts/profiles.mts",
     "build": "npm run typecheck && vite build && python3 scripts/validate.py dist",
     "dev": "vite",
-    "test": "python3 -m unittest discover -s tests && node tests/views.mts && node tests/ui.mjs",
+    "test": "python3 -m unittest discover -s tests && node tests/views.mts && node tests/ui.mjs && node tests/profiles.mjs",
     "typecheck": "tsc --noEmit && tsc -p tests",
     "bench": "node tests/bench.mjs"
   },

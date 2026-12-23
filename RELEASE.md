@@ -1,57 +1,32 @@
-# Tree Pit Atlas v5.1 · Node 26 LTS
+# Tree Pit Atlas v6 · Representatives
 
-The root `.node-version` pins 26.15.1 for local tooling and future [Cloudflare Pages builds](https://developers.cloudflare.com/pages/configuration/build-image/). The [official index](https://nodejs.org/dist/index.json) listed [26.15.1](https://nodejs.org/en/blog/release/v26.15.1) as the latest LTS release on 2026-12-22. The project-local Linux x64 archive matched the [official SHA-256](https://nodejs.org/dist/v26.15.1/SHASUMS256.txt) before extraction.
+Open **Representatives** from the map or a district row in Compare. Search, select a legislative level or open any ranked entry. Each profile has a shareable URL, office contacts, a district map, borough and NYC comparisons, inventory details and sources. Browsing profiles requires no map engine or external data service.
 
-`382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae  node-v26.15.1-linux-x64.tar.xz`
+## What the ranks mean
 
-Node runs during development, building and testing. All 287 static files matched the v5 ZIP byte for byte on both versions, including the browser bundle and data. The site has no production Node process. This update makes no claim of faster browsing. No package or lockfile changes were needed. The one runtime and five development dependencies are unchanged.
+Each office ranks its own districts by the number of mapped NYC street planting-space records marked Empty on 22 October 2026. Equal counts share rank and skip subsequent positions. Sorting by share, inventory, name or number and filtering results preserve count ranks. The fixed city benchmark is 135,993 Empty of 908,339 Empty plus Populated records (14.97%). One Populated record falls outside each district layer. Cross-borough references use district inventory weights. Locations can be approximate. District size, coverage and street inventory differ. Counts cannot establish physical vacancy, planting suitability, plans or responsibility for forestry.
 
-### Local build comparison in seconds
+| Legislative level | Districts | Highest count in NYC | Recorded empty |
+|---|---:|---:|---:|
+| City Council | 51 | District 27 | 7,525 |
+| State Assembly | 65 | District 33 | 7,011 |
+| State Senate | 28 | District 24 | 11,598 |
+| U.S. House | 13 | District 5 | 23,307 |
 
-| Node.js | Run 1 | Run 2 | Run 3 | Median |
-|---|---:|---:|---:|---:|
-| 24.24.0 | 6.152 | 7.191 | 6.436 | 6.436 |
-| 26.15.1 | 6.092 | 5.547 | 5.962 | 5.962 |
+Council District 6 ranks 50th with 806 of 8,216 (9.81%). District 50 ranks third with 5,440 of 44,007 (12.36%). Brooklyn contributes 214 of 1,640 and Staten Island contributes 5,226 of 42,367.
 
-Both clean checkouts used npm 11.21.3 with `npm ci --offline --engine-strict --no-audit --no-fund` from a populated cache. We timed `npm run build` including type checks, Vite and Python validation on the same Linux host, excluding installation and one warmup per version. The three runs per version were interleaved. Short timings vary with host load. The browser timings below are from the prior v5 feature release.
+## Coverage and reuse
 
-On Node 26, the full browser suite ran with external tiles blocked at five viewport sizes. The tests covered keyboard navigation, filters, records, CSV, charts, both new maps and fallback behavior. All 23 automated axe scans reported zero violations. Seven Python tests, TypeScript tests, strict application type checks and packaged data validation passed.
+As of 22 December 2026 in New York, all 157 districts had a listed serving member, party, official site and public contact. There are 144 office emails and 106 phones. All official site URLs matched the relevant directory. We did not test delivery, contact an office or individually crawl every target. The [register notes](OFFICES.md) document source dates, geographic checks and refresh steps. Recheck before release, especially at the state and federal transitions on 1 and 3 January 2027. No automatic refresh runs.
 
-## v5 · Heatmap and 3D columns
+There are 76 ages supported by matching full dates across two public compilations. The other 81, including all Council ages, are unavailable. No birth dates are stored. We checked 149 unchanged image files against their sources and reviewed the thumbnail sheet. The 136 Commons images carry individual credits and terms, and 13 federal images use the United States Project's public-domain collection. Eight entries use initials. Preserve credit links and per-file licenses. No project-wide license is added.
 
-Switch between five views using the header. Heatmap blends neighboring cell counts. In 3D, twice the records means twice the column height before perspective. Rotate with the arrows, cycle Tilt or reset to north. Switching away returns to 2D. The ranked list gives exact cell counts, coordinates of cell centers and how many records use approximate locations. Select a cell to zoom down to individual records.
+## Verification
 
-Both views use the same filtered hexagons as Density. Zoom changes the grid width from approximately 1 km to 250, 100 or 50 m. Only visible matching points count. Camera changes can change the covered area. The new scales adapt to each view, so use Density for fixed color breaks and Compare for inventory shares. Smoothing can cross boundaries. A spike is a visual encoding of a count, with no physical height or time dimension.
+* Node 26.15.1, TypeScript 7.1.2, Vite 8.4.5. No new dependencies or changes to the lockfile. One runtime and five development packages. The browser loads a 2,416-byte script for directory controls and no script for an individual profile.
+* Eight Python tests, TypeScript and JavaScript checks, rank and benchmark parity for all 157 profiles, all five map views, CSV, keyboard, geographic filters and offline fallback passed. Chromium with SwiftShader reported no violations in 23 map and 19 directory/profile axe scans of WCAG 2 A/AA and 2.1 AA rules. Automated checks exclude real assistive-technology and physical-device testing.
+* Five fresh desktop Chromium contexts on local HTTP gave median load events of 103 ms for the directory and 41 ms for Council 50. This excludes later lazy portraits, internet transfer and production conditions. No public host or live basemap was tested for this release.
+* Static output increased from 287 files and 26,373,034 bytes to 597 files and 31,998,873 bytes. Portraits account for 4,690,308 bytes. Largest asset remains 1,171,640 bytes, under the Pages Free limits of 25 MiB per file and 20,000 files.
+* Review of additions found only official office contact fields, published credits and public facts. No project credentials, private email or path, GPS tags, workflow, generated report logs or raw research files were included. This is a technical review, with no guarantee of future source accuracy or third-party rights.
 
-## Data
-
-Unchanged v4 snapshot, with Planting Spaces updated 2026-10-22. All NYC starts with 135,993 street records marked Empty, including 52,489 approximate coordinates. The largest default 1 km cell contains 557 records in Queens, 165 approximate. Council District 6 has 806 Empty street records, 188 approximate. The separate fixed benchmark remains 135,993 of 908,339 mapped street records marked Empty or Populated (14.97%). See the in-app Data notes for source dates and exclusions. The records cannot establish current physical vacancy, plantability, or whether an unrecorded plan exists.
-
-## Stack
-
-HTML, CSS and plain TypeScript 7.1.2 with the DOM, Canvas 2D and native MapLibre WebGL layers. MapLibre GL JS 6.23.1 is the sole direct runtime package. Five direct development packages comprise TypeScript, Vite 8.4.5, @types/node 26.6.12, Playwright Core 1.66.1 and axe-core 4.14.1. No dependency or lockfile changes. Node 26.15.1 and npm 11.21.3 build and test the site. Offline ingestion uses Python 3.12.16 with Shapely 2.1.2 and NumPy 2.5.5. Five compressed borough indexes and 268 on-demand history partitions ship with the static site. OpenFreeMap Positron provides optional tiles. No database, server-side application or additional service is required.
-
-## Browser performance and verification from v5
-
-Median milliseconds in ten runs across two rounds, reversing build order for round two, on the same cloud computer, headless Chromium with software WebGL and a local server. External tiles were blocked for timing. The two new views and their filters wait for map idle plus two frames. Older actions use two frames after the event or populated count. Device widths simulate layouts. These are synthetic samples and include run-to-run variation.
-
-| Action | v4 desktop | v5 desktop | v4 mobile | v5 mobile |
-|---|---:|---:|---:|---:|
-| Load | 708.0 | 676.5 | 583.5 | 483.5 |
-| Filter | 158.0 | 137.0 | 129.0 | 79.5 |
-| Density | 103.5 | 98.5 | 72.0 | 82.5 |
-| Compare | 55.5 | 52.5 | 50.0 | 50.0 |
-| UWS | 60.0 | 62.0 | 53.0 | 51.0 |
-| Empty share | 88.5 | 68.0 | 66.5 | 66.0 |
-| Heatmap | — | 384.0 | — | 366.0 |
-| Heatmap filter | — | 172.5 | — | 100.0 |
-| 3D columns | — | 358.5 | — | 250.0 |
-| 3D filter | — | 200.0 | — | 150.0 |
-
-Static output grew from 26,366,014 to 26,373,034 bytes (+7,020). Combined JS including the worker grew from 1,532,279 to 1,536,087 bytes. Both builds have 287 files. The largest file is 1,171,640 bytes. Both values are well below the Cloudflare Pages Free limits of 20,000 files and 25 MiB per file. No deployment was performed.
-
-Checked all packaged records and geometry input totals, automated browser interactions at five viewport sizes, keyboard operation, CSV exports, 23 axe scans with zero reported violations, mobile widths, reduced motion, blocked basemap and unavailable WebGL. The fallback supports records and comparisons without WebGL. Automated scans cannot certify accessibility. Physical phones, assistive technology, other browser engines and production hosting remain unverified.
-
-## Run locally
-
-Extract the static ZIP, run `python3 -m http.server 4173 --bind 127.0.0.1` in the directory containing index.html and open http://127.0.0.1:4173/. The source ZIP includes README.md, TESTING.md and raw timing samples in measurements.json. The separate private Git bundle preserves all four restored snapshots plus the v5 feature and v5.1 toolchain commits.
+To use the static ZIP, extract it and run `python3 -m http.server 4173 --bind 127.0.0.1` from its root. Open http://127.0.0.1:4173/ and select **Representatives**. The source ZIP includes README.md, OFFICES.md and TESTING.md.

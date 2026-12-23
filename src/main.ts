@@ -1,3 +1,4 @@
+import { offices, districtPath } from "./office";
 import { updateSurface, columnHit, type Surface } from "./surface";
 import workerURL from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import {
@@ -282,7 +283,16 @@ el("options").onclick = (e) => {
   if (button) choose(options[Number(button.dataset.option)]);
 };
 el("clearPlace").onclick = () => choose();
+function profileLink(layer: DistrictLayer | undefined, id: number) {
+  if (!layer || !id || !layer.areas[id]) return "";
+  return `<a class="profileLink" href="./representatives/${districtPath(layer.column, id)}/" target="_blank" rel="noopener" aria-label="Representative for ${districtName(layer, id)}, opens in a new tab">Representative <span aria-hidden="true">→</span></a>`;
+}
 function setPlace(c?: Choice) {
+  const profile = el("districtPage");
+  profile.innerHTML = c?.column
+    ? profileLink(layerFor(c.column), c.members[0])
+    : "";
+  profile.hidden = !profile.innerHTML;
   place = c;
   const group = c && c.members.length > 1;
   const label =
@@ -739,7 +749,7 @@ function fixedReport(level: number, heading: string, layer?: DistrictLayer) {
        `<td class="delta ${r.rate !== null && value !== null && r.rate > value ? "above" : ""}">${delta(r.rate, value)}</td>`;
      return `<tr data-id="${r.id}" class="${selected(r.id) ? "selected" : ""}">
  <th scope="row">${r.id ? `<button data-nta="${r.id}">${esc(n)}<small>${fmt(r.empty)} of ${fmt(r.total)}</small></button>` : `Unassigned <small>${fmt(r.empty)} of ${fmt(r.total)}</small>`}
- ${chart ? "" : `<small>${!isBoro && note ? note + " · " : ""}${fmt(r.approx)} approx. · ${fmt(r.emptyApprox)} Empty approx.</small>`}</th>
+ ${profileLink(layer, r.id)}${chart ? "" : `<small>${!isBoro && note ? note + " · " : ""}${fmt(r.approx)} approx. · ${fmt(r.emptyApprox)} Empty approx.</small>`}</th>
  <td>${percent(r.rate)}${chart && r.rate !== null ? `<div class="shareTrack" aria-hidden="true"><i style="width:${(100 * r.rate) / max}%"></i><b style="left:${(100 * (city.rate ?? 0)) / max}%"></b></div>` : ""}</td>
  ${vs(city.rate)}${isBoro ? "" : vs(base).replace("</td>", `<small>${percent(base)}${r.boroughs.length > 1 ? " blend" : note ? " " + note : ""}</small></td>`)}
  </tr>`;
@@ -819,7 +829,7 @@ function compare() {
      const label = byArea
        ? `<button data-nta="${c.id}">${esc(layer ? districtName(layer, c.id) : a.name)}<small>${layer ? districtInfo(layer, c.id) + " · " : a.borough ? areaBoroughs(c.id) + " · " : ""}${fmt(c.approx)} approx.</small></button>`
        : meta.boros[c.id];
-     return `<tr><th scope="row">${label}</th>
+     return `<tr><th scope="row">${label}${profileLink(layer, c.id)}</th>
  <td><div class="bar"><span style="width:${(100 * c.total) / top}%"></span></div>${fmt(c.total)}</td>
  <td>${fmt(c.plant)}</td><td>${fmt(c.conflict)}</td></tr>`;
    })
@@ -1310,8 +1320,21 @@ async function init() {
     ready = true;
     el("neighborhood").removeAttribute("disabled");
     el("district").removeAttribute("disabled");
-    filter();
-    active("home");
+    const slug = new URLSearchParams(location.search).get("district");
+    const layer = meta.layers.find((l) =>
+      slug?.startsWith(offices[l.column - 13].slug + "-"),
+    );
+    const number = Number(slug?.split("-")[1]);
+    if (
+      layer &&
+      layer.areas[number] &&
+      slug === districtPath(layer.column, number)
+    )
+      choose(districtChoice(layer, number));
+    else {
+      filter();
+      active("home");
+    }
   } catch (err) {
     console.error(err);
     el("count").textContent =

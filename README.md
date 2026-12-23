@@ -1,4 +1,4 @@
-# Tree Pit Atlas · NYC · v5.1
+# Tree Pit Atlas · NYC · v6
 
 Compare public NYC planting-space, tree, inspection and work-order records. Choose **Neighborhoods → UWS** and use **Filters** to look for open planting orders or conflicting records. Spaces, Density, Heatmap, 3D columns, In view, the sidebar count and the sidebar CSV use matching spaces in the current map window. The smaller total appears when more matches exist outside the window. Search matches an address substring, exact ZIP or numeric space ID. The map shortcuts preserve filters. Reset filters restores the default street inventory and fits its extent.
 
@@ -15,6 +15,14 @@ Use Tab and Enter or Space for controls, arrow keys within select menus, and Esc
 
 See [release notes](RELEASE.md) and [verification](TESTING.md) for the change summary and measurements.
 
+
+## Representative profiles
+
+Choose **Representatives** or use a district link in Compare or below the district picker. These open in a separate tab so the original map keeps its view and filters. Search by name, borough, office or number. Each office ranks districts from most recorded-empty street spaces to fewest. Zero counts remain in the ranking. Ties share rank and skip positions (1, 1, 3). Tied rows display in district order. Other sorts use exact share, street inventory, displayed name or district number. Count ranks stay fixed while searching and sorting.
+
+Every profile has a shareable static URL such as `/representatives/council-50/`. Profile figures always use the full NYC portion and fixed inventory, independent of the map window and filters. The district map link starts a new default selection. Counts vary with district size, coverage and geography. NYC Parks manages street trees. The comparisons do not establish responsibility for conditions.
+
+See [office sources, portrait credits and rollover checks](OFFICES.md). Recheck the 22 December 2026 register before publication, particularly in January 2027.
 
 ## Run the ready-made ZIP
 
@@ -37,7 +45,7 @@ npm run build
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-For development use `npm run dev`. For the test suite stop the local preview first. The tests start a temporary loopback-only server on port 4173. Use an installed Chromium by setting CHROMIUM to the executable path or install Playwright's compatible Chromium.
+For development use `npm run dev`. For the test suite stop the local preview first. The tests start a temporary loopback-only server on ports 4173 and 4196. Use an installed Chromium by setting CHROMIUM to the executable path or install Playwright's compatible Chromium.
 
 ```sh
 python3 -m venv .venv
@@ -168,5 +176,5 @@ Native controls, a list, and a lightweight canvas layer over the map handle filt
 
 ### Attribution and reuse
 
-NYC Open Data provides the data. Its [FAQ](https://www.nyc.gov/opendata/get-started/FAQs) states that use is unrestricted. The dataset metadata did not supply a separate named license. Preserve agency credit and dates, and do not imply City endorsement. [MapLibre GL JS](https://maplibre.org/) is BSD-3-Clause, with the license included in public/. The [OpenFreeMap](https://openfreemap.org/quick_start/) Positron style uses OpenMapTiles and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Keep the map attribution control and credits. No street tiles are redistributed. No open-source license is granted for the original application code. Third-party notices and data terms remain applicable.
+The directory uses the [separately credited office and portrait sources](OFFICES.md). NYC Open Data provides the geographic and planting records. Its [FAQ](https://www.nyc.gov/opendata/get-started/FAQs) states that use is unrestricted. The dataset metadata did not supply a separate named license. Preserve agency credit and dates, and do not imply City endorsement. [MapLibre GL JS](https://maplibre.org/) is BSD-3-Clause, with the license included in public/. The [OpenFreeMap](https://openfreemap.org/quick_start/) Positron style uses OpenMapTiles and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Keep the map attribution control and credits. No street tiles are redistributed. No open-source license is granted for the original application code. Third-party notices and data terms remain applicable.
 

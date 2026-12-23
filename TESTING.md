@@ -1,10 +1,14 @@
-# Verification · v5.1
+# Verification · v6
 
 Run the [build and browser tests](README.md#build-from-the-source-zip) with Node 26.15.1 from `.node-version`. The build checks strict TypeScript app source, then test code including JavaScript with checkJs and looser inference. Vite warns that the MapLibre bundle exceeds its default 500 kB advisory. The asset remains well inside the 25 MiB host limit.
 
+## Profiles and rankings
+
+Run the build first. The Python suite checks all 157 generated pages against raw borough portions, including fixed rank, share, unassigned reconciliation, official links and image provenance fields. The view tests include synthetic ties and zero. The additional Playwright suite uses port 4196 and local resources, covering the map entry point, keyboard navigation, all offices and sorts, search and history, profile → map → Compare, 320/390/768/1400 px layouts, offline resource checks and 19 axe scans. Run it alone with `node tests/profiles.mjs`. To test a static ZIP, extract it to a new directory and set `TEST_DIR` to that path. The browser measurements use five separate fresh contexts on loopback. They exclude real-network latency. See [release notes](RELEASE.md) for v6 measurements.
+
 ## Build toolchain
 
-For v5.1, use Node 26.15.1 and run `npm ci --engine-strict`, `npm run build` and `npm test`. The [release notes](RELEASE.md) include the Linux binary checksum, build timings and output comparison. The npm manifests, dependencies, browser code, tests and data match v5. On each future LTS update, check the official release index and checksum, change the root `.node-version` file, rerun these commands in a fresh checkout and compare all files in dist with the previous build. Review any differences before releasing.
+For v5.1, use Node 26.15.1 and run `npm ci --engine-strict`, `npm run build` and `npm test`. The v5.1 release notes in Git include the Linux binary checksum, build timings and output comparison. The npm manifests, dependencies, browser code, tests and data match v5. On each future LTS update, check the official release index and checksum, change the root `.node-version` file, rerun these commands in a fresh checkout and compare all files in dist with the previous build. Review any differences before releasing.
 
 ## Source and spatial checks
 

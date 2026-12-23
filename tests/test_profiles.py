@@ -1,0 +1,71 @@
+"""Check every generated district against independently summed benchmark portions."""
+import html
+import json
+from pathlib import Path
+import re
+import unittest
+from urllib.parse import urlsplit
+
+
+class Profiles(unittest.TestCase):
+    def test_pages(self):
+        root = Path("dist")
+        directory = root / "representatives"
+        index = (directory / "index.html").read_text()
+        data = json.loads((root / "data/manifest.json").read_text())
+        people = json.loads(Path("data/offices.json").read_text())["offices"]
+        routes, photos = set(), set()
+        for layer, slug, size in zip(data["layers"], ("council", "assembly", "senate", "house"), (51,65,28,13), strict=True):
+            col = layer["column"]
+            raw = data["benchmarks"][col-11]
+            group = index.split(f'data-office="{slug}"')[1].split("</section>")[0]
+            order = [int(v) for v in re.findall(r'<li data-id="(\d+)"', group)]
+            ids = list(map(int, layer["areas"]))
+            self.assertEqual(len(ids),size)
+            def sumfield(i, field):
+                return sum(p[field] for p in raw.get(str(i), []))
+            self.assertEqual(order, sorted(ids, key=lambda i:(-sumfield(i,1),i)))
+            for field, city in [(1,135993),(2,908339)]:
+                self.assertEqual(sum(sumfield(i,field) for i in [0,*ids]),city)
+            for i in ids:
+                k = f"{col}-{i}"
+                p = people[k]
+                route = f"{slug}-{i}"
+                routes.add(route)
+                self.assertEqual(group.count(f'href="./{route}/"'),1)
+                page = html.unescape((directory / route / "index.html").read_text())
+                self.assertIn(f'?district={route}"',page)
+                empty, total = sumfield(i,1), sumfield(i,2)
+                rank = 1 + sum(sumfield(j,1)>empty for j in ids)
+                for s in [f"<strong>{empty:,}</strong>",f"<strong>{total:,}</strong>",f"#{rank}<small> / {size}", "14.97%", f"{100*empty/total:.2f}%" if total else "—"]:
+                    self.assertIn(s,page,k)
+                if k=="13-50":
+                    self.assertEqual((empty,total,rank),(5440,44007,3))
+                    self.assertIn("Brooklyn · 214 of 1,640",page)
+                    self.assertIn("Staten Island · 5,226 of 42,367",page)
+                if p["status"] != "serving":
+                    self.assertIn(p["statusSource"],page)
+                    continue
+                for field in ("name","site","party","email","phone"):
+                    if field in p:
+                        self.assertIn(p[field], page, k)
+                self.assertTrue(urlsplit(p["site"]).hostname.endswith(".gov"))
+                if "phone" in p:
+                    self.assertRegex(p["phone"],r"^(518-455|202-225)-\d{4}$")
+                if "email" in p:
+                    self.assertRegex(p["email"],r"^[\w.-]+@(council\.nyc|nyassembly|nysenate)\.gov$")
+                self.assertIn("Age "+str(p.get("age","unavailable")),page)
+                if "age" in p:
+                    self.assertIn(p["wikidata"]+"#P569",page)
+                if "photo" in p:
+                    photo=p["photo"]
+                    photos.add(photo["file"])
+                    for field in ("file","author","url","license","title"):
+                        self.assertIn(photo[field],page)
+                    if photo["license"]!="Public domain":
+                        self.assertTrue(photo["terms"].startswith("https://creativecommons.org/"))
+                else:
+                    self.assertIn("portrait placeholder",page)
+        self.assertEqual(routes,{x.name for x in directory.iterdir() if x.is_dir()})
+        self.assertEqual(photos,{x.name for x in (root/"portraits").iterdir()})
+        self.assertEqual(len(routes),len(people))

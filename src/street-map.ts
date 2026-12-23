@@ -40,15 +40,15 @@ const colors = ["#863563", "#ce6227", "#12806e", "#2b5071"];
 const band = (x: number) => (x === 0 ? 0 : x < 2 ? 1 : x < 5 ? 2 : 3);
 const green = "#007565",
   orange = "#bd4514";
-const longitude = (x: number) => x / 360 + 0.5;
-const latitude = (y: number) =>
+export const longitude = (x: number) => x / 360 + 0.5;
+export const latitude = (y: number) =>
   0.5 - Math.asinh(Math.tan((y * Math.PI) / 180)) / (Math.PI * 2);
 const field = (id: string) => el(id) as HTMLSelectElement;
 const pair = (title: string, value: string) =>
   `<div><dt>${title}</dt><dd>${value}</dd></div>`;
 const dot = (color: string, label: string) =>
   `<span><i style="background:${color}"></i>${label}</span>`;
-type XY = [number, number];
+export type XY = [number, number];
 type Paint = (
   ctx: CanvasRenderingContext2D,
   x: (a: number) => number,
@@ -57,7 +57,11 @@ type Paint = (
 ) => void;
 
 // One flat north-up surface. Project indexed points once, without a GeoJSON object per tree.
-async function surface(bounds: [XY, XY], draw: Paint, pick: (xy: XY) => void) {
+export async function surface(
+  bounds: [XY, XY],
+  draw: Paint,
+  pick: (xy: XY) => void,
+) {
   const host = el("streetMap");
   const canvas = document.createElement("canvas");
   canvas.className = "overlay";
@@ -233,11 +237,11 @@ async function surface(bounds: [XY, XY], draw: Paint, pick: (xy: XY) => void) {
     },
   };
 }
-function frame() {
+export function frame() {
   el("display").innerHTML =
     `<div class="duo"><div class="canvas"><div id="streetMap"></div><button id="fit">Fit area</button></div><aside><div id="summary" aria-live="polite"></div><div id="picked" aria-live="polite"></div><p id="limited" hidden>Static overview · interactive WebGL unavailable</p></aside></div>`;
 }
-function list(
+export function list(
   n: number,
   heading: string,
   headers: string[],
@@ -402,7 +406,7 @@ async function gaps(
   input.oninput = filter;
   filter();
 }
-function extent(points: number[][]): [XY, XY] {
+export function extent(points: number[][]): [XY, XY] {
   let a = 180,
     b = 90,
     c = -180,

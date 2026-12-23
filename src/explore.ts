@@ -21,6 +21,7 @@ import {
 } from "./explorer-tools";
 import "./header.css";
 import "./explore.css";
+import "./field.css";
 
 type Census = Record<string, [number, number | null]>;
 type Measure = [string, string, (x: number) => string];
@@ -108,7 +109,7 @@ function nav() {
   el("views").innerHTML = Object.entries(views)
     .map(
       ([k, v]) =>
-        `<a href="${esc(address({ view: k }))}" ${view === k ? 'aria-current="page"' : ""}>${v}</a>`,
+        `<a class="${["inspect", "quality", "health", "changes"].includes(k) ? "fieldTab" : "chartTab"}" href="${esc(address({ view: k }))}" ${view === k ? 'aria-current="page"' : ""}>${v}</a>`,
     )
     .join("");
 }
@@ -428,6 +429,8 @@ async function start() {
     activity: "Planting & removal records",
     species: "Street tree species",
     gaps: "Street tree gaps",
+    inspect: "Inspection candidates",
+    quality: "Record quality",
   };
   el("title").textContent = titles[view];
   document.title = titles[view] + " · Tree Pit Atlas";
@@ -495,14 +498,18 @@ async function start() {
     el("context").textContent =
       "NYC Parks · Dec 10, 2026 · Street spaces Oct 22, 2026" +
       (view === "gaps" ? " · Centerline Dec 20, 2026" : "");
-    if (view === "activity") await activity(area);
+    if (view === "quality" || view === "inspect") {
+      const { review } = await import("./review");
+      await review(view, meta, area, params, update);
+    } else if (view === "activity") await activity(area);
     else {
       const module = await import("./street-map");
       await module.streetMap(view, area, s, params, update);
     }
   }
   nav();
-  el("sources").innerHTML = `<summary>Definitions & sources</summary>
+  if (!el("sources").dataset.custom)
+    el("sources").innerHTML = `<summary>Definitions & sources</summary>
  <p>${num(s.counts.empty)} Empty street spaces ÷ 908,339 comparable records (Empty + Populated) citywide. This fixed record status cannot establish physical vacancy, plantability or a plan. Assignment uses space coordinates including approximate fallbacks.</p>
  <p>${num(s.counts.living)} distinct linked Full trees in Excellent through Critical condition, excluding Dead, Unknown and later qualifying removals. ${num(s.counts.approxLiving)} approximate locations. ${num(s.counts.sharedSpaces)} Empty spaces also have a living tree record. The layers count different things. Conditions can be stale.</p>
  <p>Species groups use recorded scientific names, pooling cultivars and separating unresolved labels. Richness counts distinct resolved labels. Street density counts living records on selected constructed street segments at least 60 m long with four or more linked spaces. Unshown streets lack sufficient evidence. This does not measure canopy.</p>
@@ -520,7 +527,7 @@ async function start() {
    .join(
      " · ",
    )} · <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/">US Census Bureau</a></p>`;
-  el("download").removeAttribute("disabled");
+  if (el("download").onclick) el("download").removeAttribute("disabled");
   el("loading").hidden = true;
   document.body.dataset.ready = view;
 }

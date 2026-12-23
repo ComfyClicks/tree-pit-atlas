@@ -7,6 +7,8 @@ export const views = {
   activity: "Activity",
   species: "Species",
   gaps: "Street gaps",
+  inspect: "Inspection",
+  quality: "Data quality",
 };
 export type View = keyof typeof views;
 export type Meta = {
